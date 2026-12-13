@@ -1,0 +1,128 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import { sections, site, SPARK_TOTAL } from "@/content/site";
+import { useSparks } from "./SparkContext";
+
+export function useActiveSection() {
+  const [active, setActive] = useState("top");
+  useEffect(() => {
+    const obs = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) if (e.isIntersecting) setActive(e.target.id);
+      },
+      { rootMargin: "-40% 0px -55% 0px" },
+    );
+    for (const s of sections) {
+      const el = document.getElementById(s.id);
+      if (el) obs.observe(el);
+    }
+    return () => obs.disconnect();
+  }, []);
+  return active;
+}
+
+export default function TopBar() {
+  const { count, soundOn, setSoundOn } = useSparks();
+  const active = useActiveSection();
+  const [scrolled, setScrolled] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const menuRef = useRef<HTMLDivElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 40);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  useEffect(() => {
+    if (!menuOpen) return;
+    const panel = menuRef.current;
+    const focusables = () =>
+      panel ? Array.from(panel.querySelectorAll<HTMLElement>("a,button")) : [];
+    focusables()[0]?.focus();
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setMenuOpen(false);
+        triggerRef.current?.focus();
+      }
+      if (e.key === "Tab") {
+        const f = focusables();
+        if (!f.length) return;
+        const first = f[0], last = f[f.length - 1];
+        if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+        else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+      }
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [menuOpen]);
+
+  return (
+    <>
+      <header
+        className={`fixed inset-x-0 top-0 z-50 h-16 border-b-[3px] border-[#2f3670] transition-colors duration-200 ${scrolled ? "bg-[#0f1226]" : "bg-[#0f1226]/70"}`}
+      >
+        <div className="mx-auto flex h-full max-w-[1120px] items-center gap-4 px-5">
+          <a href="#top" className="font-[family-name:var(--font-silkscreen)] font-bold text-[#ffd166] min-h-[44px] inline-flex items-center" aria-label="Vishwesh Penkar — back to top">VP</a>
+          <nav aria-label="Primary" className="hidden md:flex items-center gap-5">
+            {sections.slice(1).map((s) => (
+              <a
+                key={s.id}
+                href={`#${s.id}`}
+                aria-current={active === s.id ? "true" : undefined}
+                className={`min-h-[44px] inline-flex items-center border-b-[3px] ${active === s.id ? "border-[#ffd166] text-[#f2f0ff]" : "border-transparent text-[#b9b6d6]"}`}
+              >
+                {s.nav}
+              </a>
+            ))}
+          </nav>
+          <div className="ml-auto flex items-center gap-3">
+            <span className="font-[family-name:var(--font-jetbrains)] text-[13px] uppercase tracking-[0.06em] text-[#ffd166]" aria-label={`Sparks collected ${count} of ${SPARK_TOTAL}`}>
+              ✦ {String(count).padStart(2, "0")}/{SPARK_TOTAL}
+            </span>
+            <button
+              type="button"
+              onClick={() => setSoundOn(!soundOn)}
+              aria-pressed={soundOn}
+              aria-label={soundOn ? "Turn sound off" : "Turn sound on"}
+              className="min-h-[44px] min-w-[44px] border-[3px] border-[#2f3670] bg-[#1b2045] text-[#5cc8ff] font-[family-name:var(--font-jetbrains)] text-[13px]"
+            >
+              {soundOn ? "♪ ON" : "♪ OFF"}
+            </button>
+            <a href={site.resumeUrl} target="_blank" rel="noreferrer" className="btn-pixel hidden sm:inline-flex !min-h-[44px]">
+              Resume ↓
+            </a>
+            <button
+              ref={triggerRef}
+              type="button"
+              className="md:hidden min-h-[44px] min-w-[44px] border-[3px] border-[#2f3670] bg-[#1b2045] text-[#f2f0ff] font-[family-name:var(--font-jetbrains)] text-[13px] uppercase"
+              aria-expanded={menuOpen}
+              aria-controls="pause-menu"
+              onClick={() => setMenuOpen(true)}
+            >
+              Menu
+            </button>
+          </div>
+        </div>
+      </header>
+
+      {menuOpen && (
+        <div id="pause-menu" ref={menuRef} role="dialog" aria-modal="true" aria-label="Paused menu" className="fixed inset-0 z-[80] flex flex-col bg-[#0f1226] p-6 md:hidden">
+          <p className="font-[family-name:var(--font-silkscreen)] font-bold text-[28px] text-[#ffd166]">PAUSED</p>
+          <nav aria-label="Mobile" className="mt-8 flex flex-col gap-2">
+            {sections.map((s) => (
+              <a key={s.id} href={`#${s.id}`} onClick={() => setMenuOpen(false)} className="min-h-[52px] flex items-center border-b-[3px] border-[#2f3670] text-[20px]">
+                ▸ {s.nav}
+              </a>
+            ))}
+            <a href={site.resumeUrl} target="_blank" rel="noreferrer" onClick={() => setMenuOpen(false)} className="min-h-[52px] flex items-center border-b-[3px] border-[#2f3670] text-[20px] text-[#5cc8ff]">▸ Resume ↓</a>
+          </nav>
+          <button type="button" onClick={() => { setMenuOpen(false); triggerRef.current?.focus(); }} className="btn-pixel mt-auto justify-center">Resume ▶</button>
+        </div>
+      )}
+    </>
+  );
+}

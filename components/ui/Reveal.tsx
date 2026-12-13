@@ -1,0 +1,26 @@
+"use client";
+
+import { useEffect } from "react";
+
+/** Observes [data-reveal] once and adds .in — content stays visible without JS (see globals.css). */
+export default function Reveal() {
+  useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    document.documentElement.classList.add("reveal-armed");
+    const els = Array.from(document.querySelectorAll<HTMLElement>("[data-reveal]"));
+    const obs = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) {
+          if (e.isIntersecting) {
+            e.target.classList.add("in");
+            obs.unobserve(e.target);
+          }
+        }
+      },
+      { threshold: 0.12 },
+    );
+    els.forEach((el) => obs.observe(el));
+    return () => obs.disconnect();
+  }, []);
+  return null;
+}

@@ -1,0 +1,69 @@
+"use client";
+
+import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from "react";
+import { SPARK_TOTAL } from "@/content/site";
+
+type SparkState = {
+  count: number;
+  collected: Set<string>;
+  collect: (id: string) => void;
+  soundOn: boolean;
+  setSoundOn: (v: boolean) => void;
+  toast: string | null;
+  showToast: (msg: string) => void;
+};
+
+const Ctx = createContext<SparkState | null>(null);
+
+export function SparkProvider({ children }: { children: ReactNode }) {
+  const [collected, setCollected] = useState<Set<string>>(new Set());
+  const [soundOn, setSoundOn] = useState(false);
+  const [toast, setToast] = useState<string | null>(null);
+
+  const showToast = useCallback((msg: string) => {
+    setToast(msg);
+    window.setTimeout(() => setToast((t) => (t === msg ? null : t)), 3200);
+  }, []);
+
+  const collect = useCallback(
+    (id: string) => {
+      setCollected((prev) => {
+        if (prev.has(id)) return prev;
+        const next = new Set(prev);
+        next.add(id);
+        if (next.size === SPARK_TOTAL) {
+          queueMicrotask(() => showToast("Full power. Thanks for exploring."));
+          window.dispatchEvent(new CustomEvent("nb-fireworks"));
+        }
+        return next;
+      });
+    },
+    [showToast],
+  );
+
+  const value = useMemo<SparkState>(
+    () => ({ count: collected.size, collected, collect, soundOn, setSoundOn, toast, showToast }),
+    [collected, collect, soundOn, toast, showToast],
+  );
+
+  return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
+}
+
+export function useSparks() {
+  const ctx = useContext(Ctx);
+  if (!ctx) throw new Error("useSparks must be used within SparkProvider");
+  return ctx;
+}
+
+export function Toast() {
+  const { toast } = useSparks();
+  return (
+    <div aria-live="polite" className="pointer-events-none fixed bottom-6 left-1/2 z-[90] -translate-x-1/2">
+      {toast && (
+        <p className="pixel-card px-5 py-3 font-[family-name:var(--font-jetbrains)] text-[13px] uppercase tracking-[0.06em] text-[#ffd166]">
+          {toast}
+        </p>
+      )}
+    </div>
+  );
+}

@@ -9,7 +9,7 @@ export default function Arcade() {
         <p className="mt-4 text-[#b9b6d6] text-[17px] leading-[1.65]">Eight machines, each one a real repository. Pick one to see how it works.</p>
         <div className="mt-10 grid gap-6 sm:grid-cols-2 xl:grid-cols-4">
           {featured.map((p) => (
-            <article key={p.slug} className="pixel-card p-5 flex flex-col gap-3" data-build-card={p.slug}>
+            <article key={p.slug} className="pixel-card p-5 flex flex-col gap-3" data-build-card={p.slug} data-reveal>
               <h3 className="font-[family-name:var(--font-silkscreen)] text-[22px]">{p.name}</h3>
               <p className="text-[#b9b6d6] leading-[1.65] flex-1">{p.pitch}</p>
               <ul className="flex flex-wrap gap-2" aria-label={`${p.name} technologies`}>
