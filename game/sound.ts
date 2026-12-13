@@ -49,10 +49,21 @@ export const sfx = {
     if (!enabled) return;
     tone(180, 90, 0.08, "triangle");
   },
-  /** Alternating footstep ticks synced to walk frames (P12). */
-  step(enabled: boolean, alt: boolean) {
+  /** Alternating footstep ticks by surface (P31): wood / metal / concrete. */
+  step(enabled: boolean, alt: boolean, surface: "wood" | "metal" | "concrete" = "concrete") {
     if (!enabled) return;
-    tone(alt ? 210 : 170, alt ? 130 : 100, 0.05, "triangle");
+    if (surface === "wood") tone(alt ? 150 : 120, alt ? 90 : 70, 0.06, "triangle");
+    else if (surface === "metal") tone(alt ? 340 : 290, alt ? 260 : 220, 0.04, "square");
+    else tone(alt ? 210 : 170, alt ? 130 : 100, 0.05, "triangle");
+  },
+  /** Shift ambient pad roots night→dawn as the hero pin progresses (P31). */
+  setPadShift(p: number) {
+    if (!ambNodes) return;
+    const a = ac();
+    if (!a) return;
+    const f = 1 + Math.min(1, Math.max(0, p)) * 0.5;
+    ambNodes.osc[0].frequency.setTargetAtTime(110 * f, a.currentTime, 0.4);
+    ambNodes.osc[1].frequency.setTargetAtTime(164.81 * f, a.currentTime, 0.4);
   },
   /** CRT power-on zap for the dialog (P12). */
   crt(enabled: boolean) {
@@ -100,6 +111,8 @@ export const sfx = {
   /** All-quests-complete fanfare arpeggio. */
   fanfare(enabled: boolean) {
     if (!enabled) return;
-    [523, 659, 784, 1046].forEach((f, i) => tone(f, f, 0.14, "square", i * 0.09));
+    [523, 659, 784, 1046].forEach((f, i) => tone(f, f, 0.16, "square", i * 0.09));
+    // final chord tail
+    [523, 659, 784, 1046].forEach((f) => tone(f, f, 0.4, "triangle", 0.42));
   },
 };
