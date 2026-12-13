@@ -1,0 +1,78 @@
+@import "tailwindcss";
+
+@theme {
+  --color-night-900: #0f1226;
+  --color-night-700: #1b2045;
+  --color-night-500: #2f3670;
+  --color-haze: #6b5b95;
+  --color-dawn: #ff9e7a;
+  --color-spark: #ffd166;
+  --color-signal: #4ade9a;
+  --color-beam: #5cc8ff;
+  --color-alert: #ff6b8b;
+  --color-ink: #f2f0ff;
+  --color-ink-dim: #b9b6d6;
+  --font-pixel: var(--font-silkscreen);
+  --font-body: var(--font-plex);
+  --font-mono2: var(--font-jetbrains);
+}
+
+:root {
+  --night-900: #0f1226;
+  --night-700: #1b2045;
+  --night-500: #2f3670;
+}
+
+html { scroll-behavior: smooth; }
+body {
+  background: var(--color-night-900);
+  color: var(--color-ink);
+  font-family: var(--font-body);
+  overflow-x: hidden;
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-beam);
+  outline-offset: 2px;
+}
+
+.skip-link {
+  position: absolute; left: -9999px; top: 0; z-index: 100;
+  background: var(--color-spark); color: var(--color-night-900);
+  padding: 12px 16px; font-weight: 600;
+}
+.skip-link:focus { left: 8px; top: 8px; }
+
+.pixel-card {
+  background: var(--color-night-700);
+  border: 3px solid var(--color-night-500);
+  box-shadow: 6px 6px 0 #07091a;
+  clip-path: polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 0 100%);
+}
+
+.btn-pixel {
+  display: inline-flex; align-items: center; gap: 8px;
+  min-height: 44px; padding: 10px 20px;
+  font-family: var(--font-mono2); font-weight: 500; font-size: 13px;
+  letter-spacing: 0.06em; text-transform: uppercase;
+  border: 3px solid var(--color-night-500);
+  background: var(--color-spark); color: var(--color-night-900);
+  box-shadow: 4px 4px 0 #07091a;
+  transition: transform 120ms cubic-bezier(.2,.8,.2,1), box-shadow 120ms cubic-bezier(.2,.8,.2,1);
+}
+.btn-pixel:active { transform: translateY(3px); box-shadow: 1px 1px 0 #07091a; }
+.btn-pixel.secondary { background: var(--color-night-700); color: var(--color-ink); }
+
+.tag-chip {
+  font-family: var(--font-mono2); font-size: 12px; letter-spacing: 0.06em;
+  text-transform: uppercase; color: var(--color-beam);
+  border: 2px solid var(--color-night-500); padding: 3px 8px;
+}
+
+.section-pad { padding: 120px 0; }
+@media (max-width: 767px) { .section-pad { padding: 72px 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
