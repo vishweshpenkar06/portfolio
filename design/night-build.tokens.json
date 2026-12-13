@@ -1,0 +1,104 @@
+{
+  "color": {
+    "plum": {
+      "$type": "color",
+      "$value": "#2A2142"
+    },
+    "paper": {
+      "$type": "color",
+      "$value": "#FFF7E6"
+    },
+    "sand": {
+      "$type": "color",
+      "$value": "#F3DFBC"
+    },
+    "ink": {
+      "$type": "color",
+      "$value": "#15111F"
+    },
+    "dusk": {
+      "$type": "color",
+      "$value": "#4B3D6E"
+    },
+    "lilac": {
+      "$type": "color",
+      "$value": "#B9AEE6"
+    },
+    "night-900": {
+      "$type": "color",
+      "$value": "#0F1226"
+    },
+    "night-700": {
+      "$type": "color",
+      "$value": "#1B2045"
+    },
+    "night-500": {
+      "$type": "color",
+      "$value": "#2F3670"
+    },
+    "haze": {
+      "$type": "color",
+      "$value": "#6B5B95"
+    },
+    "spark": {
+      "$type": "color",
+      "$value": "#FFD166"
+    },
+    "sun": {
+      "$type": "color",
+      "$value": "#F8CC47"
+    },
+    "signal": {
+      "$type": "color",
+      "$value": "#4ADE9A"
+    },
+    "mint": {
+      "$type": "color",
+      "$value": "#74C48C"
+    },
+    "leaf": {
+      "$type": "color",
+      "$value": "#2F7A5B"
+    },
+    "beam": {
+      "$type": "color",
+      "$value": "#5CC8FF"
+    },
+    "sky": {
+      "$type": "color",
+      "$value": "#8ED2F2"
+    },
+    "tomato": {
+      "$type": "color",
+      "$value": "#E14B3B"
+    },
+    "orange": {
+      "$type": "color",
+      "$value": "#F29B38"
+    }
+  },
+  "fontFamily": {
+    "display": {
+      "$type": "fontFamily",
+      "$value": "Pixelify Sans"
+    },
+    "body": {
+      "$type": "fontFamily",
+      "$value": "Figtree"
+    },
+    "mono": {
+      "$type": "fontFamily",
+      "$value": "JetBrains Mono"
+    }
+  },
+  "spacing": {
+    "section": {
+      "$type": "dimension",
+      "$value": "160px"
+    },
+    "container": {
+      "$type": "dimension",
+      "$value": "1200px"
+    }
+  }
+}
