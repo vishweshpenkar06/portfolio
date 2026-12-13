@@ -1,4 +1,5 @@
 import { site } from "@/content/site";
+import GameMount from "@/components/game/GameMount";
 
 export default function Hero() {
   return (
@@ -21,16 +22,18 @@ export default function Hero() {
           ← → or A D to walk · Space to jump
         </p>
       </div>
-      {/* Sprint 4: playable canvas mounts here (lazy, client-only). */}
-      <div data-game-slot className="min-h-[320px]" aria-hidden="true" />
-      <ul className="sr-only">
-        <li><a href="#builds">Enter ▸ The Arcade</a></li>
-        <li><a href="#side">Enter ▸ Side Quests</a></li>
-        <li><a href="#operator">Enter ▸ Operator File</a></li>
-        <li><a href="#kit">Enter ▸ Toolbelt</a></li>
-        <li><a href="#process">Enter ▸ How I Build</a></li>
-        <li><a href="#contact">Enter ▸ Send a Signal</a></li>
-      </ul>
+      <div data-game-slot>
+        <GameMount />
+      </div>
+      <nav aria-label="Rooftop doorways" className="mx-auto flex max-w-[1120px] flex-wrap gap-x-5 gap-y-1 px-5 pb-8 font-[family-name:var(--font-jetbrains)] text-[12px] uppercase tracking-[0.06em]">
+        <span className="text-[#b9b6d6]" aria-hidden="true">Enter ▸</span>
+        <a className="text-[#5cc8ff] min-h-[32px] inline-flex items-center" href="#builds">The Arcade</a>
+        <a className="text-[#5cc8ff] min-h-[32px] inline-flex items-center" href="#side">Side Quests</a>
+        <a className="text-[#5cc8ff] min-h-[32px] inline-flex items-center" href="#operator">Operator File</a>
+        <a className="text-[#5cc8ff] min-h-[32px] inline-flex items-center" href="#kit">Toolbelt</a>
+        <a className="text-[#5cc8ff] min-h-[32px] inline-flex items-center" href="#process">How I Build</a>
+        <a className="text-[#5cc8ff] min-h-[32px] inline-flex items-center" href="#contact">Send a Signal</a>
+      </nav>
     </section>
   );
 }

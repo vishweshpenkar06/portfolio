@@ -83,6 +83,18 @@ html.reveal-armed [data-reveal].in { opacity: 1; transform: none; transition: op
 .cabinet { transition: transform 160ms cubic-bezier(.2,.8,.2,1); }
 .cabinet:hover, .cabinet:focus-within { transform: translateY(-4px); }
 
+/* Touch game controls: coarse pointers only, bottom safe area, >=44px targets. */
+.touch-controls { display: none; }
+@media (pointer: coarse) {
+  .touch-controls { display: block; }
+  .touch-ctrl {
+    min-height: 52px; min-width: 52px; touch-action: none;
+    border: 3px solid var(--color-night-500); background: rgba(11,13,32,.82);
+    color: var(--color-spark); font-size: 20px;
+  }
+  .touch-ctrl:active { background: var(--color-night-500); }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
