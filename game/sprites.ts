@@ -199,8 +199,10 @@ export function drawBit(
   face: 1 | -1,
   squash = false,
 ) {
-  const frame = BIT_FRAMES[pose];
-  const bob = pose.startsWith("walk") || pose.startsWith("run") ? (Math.floor(performance.now() / 100) % 2 === 0 ? -px : 0) : 0;
+  // Defensive: unknown/legacy pose names (e.g. ghost data saved by an older build) fall back to idle.
+  const safePose: BitPose = BIT_FRAMES[pose] ? pose : "idle0";
+  const frame = BIT_FRAMES[safePose];
+  const bob = safePose.startsWith("walk") || safePose.startsWith("run") ? (Math.floor(performance.now() / 100) % 2 === 0 ? -px : 0) : 0;
   const sy = squash ? px * 0.72 : px;
   const x0 = Math.round((xCenter - 10 * px) / px) * px;
   const y0 = Math.round((yFeet - 24 * sy + bob) / px) * px;

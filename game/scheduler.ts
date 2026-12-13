@@ -46,7 +46,8 @@ function maybeRun() {
 
 function tick(now: number) {
   raf = requestAnimationFrame(tick);
-  const dt = Math.min(0.05, (now - last) / 1000);
+  const rawDt = (now - last) / 1000;
+  const dt = Number.isFinite(rawDt) ? Math.min(0.05, Math.max(0, rawDt)) : 0.016;
   last = now;
   if (document.hidden) return;
   elapsed += dt;

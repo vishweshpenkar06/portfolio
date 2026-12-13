@@ -6,7 +6,7 @@ import { drawLevel, type LevelParticle } from "@/game/level-render";
 import {
   LEVEL_WIDTH, LEVELS, platformsAt, platformTopAt, steamActive, seededLevel, daySeed, dayKey, type LevelData,
 } from "@/game/level";
-import { poseFor } from "@/game/sprites";
+import { poseFor, BIT_FRAMES } from "@/game/sprites";
 import { attachKeyboard, createKeyInput } from "@/game/input";
 import { subscribe } from "@/game/scheduler";
 import { sfx } from "@/game/sound";
@@ -64,7 +64,10 @@ export default function LevelGame({ levelId = "1" }: { levelId?: "1" | "2" | "da
       const raw = localStorage.getItem(ghostKey);
       if (raw) {
         const parsed = JSON.parse(raw) as { samples?: { t: number; x: number; y: number; pose: string }[]; time?: number };
-        if (parsed.samples?.length) st.ghost = parsed.samples;
+        if (parsed.samples?.length) {
+          const valid = new Set(Object.keys(BIT_FRAMES));
+          st.ghost = parsed.samples.map((g) => ({ ...g, pose: valid.has(g.pose) ? g.pose : "idle0" }));
+        }
       }
     } catch { /* private mode — no ghost */ }
 

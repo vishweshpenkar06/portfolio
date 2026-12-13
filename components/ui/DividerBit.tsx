@@ -40,7 +40,7 @@ export default function DividerBit() {
       const px = 3;
       const x = 16 + prog * (W - 32);
       const pose = walking
-        ? (["walk0", "walk1", "walk2", "walk3"] as const)[Math.floor(t * 7) % 4]
+        ? (["walk0", "walk1", "walk2", "walk3"] as const)[((Math.floor(t * 7) % 4) + 4) % 4]
         : "idle0";
       // dust puffs at his feet
       for (const p of particles) {
