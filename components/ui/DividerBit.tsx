@@ -5,11 +5,13 @@ import { drawBit } from "@/game/sprites";
 import { subscribe } from "@/game/scheduler";
 import { useSparks } from "./SparkContext";
 
+type Dust = { x: number; y: number; vx: number; vy: number; life: number };
+
 /**
- * A small Bit continuously strolls along each district divider (P16):
- * ping-pongs left→right→left with a short pause at each end, turning
- * around (flipped sprite) instead of stopping after one lap.
- * Cycle: 3.2s walk → 0.4s pause → 3.2s walk back → 0.4s pause = 7.2s loop.
+ * Bit strolls continuously along each district divider (v2): a calm
+ * ping-pong (walk → pause → turn → walk back) on a taller strip with
+ * footstep dust, so he never freezes after one lap.
+ * Cycle: 4.5s walk → 0.3s pause → 4.5s back → 0.3s pause = 9.6s loop.
  */
 export default function DividerBit() {
   const ref = useRef<HTMLCanvasElement>(null);
@@ -21,19 +23,35 @@ export default function DividerBit() {
     const ctx = c.getContext("2d");
     if (!ctx) return;
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches || !animationsOn;
+    const particles: Dust[] = [];
+    let dustAcc = 0;
+    let lastX = 0;
+    let lastFace: 1 | -1 = 1;
 
     const drawFrame = (prog: number, t: number, face: 1 | -1, walking: boolean) => {
       const W = c.clientWidth, H = c.clientHeight;
       if (!W) return;
       ctx.clearRect(0, 0, W, H);
+      // ground line + pebble dashes scrolling with his position
       ctx.fillStyle = "#2F3670";
       ctx.fillRect(0, H - 6, W, 3);
-      const px = 2;
-      const x = 12 + prog * (W - 24);
+      ctx.fillStyle = "#4B3D6E";
+      for (let dx = -(prog * W * 0.9 % 90); dx < W; dx += 90) ctx.fillRect(Math.round(dx), H - 3, 22, 3);
+      const px = 3;
+      const x = 16 + prog * (W - 32);
       const pose = walking
-        ? (["walk0", "walk1", "walk2", "walk3"] as const)[Math.floor(t * 8) % 4]
+        ? (["walk0", "walk1", "walk2", "walk3"] as const)[Math.floor(t * 7) % 4]
         : "idle0";
+      // dust puffs at his feet
+      for (const p of particles) {
+        ctx.globalAlpha = Math.min(1, p.life * 2.4);
+        ctx.fillStyle = "#B9B6D6";
+        ctx.fillRect(Math.round(p.x), Math.round(p.y), 5, 5);
+      }
+      ctx.globalAlpha = 1;
       drawBit(ctx, pose, x, H - 6, px, face);
+      lastX = x;
+      lastFace = face;
     };
 
     const resize = () => {
@@ -48,28 +66,45 @@ export default function DividerBit() {
     if (reduced) return;
 
     let startT: number | null = null;
-    const unsub = subscribe(c, (t) => {
+    const unsub = subscribe(c, (t, dt) => {
       if (startT === null) startT = t;
       const elapsed = t - startT;
-      const cycle = elapsed % 7.2;
-      if (cycle < 3.2) {
-        // walking right
-        drawFrame(cycle / 3.2, t, 1, true);
-      } else if (cycle < 3.6) {
-        // pause at right end
-        drawFrame(1, t, 1, false);
-      } else if (cycle < 6.8) {
-        // walking back left
-        drawFrame(1 - (cycle - 3.6) / 3.2, t, -1, true);
-      } else {
-        // pause at left end
-        drawFrame(0, t, -1, false);
+      const cycle = elapsed % 9.6;
+      let prog: number, face: 1 | -1, walking: boolean;
+      if (cycle < 4.5) { prog = cycle / 4.5; face = 1; walking = true; }
+      else if (cycle < 4.8) { prog = 1; face = 1; walking = false; }
+      else if (cycle < 9.3) { prog = 1 - (cycle - 4.8) / 4.5; face = -1; walking = true; }
+      else { prog = 0; face = -1; walking = false; }
+      // spawn dust at feet while walking
+      if (walking) {
+        dustAcc += dt;
+        if (dustAcc > 0.17) {
+          dustAcc = 0;
+          const W = c.clientWidth, H = c.clientHeight;
+          particles.push({
+            x: lastX - face * 16 + (Math.sin(t * 40) * 6),
+            y: H - 9,
+            vx: -face * (24 + Math.abs(Math.sin(t * 13)) * 20),
+            vy: -14 - Math.abs(Math.sin(t * 7)) * 12,
+            life: 0.55,
+          });
+        }
       }
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i];
+        p.life -= dt;
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+        p.vy += 60 * dt;
+        if (p.life <= 0) particles.splice(i, 1);
+      }
+      void lastFace;
+      drawFrame(prog, t, face, walking);
     });
     const ro = new ResizeObserver(() => { resize(); drawFrame(0, 0, 1, false); });
     ro.observe(c);
     return () => { unsub(); ro.disconnect(); };
   }, [animationsOn]);
 
-  return <canvas ref={ref} className="block h-[52px] w-full bg-[#2A2142] [image-rendering:pixelated]" aria-hidden="true" />;
+  return <canvas ref={ref} className="block h-[80px] w-full bg-[#2A2142] [image-rendering:pixelated]" aria-hidden="true" />;
 }

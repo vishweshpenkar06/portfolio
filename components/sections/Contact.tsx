@@ -44,9 +44,14 @@ export default function Contact() {
           <div className="overflow-hidden border-[3px] border-[#FFF7E6]/25">
             <SunriseCanvas />
           </div>
-          <p className="mt-10 bg-clip-text text-center font-[family-name:var(--font-pixelify)] text-[clamp(40px,9vw,150px)] leading-[0.95] text-transparent" style={{ backgroundImage: "linear-gradient(180deg, #FFF7E6 0%, #FFF7E6 52%, #F8CC47 54%, #F8CC47 60%, #8ED2F2 62%, #2A2142 100%)" }} aria-hidden="true">
+          <p className="mt-10 text-center font-[family-name:var(--font-pixelify)] text-[clamp(40px,9vw,150px)] leading-[0.95] text-[#FFF7E6]" style={{ textShadow: "6px 6px 0 #15111F" }} aria-hidden="true">
             VISHWESH PENKAR
           </p>
+          <div className="mx-auto mt-5 flex w-fit items-center gap-2" aria-hidden="true">
+            <span className="block h-[10px] w-24 bg-[#F8CC47]" />
+            <span className="block h-[10px] w-24 bg-[#E14B3B]" />
+            <span className="block h-[10px] w-24 bg-[#8ED2F2]" />
+          </div>
           <p className="sr-only">Thanks for playing.</p>
           <div className="mt-10 grid gap-4 border-t-[3px] border-[#FFF7E6]/25 pt-6 text-center font-[family-name:var(--font-jetbrains)] text-[12px] uppercase tracking-[0.06em] text-[#B9AEE6] sm:grid-cols-3">
             <p>Type<span className="mt-1 block text-[#FFF7E6]">Pixelify Sans · Figtree</span></p>
