@@ -20,7 +20,20 @@ export default function Reveal() {
       { threshold: 0.12 },
     );
     els.forEach((el) => obs.observe(el));
-    return () => obs.disconnect();
+    const stations = Array.from(document.querySelectorAll<HTMLElement>("[data-process-station]"));
+    const stationObs = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) {
+          if (e.isIntersecting) {
+            e.target.classList.add("lit");
+            stationObs.unobserve(e.target);
+          }
+        }
+      },
+      { threshold: 0.4 },
+    );
+    stations.forEach((el) => stationObs.observe(el));
+    return () => { obs.disconnect(); stationObs.disconnect(); };
   }, []);
   return null;
 }

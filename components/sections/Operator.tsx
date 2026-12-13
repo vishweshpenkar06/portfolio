@@ -1,8 +1,14 @@
+import DropTitle from "@/components/ui/DropTitle";
+import SectionSparks from "@/components/ui/SectionSpark";
+
 export default function Operator() {
   return (
     <section id="operator" className="section-pad" aria-labelledby="operator-title">
       <div className="mx-auto max-w-[1120px] px-5">
-        <h2 id="operator-title" className="font-[family-name:var(--font-silkscreen)] font-bold text-[28px] md:text-[40px]">Operator File</h2>
+        <div className="flex flex-wrap items-center gap-3">
+          <DropTitle id="operator-title" className="font-[family-name:var(--font-silkscreen)] font-bold text-[28px] md:text-[40px]">Operator File</DropTitle>
+          <SectionSparks sectionId="operator" />
+        </div>
         <div className="mt-10 grid gap-8 md:grid-cols-[320px_1fr]">
           <aside className="pixel-card p-5 h-fit" aria-label="Operator identity card" data-reveal>
             <div className="flex h-24 items-center justify-center border-[3px] border-[#2f3670] bg-[#0f1226] font-[family-name:var(--font-jetbrains)] text-[#5cc8ff] uppercase tracking-[0.06em]" aria-hidden="true">VP · BIT-01</div>

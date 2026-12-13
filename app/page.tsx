@@ -9,12 +9,14 @@ import TopBar from "@/components/ui/TopBar";
 import ProgressRail from "@/components/ui/ProgressRail";
 import Reveal from "@/components/ui/Reveal";
 import { SparkProvider, Toast } from "@/components/ui/SparkContext";
+import BootScreen from "@/components/ui/BootScreen";
 
 export const dynamic = "force-static";
 
 export default function Home() {
   return (
     <SparkProvider>
+      <BootScreen />
       <TopBar />
       <ProgressRail />
       <Reveal />

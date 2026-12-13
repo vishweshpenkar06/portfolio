@@ -3,6 +3,8 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { featured, type Project } from "@/content/site";
 import Vignette from "@/components/ui/Vignette";
+import { useSparks } from "@/components/ui/SparkContext";
+import { sfx } from "@/game/sound";
 
 function setBuildParam(slug: string | null) {
   const url = new URL(window.location.href);
@@ -15,13 +17,15 @@ export default function ArcadeGrid() {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const lastTrigger = useRef<HTMLElement | null>(null);
   const [current, setCurrent] = useState<Project | null>(null);
+  const { soundOn } = useSparks();
 
   const open = useCallback((p: Project, trigger?: HTMLElement | null) => {
     lastTrigger.current = trigger ?? document.activeElement as HTMLElement | null;
     setCurrent(p);
     setBuildParam(p.slug);
+    sfx.open(soundOn);
     dialogRef.current?.showModal();
-  }, []);
+  }, [soundOn]);
 
   const close = useCallback(() => {
     dialogRef.current?.close();

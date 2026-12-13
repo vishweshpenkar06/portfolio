@@ -1,10 +1,15 @@
 import { sideQuests } from "@/content/site";
+import DropTitle from "@/components/ui/DropTitle";
+import SectionSparks from "@/components/ui/SectionSpark";
 
 export default function SideQuests() {
   return (
     <section id="side" className="section-pad" aria-labelledby="side-title">
       <div className="mx-auto max-w-[1120px] px-5">
-        <h2 id="side-title" className="font-[family-name:var(--font-silkscreen)] font-bold text-[28px] md:text-[40px]">Side Quests</h2>
+        <div className="flex flex-wrap items-center gap-3">
+          <DropTitle id="side-title" className="font-[family-name:var(--font-silkscreen)] font-bold text-[28px] md:text-[40px]">Side Quests</DropTitle>
+          <SectionSparks sectionId="side" />
+        </div>
         <ul className="mt-10 divide-y divide-[#2f3670] border-y-[3px] border-[#2f3670]">
           {sideQuests.map((p) => (
             <li key={p.slug} className="flex flex-wrap items-baseline gap-x-5 gap-y-2 py-5">
