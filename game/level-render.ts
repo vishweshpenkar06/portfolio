@@ -1,0 +1,247 @@
+/** Sparks Run renderer (P16): lean level scene drawn in CSS px, chunky backing applied by caller. */
+import { drawBit, type BitPose } from "./sprites";
+import { GATE_X, LEVEL_PIGEONS, LEVEL_SPARKS, SEGMENTS, CHECKPOINTS, STEAM_VENTS, steamActive } from "./level";
+
+export type LevelParticle = { x: number; y: number; vx: number; vy: number; life: number; col: string; size: number };
+
+const C = {
+  skyTop: "#0F1226", skyBottom: "#2F3670", star: "#F2F0FF", moon: "#FFD166",
+  far: "#232862", farLit: "#2F3670", roof: "#1B2045", roofEdge: "#2F3670", side: "#141836",
+  spark: "#FFD166", signal: "#4ADE9A", steam: "#B9B6D6", wood: "#8A6D3B", crate: "#6B5B95", gate: "#FF9E7A",
+};
+
+const hash1 = (n: number) => {
+  const x = Math.sin(n * 127.1 + 311.7) * 43758.5453;
+  return x - Math.floor(x);
+};
+function rect(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, col: string) {
+  ctx.fillStyle = col;
+  ctx.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h));
+}
+
+export type LevelRenderOpts = {
+  W: number; H: number; camX: number; t: number; groundY: number;
+  bitX: number; bitFeetY: number; pose: BitPose; face: 1 | -1; squash: boolean;
+  collected: Set<string>; bonkedAt: Map<string, number>;
+  checkpointIdx: number; won: boolean; particles: LevelParticle[];
+};
+
+export function drawLevel(ctx: CanvasRenderingContext2D, o: LevelRenderOpts) {
+  const { W, H, camX, t, groundY } = o;
+
+  // Sky gradient + dither bands
+  const grad = ctx.createLinearGradient(0, 0, 0, groundY);
+  grad.addColorStop(0, C.skyTop);
+  grad.addColorStop(1, C.skyBottom);
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, W, H);
+  ctx.fillStyle = "#FFFFFF";
+  for (let by = 6; by < groundY * 0.7; by += 12) {
+    ctx.globalAlpha = 0.045 * (1 - by / (groundY * 0.7));
+    for (let bx = ((by / 12) % 2) * 6; bx < W; bx += 12) ctx.fillRect(bx, by, 6, 6);
+  }
+  ctx.globalAlpha = 1;
+
+  // Stars (hash-placed, twinkle)
+  for (let i = 0; i < 70; i++) {
+    const sx = ((hash1(i * 3.7) * 3400 - camX * 0.1) % (W + 20) + W + 20) % (W + 20) - 10;
+    ctx.globalAlpha = 0.35 + 0.6 * Math.abs(Math.sin(t * 1.4 + i));
+    rect(ctx, sx, hash1(i * 9.1) * groundY * 0.5, 3, 3, C.star);
+  }
+  ctx.globalAlpha = 1;
+
+  // Moon (top-right of each screen position, slow parallax)
+  const mx = W - 110 - (camX * 0.04) % 60, my = 40;
+  rect(ctx, mx, my, 44, 10, C.moon); rect(ctx, mx - 6, my + 10, 56, 22, C.moon); rect(ctx, mx, my + 32, 44, 10, C.moon);
+
+  // Far skyline silhouette band (0.3)
+  ctx.fillStyle = C.far;
+  let fx = -(camX * 0.3 % 220);
+  let fi = Math.floor(camX * 0.3 / 220);
+  while (fx < W + 100) {
+    const bw = 110 + hash1(fi * 7) * 90;
+    const bh = 120 + hash1(fi * 13) * 150;
+    ctx.fillRect(Math.round(fx), Math.round(groundY - bh), Math.round(bw), Math.round(bh));
+    fx += bw + 14;
+    fi++;
+  }
+  // lit windows on far band
+  for (let i = 0; i < 40; i++) {
+    const wx = ((hash1(i * 5.3) * 3200 - camX * 0.3) % (W + 40) + W + 40) % (W + 40) - 20;
+    const wy = groundY - 40 - hash1(i * 8.9) * 180;
+    if (hash1(i * 3 + Math.floor(t / 3)) > 0.45) rect(ctx, wx, wy, 7, 9, C.spark);
+  }
+
+  // Sunrise gate (end of course)
+  {
+    const gx = GATE_X - camX;
+    if (gx > -220 && gx < W + 220) {
+      const glow = o.won ? 0.85 : 0.45 + 0.12 * Math.sin(t * 2);
+      ctx.globalAlpha = glow * 0.5;
+      rect(ctx, gx - 30, groundY - 190, 150, 190, C.gate);
+      ctx.globalAlpha = 1;
+      rect(ctx, gx - 8, groundY - 170, 10, 170, C.wood);
+      rect(ctx, gx + 88, groundY - 170, 10, 170, C.wood);
+      rect(ctx, gx - 14, groundY - 196, 118, 34, C.wood);
+      rect(ctx, gx - 14, groundY - 196, 118, 5, "#A8824C");
+      ctx.fillStyle = "#FFF7E6";
+      ctx.font = "bold 17px monospace";
+      ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.fillText("SUNRISE GATE", gx + 45, groundY - 178);
+      // sun disc behind gate
+      ctx.fillStyle = C.spark;
+      ctx.beginPath(); ctx.arc(gx + 45, groundY - 60, 30, 0, Math.PI * 2); ctx.fill();
+    }
+  }
+
+  // Platforms (segments) with top surface, side shade, support struts
+  for (const seg of SEGMENTS) {
+    const x1 = seg.x1 - camX, x2 = seg.x2 - camX;
+    if (x2 < -40 || x1 > W + 40) continue;
+    const top = groundY - seg.dy;
+    rect(ctx, x1, top, x2 - x1, H - top, C.roof);
+    rect(ctx, x1, top, x2 - x1, 7, C.roofEdge);
+    rect(ctx, x1, top + 7, x2 - x1, 10, C.side);
+    // struts below raised segments
+    if (seg.dy > 0) {
+      for (let sxp = x1 + 30; sxp < x2 - 20; sxp += 90) {
+        rect(ctx, sxp, top + 16, 8, H - top - 16, C.side);
+      }
+    }
+    // panel seams + parapet ticks
+    for (let pxp = x1 + 48; pxp < x2 - 8; pxp += 64) rect(ctx, pxp, top + 14, 3, 16, "#0D1029");
+  }
+  // gaps: darkness + creek glint below; plank bridges across
+  const gapList = [
+    { x1: 700, x2: 790 }, { x1: 1400, x2: 1500 }, { x1: 2150, x2: 2240 },
+  ];
+  for (const gap of gapList) {
+    const x1 = gap.x1 - camX, x2 = gap.x2 - camX;
+    if (x2 < -20 || x1 > W + 20) continue;
+    rect(ctx, x1, groundY + 30, x2 - x1, H - groundY - 30, "#07091A");
+    rect(ctx, x1, H - 26, x2 - x1, 4, C.spark);
+    // plank bridge at ground level
+    rect(ctx, x1 - 8, groundY - 4, x2 - x1 + 16, 8, C.wood);
+    rect(ctx, x1 - 8, groundY - 4, x2 - x1 + 16, 3, "#A8824C");
+  }
+
+  // Crates + barrels (deterministic per segment)
+  for (const seg of SEGMENTS) {
+    for (let k = 0; k < 3; k++) {
+      const seed = seg.x1 / 10 + k * 17;
+      if (hash1(seed) < 0.35) continue;
+      const cxp = seg.x1 + 60 + hash1(seed + 1) * Math.max(40, seg.x2 - seg.x1 - 140) - camX;
+      if (cxp < -60 || cxp > W + 60) continue;
+      const top = groundY - seg.dy;
+      rect(ctx, cxp, top - 26, 26, 26, C.crate);
+      rect(ctx, cxp + 3, top - 23, 20, 20, C.roofEdge);
+      if (hash1(seed + 2) > 0.55) rect(ctx, cxp + 5, top - 48, 22, 22, C.crate);
+    }
+  }
+
+  // Checkpoints (lantern poles; lit once passed)
+  for (let i = 0; i < CHECKPOINTS.length; i++) {
+    const x = CHECKPOINTS[i] - camX;
+    if (x < -60 || x > W + 60) continue;
+    const lit = i <= o.checkpointIdx;
+    rect(ctx, x, groundY - 84, 6, 84, C.wood);
+    if (lit) {
+      ctx.globalAlpha = 0.3 + 0.1 * Math.sin(t * 3 + i);
+      rect(ctx, x - 12, groundY - 108, 30, 30, C.spark);
+      ctx.globalAlpha = 1;
+    }
+    rect(ctx, x - 7, groundY - 100, 20, 24, lit ? C.spark : "#3D477E");
+    rect(ctx, x - 7, groundY - 100, 20, 5, C.wood);
+  }
+
+  // Steam vents hazards (timed columns)
+  for (const v of STEAM_VENTS) {
+    const x = v.x - camX;
+    if (x < -80 || x > W + 80) continue;
+    rect(ctx, x - 10, groundY - 22, 30, 22, C.roofEdge);
+    rect(ctx, x - 13, groundY - 28, 36, 7, C.wood);
+    if (steamActive(t, v.phase)) {
+      for (let sIdx = 0; sIdx < 6; sIdx++) {
+        const ph = ((t * 0.9 + sIdx / 6) % 1);
+        ctx.globalAlpha = 0.55 * (1 - ph);
+        const sw = 16 + ph * 26;
+        rect(ctx, x - sw / 2 + 6 + Math.sin(t * 3 + sIdx) * 4, groundY - 30 - ph * 110, sw, 18, C.steam);
+      }
+      ctx.globalAlpha = 1;
+    }
+  }
+
+  // Route sparks (level set; diamond pulse)
+  for (const s of LEVEL_SPARKS) {
+    if (o.collected.has(s.id)) continue;
+    const top = topAt(s.x, groundY);
+    if (top === null) continue;
+    const x = s.x - camX;
+    if (x < -50 || x > W + 50) continue;
+    const y = top - s.rise + Math.sin(t * 2.4 + s.x * 0.01) * 5;
+    const pulse = 1 + Math.sin(t * 3 + s.x) * 0.16;
+    ctx.fillStyle = C.spark;
+    ctx.beginPath();
+    ctx.moveTo(x, y - 14 * pulse); ctx.lineTo(x + 5 * pulse, y - 5 * pulse); ctx.lineTo(x + 14 * pulse, y);
+    ctx.lineTo(x + 5 * pulse, y + 5 * pulse); ctx.lineTo(x, y + 14 * pulse); ctx.lineTo(x - 5 * pulse, y + 5 * pulse);
+    ctx.lineTo(x - 14 * pulse, y); ctx.lineTo(x - 5 * pulse, y - 5 * pulse);
+    ctx.closePath(); ctx.fill();
+    rect(ctx, x - 3, y - 3, 6, 6, "#F2F0FF");
+  }
+
+  // Pigeons: perched (toward Bit when near) or flown off after bonk
+  for (const p of LEVEL_PIGEONS) {
+    const top = topAt(p.x, groundY);
+    if (top === null) continue;
+    const bonkT = o.bonkedAt.get(p.id);
+    let pxp = p.x - camX;
+    let pyp = top - 14;
+    if (bonkT !== undefined) {
+      const dt2 = t - bonkT;
+      pxp += dt2 * 90;
+      pyp -= dt2 * 70;
+      if (dt2 > 2.5) continue; // long gone
+    }
+    if (pxp < -80 || pxp > W + 80) continue;
+    const flap = bonkT !== undefined ? (Math.sin(t * 16) > 0 ? -7 : 5) : 0;
+    rect(ctx, pxp, pyp, 22, 12, "#B9B6D6");
+    rect(ctx, pxp + 16, pyp - 6, 10, 9, "#6B5B95");
+    rect(ctx, pxp + 23, pyp - 4, 4, 5, C.spark);
+    rect(ctx, pxp + 2, pyp - 4 + flap, 16, 5, "#6B5B95");
+    if (bonkT === undefined) { rect(ctx, pxp + 6, pyp + 12, 3, 6, C.spark); rect(ctx, pxp + 14, pyp + 12, 3, 6, C.spark); }
+  }
+
+  // Bit shadow (shrinks with height above the platform underfoot)
+  const underTop = topAt(o.bitX, groundY) ?? groundY;
+  const airH = Math.max(0, underTop - o.bitFeetY);
+  const shadowScale = Math.max(0.35, 1 - airH / 220);
+  ctx.globalAlpha = 0.35 * shadowScale;
+  ctx.fillStyle = "#07091A";
+  ctx.beginPath();
+  ctx.ellipse(o.bitX - camX, (topAt(o.bitX, groundY) ?? groundY) + 8, 28 * shadowScale, 7 * shadowScale, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.globalAlpha = 1;
+
+  const px = W < 520 ? 3 : 4;
+  drawBit(ctx, o.pose, o.bitX - camX, o.bitFeetY, px, o.face, o.squash);
+
+  // particles (world space)
+  for (const p of o.particles) {
+    ctx.globalAlpha = Math.min(1, p.life * 2);
+    ctx.fillStyle = p.col;
+    ctx.fillRect(Math.round(p.x - camX), Math.round(p.y), p.size, p.size);
+  }
+  ctx.globalAlpha = 1;
+}
+
+function topAt(x: number, groundY: number): number | null {
+  let best: number | null = null;
+  for (const seg of SEGMENTS) {
+    if (x >= seg.x1 - 6 && x <= seg.x2 + 6) {
+      const top = groundY - seg.dy;
+      if (best === null || top < best) best = top;
+    }
+  }
+  return best;
+}
+

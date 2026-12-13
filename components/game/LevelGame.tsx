@@ -1,0 +1,330 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import { createPlayer, step, type Player } from "@/game/physics";
+import { drawLevel, type LevelParticle } from "@/game/level-render";
+import {
+  LEVEL_WIDTH, GATE_X, SEGMENTS, LEVEL_SPARKS, LEVEL_PIGEONS, LEVEL_SPARK_TOTAL,
+  CHECKPOINTS, STEAM_VENTS, steamActive, platformTopAt,
+} from "@/game/level";
+import { poseFor } from "@/game/sprites";
+import { attachKeyboard, createKeyInput } from "@/game/input";
+import { subscribe } from "@/game/scheduler";
+import { sfx } from "@/game/sound";
+import { useSparks } from "@/components/ui/SparkContext";
+
+type Hud = { sparks: number; time: number; won: boolean; started: boolean };
+
+export default function LevelGame() {
+  const stageRef = useRef<HTMLDivElement>(null);
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const { soundOn, showToast, animationsOn } = useSparks();
+  const [hud, setHud] = useState<Hud>({ sparks: 0, time: 0, won: false, started: false });
+  const soundRef = useRef(soundOn);
+  soundRef.current = soundOn;
+  const inputRef = useRef(createKeyInput());
+  const restartRef = useRef<() => void>(() => {});
+
+  useEffect(() => {
+    const stage = stageRef.current, canvas = canvasRef.current;
+    if (!stage || !canvas) return;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches || !animationsOn;
+    const groundYOf = () => stage.clientHeight - 72;
+    const platforms = () => SEGMENTS.map((s) => ({ x1: s.x1, x2: s.x2, top: groundYOf() - s.dy }));
+
+    const st = {
+      t: 0, started: false, won: false, startClock: 0,
+      player: createPlayer(120, groundYOf()),
+      camX: 0, collected: new Set<string>(), bonkedAt: new Map<string, number>(),
+      checkpointIdx: 0, particles: [] as LevelParticle[], invulnUntil: 0,
+      stepAcc: 0, stepAlt: false, squashUntil: 0, lastHud: { sparks: -1, sec: -1, won: false },
+    };
+
+    const resize = () => {
+      const divisor = stage.clientWidth < 768 ? 3 : 4;
+      canvas.width = Math.max(1, Math.round(stage.clientWidth / divisor));
+      canvas.height = Math.max(1, Math.round(stage.clientHeight / divisor));
+      ctx.setTransform(canvas.width / Math.max(1, stage.clientWidth), 0, 0, canvas.height / Math.max(1, stage.clientHeight), 0, 0);
+      ctx.imageSmoothingEnabled = false;
+      if (st.player.grounded) {
+        const top = platformTopAt(st.player.x, groundYOf());
+        if (top !== null) st.player = { ...st.player, y: top };
+      }
+    };
+    resize();
+    const ro = new ResizeObserver(resize);
+    if (!reduced) ro.observe(stage);
+
+    const burst = (x: number, y: number, cols: string[], n: number, speed = 90) => {
+      for (let i = 0; i < n; i++) {
+        const a = (i / n) * Math.PI * 2;
+        st.particles.push({
+          x, y, vx: Math.cos(a) * speed * (0.5 + (i % 3) * 0.3), vy: Math.sin(a) * speed - 40,
+          life: 0.8, col: cols[i % cols.length], size: 5,
+        });
+      }
+    };
+
+    const restart = () => {
+      st.player = createPlayer(120, groundYOf());
+      st.collected.clear();
+      st.bonkedAt.clear();
+      st.checkpointIdx = 0;
+      st.started = false;
+      st.won = false;
+      st.particles = [];
+      st.camX = 0;
+      setHud({ sparks: 0, time: 0, won: false, started: false });
+    };
+    restartRef.current = restart;
+
+    const detach = attachKeyboard(stage, inputRef.current, () => {});
+    const start = () => {
+      if (reduced || st.won) return;
+      if (!st.started) {
+        st.started = true;
+        st.startClock = st.t;
+      }
+      inputRef.current.jumpQueued = true;
+    };
+    restartRef.current = restart;
+
+    const render = () => {
+      const W = stage.clientWidth, H = stage.clientHeight;
+      if (!W || !H) return;
+      const gy = groundYOf();
+      const p = st.player;
+      drawLevel(ctx, {
+        W, H, camX: st.camX, t: st.t, groundY: gy,
+        bitX: p.x, bitFeetY: p.y,
+        pose: poseFor({ grounded: p.grounded, vy: p.vy, moving: p.moving, justLanded: p.justLanded && st.t < st.squashUntil, waving: false, t: st.t }),
+        face: p.face, squash: p.justLanded && st.t < st.squashUntil,
+        collected: st.collected, bonkedAt: st.bonkedAt,
+        checkpointIdx: st.checkpointIdx, won: st.won, particles: st.particles,
+      });
+      stage.dataset.bitx = String(Math.round(p.x));
+      stage.dataset.sparks = String(st.collected.size + st.bonkedAt.size);
+      stage.dataset.won = String(st.won);
+    };
+
+    if (reduced) {
+      render();
+      const ro2 = new ResizeObserver(() => { resize(); render(); });
+      ro2.observe(stage);
+      return () => { detach(); ro.disconnect(); ro2.disconnect(); };
+    }
+
+    const unsub = subscribe(canvas, (_t, dt) => {
+      if (document.hidden) return;
+      st.t += dt;
+      const input = inputRef.current;
+      if (st.started && !st.won) {
+        const jp = input.jumpQueued;
+        input.jumpQueued = false;
+        const prevGrounded = st.player.grounded;
+        st.player = step(st.player, { left: input.left, right: input.right, jumpPressed: jp }, dt, groundYOf(), platforms(), LEVEL_WIDTH);
+        if (prevGrounded && !st.player.grounded && st.player.vy < 0) sfx.jump(soundRef.current);
+        if (!prevGrounded && st.player.grounded && st.player.justLanded) {
+          st.squashUntil = st.t + 0.1;
+          sfx.land(soundRef.current);
+        }
+        // variable jump height: release early = cut upward velocity
+        if (!input.jumpHeld && st.player.vy < -300) st.player = { ...st.player, vy: -300 };
+
+        const gy = groundYOf();
+        const p = st.player;
+        // checkpoints
+        CHECKPOINTS.forEach((cx, i) => {
+          if (p.x >= cx && i > st.checkpointIdx) {
+            st.checkpointIdx = i;
+            burst(cx, gy - 90, ["#4ADE9A", "#FFD166"], 10, 60);
+            sfx.spark(soundRef.current);
+          }
+        });
+        // fell into a gap → respawn at checkpoint
+        if (p.y > gy + 170) {
+          const cpx = CHECKPOINTS[st.checkpointIdx];
+          const top = platformTopAt(cpx, gy) ?? gy;
+          st.player = { ...createPlayer(cpx, top), face: 1 };
+          burst(cpx, top - 20, ["#B9B6D6"], 8, 50);
+          sfx.land(soundRef.current);
+        }
+        // steam hazards (knockback, brief invulnerability)
+        if (st.t > st.invulnUntil) {
+          for (const v of STEAM_VENTS) {
+            if (steamActive(st.t, v.phase) && Math.abs(p.x - v.x) < 24 && p.y > gy - 110 && p.y <= gy + 4) {
+              const away = p.x >= v.x ? 1 : -1;
+              st.player = { ...st.player, vy: -540, vx: away * 240, grounded: false };
+              st.invulnUntil = st.t + 1;
+              burst(p.x, p.y - 30, ["#B9B6D6", "#F2F0FF"], 10, 80);
+              sfx.jump(soundRef.current);
+              break;
+            }
+          }
+        }
+        // sparks
+        for (const s of LEVEL_SPARKS) {
+          if (st.collected.has(s.id)) continue;
+          const top = platformTopAt(s.x, gy) ?? gy;
+          const sy = top - s.rise;
+          if (Math.abs(p.x - s.x) < 34 && Math.abs(p.y - 24 - sy) < 56) {
+            st.collected.add(s.id);
+            burst(s.x, sy, ["#FFD166", "#FFF7E6"], 12, 95);
+            sfx.spark(soundRef.current);
+          }
+        }
+        // pigeon bonks (falling onto one)
+        for (const pg of LEVEL_PIGEONS) {
+          if (st.bonkedAt.has(pg.id)) continue;
+          const top = platformTopAt(pg.x, gy) ?? gy;
+          if (Math.abs(p.x - pg.x) < 30 && p.vy > 40 && Math.abs(p.y - (top - 8)) < 40) {
+            st.bonkedAt.set(pg.id, st.t);
+            burst(pg.x, top - 16, ["#F2F0FF", "#B9AEE6"], 12, 110);
+            sfx.spark(soundRef.current);
+            showToast("Pigeon bonked! Feathers everywhere.");
+          }
+        }
+        // footstep dust + ticks
+        if (p.moving && p.grounded) {
+          st.stepAcc += dt;
+          if (st.stepAcc > 0.16) {
+            st.particles.push({ x: p.x - p.face * 12, y: p.y - 2, vx: -p.face * 26, vy: -16, life: 0.4, col: "#B9B6D6", size: 4 });
+            st.stepAlt = !st.stepAlt;
+            sfx.step(soundRef.current, st.stepAlt);
+            st.stepAcc = 0;
+          }
+        }
+        // win at the gate
+        if (p.x >= GATE_X && !st.won) {
+          st.won = true;
+          burst(GATE_X, gy - 120, ["#FFD166", "#4ADE9A", "#5CC8FF", "#FF6B8B", "#FFF7E6"], 46, 170);
+          sfx.fanfare(soundRef.current);
+          showToast(`Level clear in ${Math.max(0, st.t - st.startClock).toFixed(1)}s — sunrise reached!`);
+        }
+      }
+      // particles
+      for (const pt of st.particles) {
+        pt.life -= dt;
+        pt.x += pt.vx * dt;
+        pt.y += pt.vy * dt;
+        pt.vy += 260 * dt;
+      }
+      st.particles = st.particles.filter((pt) => pt.life > 0);
+      // camera follow (lerp, clamped)
+      const camTarget = Math.min(Math.max(0, st.player.x - stage.clientWidth / 2), Math.max(0, LEVEL_WIDTH - stage.clientWidth));
+      st.camX += (camTarget - st.camX) * 0.12;
+      render();
+      // HUD sync (throttled by change)
+      const secs = st.started ? Math.floor(st.t - st.startClock) : 0;
+      const sparkCount = st.collected.size + st.bonkedAt.size;
+      if (sparkCount !== st.lastHud.sparks || secs !== st.lastHud.sec || st.won !== st.lastHud.won) {
+        st.lastHud = { sparks: sparkCount, sec: secs, won: st.won };
+        setHud({ sparks: sparkCount, time: secs, won: st.won, started: st.started });
+      }
+    });
+
+    const onKeyStart = (e: KeyboardEvent) => {
+      if (e.key === " " || e.key === "Enter") {
+        if (!st.started) start();
+      }
+      if (e.key === "r" || e.key === "R") restart();
+    };
+    stage.addEventListener("keydown", onKeyStart);
+
+    return () => {
+      unsub();
+      detach();
+      ro.disconnect();
+      stage.removeEventListener("keydown", onKeyStart);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [animationsOn]);
+
+  const touch = (key: "left" | "right" | "jumpHeld", v: boolean) => {
+    const inp = inputRef.current;
+    if (key === "jumpHeld" && v && !inp.jumpHeld) inp.jumpQueued = true;
+    inp[key] = v;
+    if (v && key === "jumpHeld") {
+      stageRef.current?.focus();
+    }
+  };
+
+  const hudTime = `${Math.floor(hud.time / 60)}:${String(hud.time % 60).padStart(2, "0")}`;
+
+  return (
+    <div className="relative">
+      <div
+        ref={stageRef}
+        tabIndex={0}
+        role="application"
+        aria-label="Sparks Run level. Press Space or tap Start, then use left and right arrows or A and D to run, Space to jump. Collect sparks, bonk pigeons, reach the sunrise gate."
+        className="relative h-[420px] touch-none overflow-hidden border-[3px] border-[#15111F] bg-[#0F1226] shadow-[8px_8px_0_#15111F] outline-none md:h-[540px]"
+        onPointerDown={(e) => {
+          if ((e.target as HTMLElement).closest("button")) return;
+          stageRef.current?.focus();
+          if (!hud.started) restartRef.current();
+          inputRef.current.jumpQueued = true;
+          inputRef.current.jumpHeld = true;
+        }}
+        onPointerUp={() => { inputRef.current.jumpHeld = false; }}
+      >
+        <canvas ref={canvasRef} className="absolute inset-0 h-full w-full [image-rendering:pixelated]" />
+        {/* HUD */}
+        <div className="pointer-events-none absolute left-0 right-0 top-0 z-10 flex items-start justify-between gap-3 p-3">
+          <p className="border-[3px] border-[#15111F] bg-[#FFF7E6] px-2.5 py-1 font-[family-name:var(--font-jetbrains)] text-[13px] text-[#15111F]">
+            ✦ {hud.sparks}/{LEVEL_SPARK_TOTAL}
+          </p>
+          <div className="mx-2 mt-1 h-[14px] min-w-[120px] flex-1 border-[3px] border-[#15111F] bg-[#FFF7E6]/80 p-[2px]" aria-hidden="true">
+            <div className="h-full bg-[#74C48C] transition-[width] duration-200" style={{ width: `${Math.min(100, (hud.sparks / LEVEL_SPARK_TOTAL) * 100)}%` }} />
+          </div>
+          <p className="border-[3px] border-[#15111F] bg-[#FFF7E6] px-2.5 py-1 font-[family-name:var(--font-jetbrains)] text-[13px] text-[#15111F]">⏱ {hudTime}</p>
+        </div>
+        {!hud.started && !hud.won && (
+          <div className="absolute inset-0 z-20 grid place-items-center bg-[#0F1226]/55 p-4">
+            <div className="px-box bg-[#FFF7E6] p-6 text-center text-[#15111F]">
+              <p className="font-[family-name:var(--font-pixelify)] text-[28px] leading-none">SPARKS RUN</p>
+              <p className="mx-auto mt-2 max-w-[320px] text-[15px] leading-[1.55] text-[#15111F]/75">
+                Sprint the rooftops, grab {LEVEL_SPARK_TOTAL} sparks, bonk pigeons, reach the sunrise gate.
+              </p>
+              <button
+                type="button"
+                className="mt-4 border-[3px] border-[#15111F] bg-[#15111F] px-6 py-2.5 font-[family-name:var(--font-pixelify)] text-[18px] text-[#FFF7E6] shadow-[5px_5px_0_#15111F] transition-transform hover:-translate-y-0.5 active:translate-y-0.5"
+                onClick={() => { stageRef.current?.focus(); inputRef.current.jumpQueued = true; }}
+              >
+                START ▸
+              </button>
+              <p className="mt-3 font-[family-name:var(--font-jetbrains)] text-[11px] uppercase tracking-[0.06em] text-[#15111F]/60">← → run · Space jump · R restart</p>
+            </div>
+          </div>
+        )}
+        {hud.won && (
+          <div className="absolute inset-x-0 bottom-0 z-20 flex flex-wrap items-center justify-center gap-3 p-4">
+            <p className="border-[3px] border-[#15111F] bg-[#F8CC47] px-4 py-2 font-[family-name:var(--font-pixelify)] text-[18px] text-[#15111F]">LEVEL CLEAR ✦ {hud.sparks}/{LEVEL_SPARK_TOTAL} · {hudTime}</p>
+            <button
+              type="button"
+              onClick={() => { restartRef.current(); stageRef.current?.focus(); }}
+              className="border-[3px] border-[#15111F] bg-[#FFF7E6] px-5 py-2.5 font-[family-name:var(--font-pixelify)] text-[17px] text-[#15111F] shadow-[5px_5px_0_#15111F] transition-transform hover:-translate-y-0.5 active:translate-y-0.5"
+            >
+              RUN IT AGAIN ↻
+            </button>
+          </div>
+        )}
+        {/* Touch controls */}
+        <div className="touch-controls absolute inset-x-0 bottom-3 z-20">
+          <div className="absolute bottom-0 left-3 flex gap-2">
+            <button type="button" aria-label="Run left" className="touch-ctrl" onPointerDown={(e) => { e.preventDefault(); touch("left", true); }} onPointerUp={() => touch("left", false)} onPointerLeave={() => touch("left", false)} onPointerCancel={() => touch("left", false)}>◀</button>
+            <button type="button" aria-label="Run right" className="touch-ctrl" onPointerDown={(e) => { e.preventDefault(); touch("right", true); }} onPointerUp={() => touch("right", false)} onPointerLeave={() => touch("right", false)} onPointerCancel={() => touch("right", false)}>▶</button>
+          </div>
+          <div className="absolute bottom-0 right-3">
+            <button type="button" aria-label="Jump" className="touch-ctrl" onPointerDown={(e) => { e.preventDefault(); touch("jumpHeld", true); }} onPointerUp={() => touch("jumpHeld", false)} onPointerLeave={() => touch("jumpHeld", false)} onPointerCancel={() => touch("jumpHeld", false)}>▲</button>
+          </div>
+        </div>
+      </div>
+      <p className="mt-3 font-[family-name:var(--font-jetbrains)] text-[12px] uppercase tracking-[0.06em] text-[#B9AEE6]">
+        ← → run · Space jump (hold = higher) · R restart · steam knocks you back — time your gaps
+      </p>
+    </div>
+  );
+}

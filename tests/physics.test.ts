@@ -46,3 +46,34 @@ describe("Bit physics (spec §6 constants)", () => {
     expect(s.x).toBeGreaterThanOrEqual(25);
   });
 });
+
+describe("platforms (P16 level mode)", () => {
+  const PLATS = [
+    { x1: 0, x2: 700, top: 300 },
+    { x1: 790, x2: 1400, top: 300 },
+    { x1: 980, x2: 1250, top: 230 },
+  ];
+  it("lands on a raised platform instead of the ground line", () => {
+    const p = { ...createPlayer(1100, 300), y: 180, grounded: false, vy: 300 };
+    let s = p;
+    for (let i = 0; i < 30 && !s.grounded; i++) s = step(s, IDLE, 1 / 60, 300, PLATS, 3200);
+    expect(s.grounded).toBe(true);
+    expect(s.y).toBe(230);
+  });
+
+  it("falls through a gap between segments", () => {
+    const p = { ...createPlayer(700, 300), grounded: true };
+    let s = p;
+    for (let i = 0; i < 60; i++) s = step(s, { left: false, right: true, jumpPressed: false }, 1 / 60, 300, PLATS, 3200);
+    expect(s.y).toBeGreaterThan(320); // fell into the gap
+    expect(s.grounded).toBe(false);
+  });
+
+  it("walks off a raised platform edge and falls to the lower segment", () => {
+    const p = { ...createPlayer(1240, 230), grounded: true };
+    let s = p;
+    for (let i = 0; i < 90 && !(s.grounded && s.y === 300); i++) s = step(s, { left: false, right: true, jumpPressed: false }, 1 / 60, 300, PLATS, 3200);
+    expect(s.y).toBe(300);
+    expect(s.grounded).toBe(true);
+  });
+});

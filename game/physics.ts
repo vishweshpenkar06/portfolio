@@ -32,6 +32,9 @@ export type Input = {
   jumpPressed: boolean; // edge, consumed each step call where jump may fire
 };
 
+/** A floor segment for level mode (P16): land on `top` while feet cross it within [x1,x2]. */
+export type Platform = { x1: number; x2: number; top: number };
+
 export function createPlayer(startX: number, groundY: number): Player {
   return {
     x: startX, y: groundY, vx: 0, vy: 0,
@@ -39,8 +42,16 @@ export function createPlayer(startX: number, groundY: number): Player {
   };
 }
 
-export function step(p: Player, input: Input, dt: number, groundY: number): Player {
+export function step(
+  p: Player,
+  input: Input,
+  dt: number,
+  groundY: number,
+  platforms?: Platform[],
+  worldWidth: number = WORLD_WIDTH,
+): Player {
   const s = { ...p, justLanded: false };
+  const prevY = s.y;
 
   // Horizontal: accelerate toward walk speed, decelerate when idle.
   const dir = (input.right ? 1 : 0) - (input.left ? 1 : 0);
@@ -66,11 +77,29 @@ export function step(p: Player, input: Input, dt: number, groundY: number): Play
 
   // Gravity + integrate.
   if (!s.grounded) s.vy = Math.min(s.vy + PHYS.gravity * dt, 1400);
-  s.x = clamp(s.x + s.vx * dt, PLAYER_W / 2 + 8, WORLD_WIDTH - PLAYER_W / 2 - 8);
+  s.x = clamp(s.x + s.vx * dt, PLAYER_W / 2 + 8, worldWidth - PLAYER_W / 2 - 8);
   s.y += s.vy * dt;
 
-  // Ground collision.
-  if (s.y >= groundY) {
+  // Ground collision: single ground line, or land on the highest platform crossed this step.
+  if (platforms && platforms.length > 0) {
+    let landed: Platform | null = null;
+    for (const plat of platforms) {
+      const withinX = s.x >= plat.x1 - 6 && s.x <= plat.x2 + 6;
+      const crossed = prevY <= plat.top + 2 && s.y >= plat.top;
+      if (withinX && crossed && s.vy >= 0 && (!landed || plat.top < landed.top)) landed = plat;
+    }
+    if (landed) {
+      if (!s.grounded && s.vy > 260) s.justLanded = true;
+      s.y = landed.top;
+      s.vy = 0;
+      s.grounded = true;
+    } else if (s.grounded) {
+      // Walked off an edge: stay grounded only if a platform is still underfoot at same height.
+      const under = platforms.find((plat) => s.x >= plat.x1 - 6 && s.x <= plat.x2 + 6 && Math.abs(plat.top - prevY) < 3);
+      if (!under) s.grounded = false;
+      else s.y = under.top;
+    }
+  } else if (s.y >= groundY) {
     if (!s.grounded && s.vy > 260) s.justLanded = true;
     s.y = groundY;
     s.vy = 0;

@@ -1,5 +1,4 @@
 import DropTitle from "@/components/ui/DropTitle";
-import SectionSparks from "@/components/ui/SectionSpark";
 import { site } from "@/content/site";
 
 // Every answer restates facts already in content/site.ts / the Operator File — nothing invented.
@@ -30,7 +29,6 @@ export default function Faq() {
       <div className="mx-auto max-w-[1200px] px-5">
         <div className="flex flex-wrap items-center gap-3">
           <DropTitle id="faq-title" className="font-[family-name:var(--font-pixelify)] text-[clamp(44px,5vw,96px)] leading-[0.95]">Questions</DropTitle>
-          <SectionSparks sectionId="faq" />
         </div>
         <div className="mt-10 space-y-4">
           {FAQS.map((f, i) => (
