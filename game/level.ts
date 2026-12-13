@@ -25,6 +25,8 @@ export type LevelData = {
   vents: { x: number; phase: number }[];
   pigeons: { id: string; x: number }[];
   wind?: { x1: number; x2: number; force: number };
+  /** Gate-keeper boss pigeon (P28): bonk it N times to open the gate. */
+  boss?: { x: number; bonksNeeded: number };
 };
 
 export const LEVEL1: LevelData = {
@@ -52,6 +54,7 @@ export const LEVEL1: LevelData = {
     { id: "pigeon-1", x: 1680 },
     { id: "pigeon-2", x: 2720 },
   ],
+  boss: { x: 2900, bonksNeeded: 2 },
 };
 
 export const LEVEL2: LevelData = {

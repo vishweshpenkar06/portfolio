@@ -41,7 +41,18 @@ export default function LevelGame({ levelId = "1" }: { levelId?: "1" | "2" }) {
       camX: 0, collected: new Set<string>(), bonkedAt: new Map<string, number>(),
       checkpointIdx: 0, particles: [] as LevelParticle[], invulnUntil: 0,
       stepAcc: 0, stepAlt: false, squashUntil: 0, prevMoving: new Map<number, { x1: number; top: number }>(), lastHud: { sparks: -1, sec: -1, won: false },
+      bossBonks: 0, bossFlyStart: null as number | null, bossWarnAt: 0,
+      splits: [] as number[], record: [] as { t: number; x: number; y: number; pose: string }[], recAcc: 0,
+      ghost: null as { t: number; x: number; y: number; pose: string }[] | null, ghostIdx: 0, lastPose: "idle0" as string,
     };
+
+    try {
+      const raw = localStorage.getItem(`nb-ghost-${levelId}`);
+      if (raw) {
+        const parsed = JSON.parse(raw) as { samples?: { t: number; x: number; y: number; pose: string }[]; time?: number };
+        if (parsed.samples?.length) st.ghost = parsed.samples;
+      }
+    } catch { /* private mode — no ghost */ }
 
     const resize = () => {
       const divisor = stage.clientWidth < 768 ? 3 : 4;
@@ -77,6 +88,11 @@ export default function LevelGame({ levelId = "1" }: { levelId?: "1" | "2" }) {
       st.won = false;
       st.particles = [];
       st.camX = 0;
+      st.bossBonks = 0;
+      st.bossFlyStart = null;
+      st.splits = [];
+      st.record = [];
+      st.ghostIdx = 0;
       setHud({ sparks: 0, time: 0, won: false, started: false });
     };
     restartRef.current = restart;
@@ -97,14 +113,24 @@ export default function LevelGame({ levelId = "1" }: { levelId?: "1" | "2" }) {
       if (!W || !H) return;
       const gy = groundYOf();
       const p = st.player;
+      const currentPose = poseFor({ grounded: p.grounded, vy: p.vy, moving: p.moving, justLanded: p.justLanded && st.t < st.squashUntil, waving: false, t: st.t });
+      st.lastPose = currentPose;
       drawLevel(ctx, {
         W, H, camX: st.camX, t: st.t, groundY: gy,
         bitX: p.x, bitFeetY: p.y,
-        pose: poseFor({ grounded: p.grounded, vy: p.vy, moving: p.moving, justLanded: p.justLanded && st.t < st.squashUntil, waving: false, t: st.t }),
+        pose: currentPose,
         face: p.face, squash: p.justLanded && st.t < st.squashUntil,
         collected: st.collected, bonkedAt: st.bonkedAt,
         checkpointIdx: st.checkpointIdx, won: st.won, particles: st.particles,
         level: data, movingRects: platforms().filter((pl) => pl.movingIdx !== undefined),
+        bossBonks: st.bossBonks, bossFlyStart: st.bossFlyStart,
+        ghost: (() => {
+          if (!st.ghost || !st.started || st.won) return null;
+          const runT = st.t - st.startClock;
+          while (st.ghostIdx < st.ghost.length - 1 && st.ghost[st.ghostIdx + 1].t <= runT) st.ghostIdx++;
+          const g = st.ghost[st.ghostIdx];
+          return g ? { x: g.x, y: g.y, pose: g.pose as never } : null;
+        })(),
       });
       stage.dataset.bitx = String(Math.round(p.x));
       stage.dataset.gy = String(Math.round(groundYOf()));
@@ -158,8 +184,11 @@ export default function LevelGame({ levelId = "1" }: { levelId?: "1" | "2" }) {
         data.checkpoints.forEach((cx, i) => {
           if (p.x >= cx && i > st.checkpointIdx) {
             st.checkpointIdx = i;
+            const splitT = st.t - st.startClock;
+            st.splits.push(splitT);
             burst(cx, gy - 90, ["#4ADE9A", "#FFD166"], 10, 60);
             sfx.spark(soundRef.current);
+            if (i > 0) showToast(`Checkpoint split ${splitT.toFixed(1)}s`);
           }
         });
         // fell into a gap → respawn at checkpoint
@@ -216,12 +245,53 @@ export default function LevelGame({ levelId = "1" }: { levelId?: "1" | "2" }) {
             st.stepAcc = 0;
           }
         }
+        // Boss pigeon (P28): bonk it from above; gate stays shut until it flies off
+        if (data.boss && st.bossBonks < data.boss.bonksNeeded && st.bossFlyStart === null) {
+          const bobY = gy - 150 + Math.sin(st.t * 2.2) * 6;
+          if (Math.abs(p.x - data.boss.x) < 46 && p.vy > 40 && Math.abs(p.y - (bobY + 30)) < 48) {
+            st.bossBonks++;
+            burst(data.boss.x, bobY + 16, ["#F2F0FF", "#B9AEE6"], 16, 120);
+            sfx.spark(soundRef.current);
+            if (st.bossBonks >= data.boss.bonksNeeded) {
+              st.bossFlyStart = st.t;
+              showToast("Boss pigeon bonked — gate open!");
+            } else {
+              showToast(`Boss pigeon bonked ${st.bossBonks}/${data.boss.bonksNeeded} — again!`);
+            }
+          }
+        }
+        if (data.boss && st.bossBonks < data.boss.bonksNeeded && p.x > data.gateX - 36) {
+          st.player = { ...st.player, x: data.gateX - 36, vx: -160 };
+          if (st.t - st.bossWarnAt > 3) {
+            st.bossWarnAt = st.t;
+            showToast("Bonk the boss pigeon first!");
+          }
+        }
         // win at the gate
-        if (p.x >= data.gateX && !st.won) {
+        if (p.x >= data.gateX && !st.won && (!data.boss || st.bossBonks >= data.boss.bonksNeeded)) {
           st.won = true;
           burst(data.gateX, gy - 120, ["#FFD166", "#4ADE9A", "#5CC8FF", "#FF6B8B", "#FFF7E6"], 46, 170);
           sfx.fanfare(soundRef.current);
           showToast(`Level clear in ${Math.max(0, st.t - st.startClock).toFixed(1)}s — sunrise reached!`);
+          try {
+            const key = `nb-ghost-${levelId}`;
+            const prevRaw = localStorage.getItem(key);
+            const prevTime = prevRaw ? (JSON.parse(prevRaw) as { time?: number }).time : undefined;
+            const runTime = Math.max(0, st.t - st.startClock);
+            if (prevTime === undefined || runTime < prevTime) {
+              localStorage.setItem(key, JSON.stringify({ samples: st.record, time: runTime }));
+              st.ghost = st.record;
+              st.ghostIdx = 0;
+            }
+          } catch { /* private mode — ghost not saved */ }
+        }
+      }
+      // Ghost recording (10Hz) while playing
+      if (st.started && !st.won) {
+        st.recAcc += dt;
+        if (st.recAcc >= 0.1) {
+          st.recAcc = 0;
+          st.record.push({ t: st.t - st.startClock, x: st.player.x, y: st.player.y, pose: st.lastPose });
         }
       }
       // particles

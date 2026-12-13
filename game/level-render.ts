@@ -7,7 +7,7 @@ export type LevelParticle = { x: number; y: number; vx: number; vy: number; life
 const C = {
   skyTop: "#0F1226", skyBottom: "#2F3670", star: "#F2F0FF", moon: "#FFD166",
   far: "#232862", farLit: "#2F3670", roof: "#1B2045", roofEdge: "#2F3670", side: "#141836",
-  spark: "#FFD166", signal: "#4ADE9A", steam: "#B9B6D6", wood: "#8A6D3B", crate: "#6B5B95", gate: "#FF9E7A",
+  spark: "#FFD166", signal: "#4ADE9A", steam: "#B9B6D6", wood: "#8A6D3B", crate: "#6B5B95", gate: "#FF9E7A", alert: "#FF6B8B",
 };
 
 const hash1 = (n: number) => {
@@ -25,6 +25,8 @@ export type LevelRenderOpts = {
   collected: Set<string>; bonkedAt: Map<string, number>;
   checkpointIdx: number; won: boolean; particles: LevelParticle[];
   level: LevelData; movingRects: LivePlatform[];
+  bossBonks?: number; bossFlyStart?: number | null;
+  ghost?: { x: number; y: number; pose: BitPose } | null;
 };
 
 export function drawLevel(ctx: CanvasRenderingContext2D, o: LevelRenderOpts) {
@@ -244,6 +246,37 @@ export function drawLevel(ctx: CanvasRenderingContext2D, o: LevelRenderOpts) {
     rect(ctx, pxp + 23, pyp - 4, 4, 5, C.spark);
     rect(ctx, pxp + 2, pyp - 4 + flap, 16, 5, "#6B5B95");
     if (bonkT === undefined) { rect(ctx, pxp + 6, pyp + 12, 3, 6, C.spark); rect(ctx, pxp + 14, pyp + 12, 3, 6, C.spark); }
+  }
+
+  // Boss pigeon (P28): big gate-keeper with heart pips; flies off after N bonks
+  if (o.level.boss) {
+    const bonks = o.bossBonks ?? 0;
+    const flyDt = o.bossFlyStart != null ? t - o.bossFlyStart : -1;
+    if (flyDt < 0 || flyDt < 2.5) {
+      const bx = o.level.boss.x - camX + (flyDt > 0 ? flyDt * 130 : 0);
+      const by = groundY - 150 - (flyDt > 0 ? flyDt * 90 : 0) + Math.sin(t * 2.2) * 6;
+      if (bx > -140 && bx < W + 160) {
+        const flap = Math.sin(t * 12) > 0 ? -12 : 8;
+        rect(ctx, bx, by, 66, 34, "#B9B6D6");
+        rect(ctx, bx + 12, by + 8, 36, 18, "#8E8BB8");
+        rect(ctx, bx + 48, by - 18, 28, 24, "#6B5B95");
+        rect(ctx, bx + 62, by - 12, 12, 8, C.spark);
+        rect(ctx, bx + 56, by - 14, 6, 6, "#F2F0FF");
+        rect(ctx, bx + 2, by - 12 + flap, 44, 12, "#6B5B95");
+        rect(ctx, bx - 16, by + 10, 18, 10, "#6B5B95");
+        for (let bi = 0; bi < o.level.boss.bonksNeeded; bi++) {
+          rect(ctx, bx + 10 + bi * 22, by - 34, 14, 14, bi < o.level.boss.bonksNeeded - bonks ? C.alert : "#3D477E");
+        }
+      }
+    }
+  }
+
+  // Ghost replay (P28): translucent previous-best Bit
+  if (o.ghost) {
+    ctx.globalAlpha = 0.45;
+    const gpx = W < 520 ? 3 : 4;
+    drawBit(ctx, o.ghost.pose, o.ghost.x - camX, o.ghost.y, gpx, 1);
+    ctx.globalAlpha = 1;
   }
 
   // Bit shadow (shrinks with height above the platform underfoot)
