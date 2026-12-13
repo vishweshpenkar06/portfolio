@@ -58,3 +58,19 @@ P1 hero density (mid-frame JPEG weight ≥ start frame), P2 vignette dioramas wi
 characters/shading, P3 asymmetric layouts, P4 typography quieting, P5 bespoke motion,
 P6 texture pass, P7 acceptance/Lighthouse/3 look-rounds. Each phase gated on
 screenshots + commit/push to `main`.
+
+## Final scores after P1–P6 (P7 gate, 2026-12-13)
+
+| Category | P0 | Final | Evidence |
+|---|---|---|---|
+| Hero scene craft | 4 | 7 | Mid-frame density now equals start (77KB vs 16KB capture); textured layers + clutter |
+| Vignette scenes | 5 | 7 | Dioramas with shading, Bit cameos, scanline/glare screens |
+| Layout composition | 4 | 7 | Feature cartridge + brick offsets, collage ID, shelves, filmstrip party |
+| Typography | 5 | 7 | Eyebrow spam removed, Caveat marginalia, quiet sparks, drop-cap bio |
+| Motion | 6 | 7 | Generic fade-ups stripped; stamp pop + bespoke hovers remain |
+| Texture/material | 2 | 6 | Paper grain, plum dither, worn corners, screen scanlines |
+| **Overall** | **4.2** | **~6.8** | Acceptance 14/14 · Lighthouse 99/100/100/100 · 60fps @4× CPU |
+
+Remaining honest gap vs a fully hand-drawn template: hero/vignette art is still
+code-drawn rects (no hand-pixelled sprites beyond Bit), and layout still uses a
+12-col mindset under the asymmetry. Next level would be hand-authored sprite sheets.
