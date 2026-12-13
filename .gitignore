@@ -4,3 +4,6 @@ out/
 .serena/
 *.log
 *.tsbuildinfo
+.vercel/
+.vercel
+.env*

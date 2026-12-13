@@ -28,16 +28,18 @@ python3 scripts/generate-assets.py  # regenerate og.png + favicon (needs Pillow)
 
 ## Deploy (Vercel)
 
-Temporary claimable deployment (Sprint 7): https://out-roan-ten.vercel.app —
-run `vercel login` then claim it, or simply redeploy from this repo.
+Production: https://portfolio-vishweshpenkar25-5385s-projects.vercel.app
+(Vercel project `portfolio`, GitHub-connected — every push to `main` auto-deploys;
+Deployment Protection is off so the site is public.)
 
 The site is a static export (`output: 'export'` in `next.config.ts`), so any static
 host works. On Vercel:
 
 1. Import this repo (`vishweshpenkar06/portfolio`) — framework preset **Next.js**,
    no build overrides needed.
-2. Optionally set `NEXT_PUBLIC_SITE_URL` to the production URL so `sitemap.xml`,
-   `robots.txt`, and Open Graph URLs use the real domain instead of the fallback.
+2. `NEXT_PUBLIC_SITE_URL` is set in the Vercel project (Production) so `sitemap.xml`,
+   `robots.txt`, and Open Graph URLs use the real domain. If it is ever unset, they
+   fall back to the GitHub repo URL.
 
 ## Play
 
