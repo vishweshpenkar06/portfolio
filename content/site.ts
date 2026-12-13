@@ -233,6 +233,14 @@ export const projects: Project[] = [
     repoUrl: `${GH}AI-SAAS-APP`,
   },
   {
+    slug: "rps-arena",
+    name: "RPS Arena",
+    tier: "side",
+    pitch: "Rock-Paper-Scissors, arena rules: Next.js 16 + React 19 + Tailwind with Motion animations.",
+    tags: ["Next.js", "TypeScript", "Tailwind"],
+    repoUrl: `${GH}rps-arena`,
+  },
+  {
     slug: "finance-solutions",
     name: "Finance Solutions",
     tier: "side",
