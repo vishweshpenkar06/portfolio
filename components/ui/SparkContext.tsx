@@ -24,10 +24,21 @@ export function SparkProvider({ children }: { children: ReactNode }) {
   const [soundOn, setSoundOn] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
   // null = follow system prefers-reduced-motion; boolean = explicit toggle override.
+  // Hydration-safe: server and first client render both start from animPref=null
+  // with systemReduced=false; the media query is only read in an effect below,
+  // so SSR HTML and the first client tree always match.
   const [animPref, setAnimPref] = useState<boolean | null>(null);
-  const systemReduced = typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const [systemReduced, setSystemReduced] = useState(false);
   const animationsOn = animPref ?? !systemReduced;
   const toggleAnimations = useCallback(() => setAnimPref((p) => !(p ?? !systemReduced)), [systemReduced]);
+
+  useEffect(() => {
+    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
+    setSystemReduced(mq.matches);
+    const onChange = (e: MediaQueryListEvent) => setSystemReduced(e.matches);
+    mq.addEventListener("change", onChange);
+    return () => mq.removeEventListener("change", onChange);
+  }, []);
 
   useEffect(() => {
     document.documentElement.dataset.animations = animationsOn ? "on" : "off";
