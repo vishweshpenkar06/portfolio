@@ -1,7 +1,11 @@
+"use client";
+
+import { useState } from "react";
 import DropTitle from "@/components/ui/DropTitle";
 import LevelMount from "@/components/game/LevelMount";
 
 export default function LevelSection() {
+  const [level, setLevel] = useState<"1" | "2">("1");
   return (
     <section id="play" className="dither-dark relative bg-[#2A2142] py-[120px] text-[#FFF7E6]" aria-labelledby="play-title">
       <div className="mx-auto max-w-[1200px] px-5">
@@ -16,8 +20,21 @@ export default function LevelSection() {
             yes, it's actually playable ↴
           </p>
         </div>
-        <div className="mt-10">
-          <LevelMount />
+        <div className="mt-8 flex flex-wrap gap-2" role="group" aria-label="Choose level">
+          {([["1", "World 1 · Sparks Run"], ["2", "World 2 · Neon District"]] as const).map(([id, label]) => (
+            <button
+              key={id}
+              type="button"
+              aria-pressed={level === id}
+              onClick={() => setLevel(id)}
+              className={`min-h-[44px] border-[3px] px-4 py-2 font-[family-name:var(--font-pixelify)] text-[16px] transition-colors ${level === id ? "border-[#15111F] bg-[#F8CC47] text-[#15111F] shadow-[4px_4px_0_#15111F]" : "border-[#FFF7E6]/60 bg-transparent text-[#FFF7E6] hover:border-[#FFF7E6]"}`}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+        <div className="mt-6">
+          <LevelMount levelId={level} />
         </div>
       </div>
     </section>

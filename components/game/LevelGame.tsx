@@ -4,8 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { createPlayer, step, type Player } from "@/game/physics";
 import { drawLevel, type LevelParticle } from "@/game/level-render";
 import {
-  LEVEL_WIDTH, GATE_X, SEGMENTS, LEVEL_SPARKS, LEVEL_PIGEONS, LEVEL_SPARK_TOTAL,
-  CHECKPOINTS, STEAM_VENTS, steamActive, platformTopAt,
+  LEVEL_WIDTH, LEVELS, platformsAt, platformTopAt, steamActive, type LevelData,
 } from "@/game/level";
 import { poseFor } from "@/game/sprites";
 import { attachKeyboard, createKeyInput } from "@/game/input";
@@ -15,7 +14,9 @@ import { useSparks } from "@/components/ui/SparkContext";
 
 type Hud = { sparks: number; time: number; won: boolean; started: boolean };
 
-export default function LevelGame() {
+export default function LevelGame({ levelId = "1" }: { levelId?: "1" | "2" }) {
+  const data: LevelData = LEVELS[levelId];
+  const totalSparks = data.sparks.length + data.pigeons.length;
   const stageRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const { soundOn, showToast, animationsOn, unlock } = useSparks();
@@ -32,14 +33,14 @@ export default function LevelGame() {
     if (!ctx) return;
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches || !animationsOn;
     const groundYOf = () => stage.clientHeight - 72;
-    const platforms = () => SEGMENTS.map((s) => ({ x1: s.x1, x2: s.x2, top: groundYOf() - s.dy }));
+    const platforms = () => platformsAt(data, groundYOf(), st.t);
 
     const st = {
       t: 0, started: false, won: false, startClock: 0,
       player: createPlayer(120, groundYOf()),
       camX: 0, collected: new Set<string>(), bonkedAt: new Map<string, number>(),
       checkpointIdx: 0, particles: [] as LevelParticle[], invulnUntil: 0,
-      stepAcc: 0, stepAlt: false, squashUntil: 0, lastHud: { sparks: -1, sec: -1, won: false },
+      stepAcc: 0, stepAlt: false, squashUntil: 0, prevMoving: new Map<number, { x1: number; top: number }>(), lastHud: { sparks: -1, sec: -1, won: false },
     };
 
     const resize = () => {
@@ -49,7 +50,7 @@ export default function LevelGame() {
       ctx.setTransform(canvas.width / Math.max(1, stage.clientWidth), 0, 0, canvas.height / Math.max(1, stage.clientHeight), 0, 0);
       ctx.imageSmoothingEnabled = false;
       if (st.player.grounded) {
-        const top = platformTopAt(st.player.x, groundYOf());
+        const top = platformTopAt(data, st.player.x, groundYOf(), st.t);
         if (top !== null) st.player = { ...st.player, y: top };
       }
     };
@@ -103,8 +104,11 @@ export default function LevelGame() {
         face: p.face, squash: p.justLanded && st.t < st.squashUntil,
         collected: st.collected, bonkedAt: st.bonkedAt,
         checkpointIdx: st.checkpointIdx, won: st.won, particles: st.particles,
+        level: data, movingRects: platforms().filter((pl) => pl.movingIdx !== undefined),
       });
       stage.dataset.bitx = String(Math.round(p.x));
+      stage.dataset.gy = String(Math.round(groundYOf()));
+      stage.dataset.moving = platforms().filter((pl) => pl.movingIdx !== undefined).map((pl) => `${Math.round(pl.x1)}:${Math.round(pl.top)}`).join(",");
       stage.dataset.sparks = String(st.collected.size + st.bonkedAt.size);
       stage.dataset.won = String(st.won);
     };
@@ -123,6 +127,17 @@ export default function LevelGame() {
       if (st.started && !st.won) {
         const jp = input.jumpQueued;
         input.jumpQueued = false;
+        // Moving-platform carry: shift the player by the platform's delta from last tick.
+        {
+          const cur = platforms().filter((pl) => pl.movingIdx !== undefined);
+          for (const mp of cur) {
+            const prev = st.prevMoving.get(mp.movingIdx!);
+            if (prev && st.player.grounded && Math.abs(mp.top - st.player.y) < 8 && st.player.x >= mp.x1 - 6 && st.player.x <= mp.x2 + 6) {
+              st.player = { ...st.player, x: st.player.x + (mp.x1 - prev.x1), y: mp.top };
+            }
+            st.prevMoving.set(mp.movingIdx!, { x1: mp.x1, top: mp.top });
+          }
+        }
         const prevGrounded = st.player.grounded;
         st.player = step(st.player, { left: input.left, right: input.right, jumpPressed: jp }, dt, groundYOf(), platforms(), LEVEL_WIDTH);
         if (prevGrounded && !st.player.grounded && st.player.vy < 0) sfx.jump(soundRef.current);
@@ -132,11 +147,15 @@ export default function LevelGame() {
         }
         // variable jump height: release early = cut upward velocity
         if (!input.jumpHeld && st.player.vy < -300) st.player = { ...st.player, vy: -300 };
+        // Wind zone (Level 2): pushes airborne Bit sideways
+        if (data.wind && !st.player.grounded && st.player.x >= data.wind.x1 && st.player.x <= data.wind.x2) {
+          st.player = { ...st.player, vx: Math.max(-320, Math.min(320, st.player.vx + data.wind.force * dt)) };
+        }
 
         const gy = groundYOf();
         const p = st.player;
         // checkpoints
-        CHECKPOINTS.forEach((cx, i) => {
+        data.checkpoints.forEach((cx, i) => {
           if (p.x >= cx && i > st.checkpointIdx) {
             st.checkpointIdx = i;
             burst(cx, gy - 90, ["#4ADE9A", "#FFD166"], 10, 60);
@@ -145,15 +164,15 @@ export default function LevelGame() {
         });
         // fell into a gap → respawn at checkpoint
         if (p.y > gy + 170) {
-          const cpx = CHECKPOINTS[st.checkpointIdx];
-          const top = platformTopAt(cpx, gy) ?? gy;
+          const cpx = data.checkpoints[st.checkpointIdx];
+          const top = platformTopAt(data, cpx, gy, st.t) ?? gy;
           st.player = { ...createPlayer(cpx, top), face: 1 };
           burst(cpx, top - 20, ["#B9B6D6"], 8, 50);
           sfx.land(soundRef.current);
         }
         // steam hazards (knockback, brief invulnerability)
         if (st.t > st.invulnUntil) {
-          for (const v of STEAM_VENTS) {
+          for (const v of data.vents) {
             if (steamActive(st.t, v.phase) && Math.abs(p.x - v.x) < 24 && p.y > gy - 110 && p.y <= gy + 4) {
               const away = p.x >= v.x ? 1 : -1;
               st.player = { ...st.player, vy: -540, vx: away * 240, grounded: false };
@@ -165,20 +184,21 @@ export default function LevelGame() {
           }
         }
         // sparks
-        for (const s of LEVEL_SPARKS) {
+        for (const s of data.sparks) {
           if (st.collected.has(s.id)) continue;
-          const top = platformTopAt(s.x, gy) ?? gy;
+          const top = platformTopAt(data, s.x, gy, st.t) ?? gy;
           const sy = top - s.rise;
           if (Math.abs(p.x - s.x) < 34 && Math.abs(p.y - 24 - sy) < 56) {
             st.collected.add(s.id);
+            if (s.secret) unlock("secret-spark", "Secret spark found");
             burst(s.x, sy, ["#FFD166", "#FFF7E6"], 12, 95);
             sfx.spark(soundRef.current);
           }
         }
         // pigeon bonks (falling onto one)
-        for (const pg of LEVEL_PIGEONS) {
+        for (const pg of data.pigeons) {
           if (st.bonkedAt.has(pg.id)) continue;
-          const top = platformTopAt(pg.x, gy) ?? gy;
+          const top = platformTopAt(data, pg.x, gy, st.t) ?? gy;
           if (Math.abs(p.x - pg.x) < 30 && p.vy > 40 && Math.abs(p.y - (top - 8)) < 40) {
             st.bonkedAt.set(pg.id, st.t);
             burst(pg.x, top - 16, ["#F2F0FF", "#B9AEE6"], 12, 110);
@@ -197,9 +217,9 @@ export default function LevelGame() {
           }
         }
         // win at the gate
-        if (p.x >= GATE_X && !st.won) {
+        if (p.x >= data.gateX && !st.won) {
           st.won = true;
-          burst(GATE_X, gy - 120, ["#FFD166", "#4ADE9A", "#5CC8FF", "#FF6B8B", "#FFF7E6"], 46, 170);
+          burst(data.gateX, gy - 120, ["#FFD166", "#4ADE9A", "#5CC8FF", "#FF6B8B", "#FFF7E6"], 46, 170);
           sfx.fanfare(soundRef.current);
           showToast(`Level clear in ${Math.max(0, st.t - st.startClock).toFixed(1)}s — sunrise reached!`);
         }
@@ -274,10 +294,10 @@ export default function LevelGame() {
         {/* HUD */}
         <div className="pointer-events-none absolute left-0 right-0 top-0 z-10 flex items-start justify-between gap-3 p-3">
           <p className="border-[3px] border-[#15111F] bg-[#FFF7E6] px-2.5 py-1 font-[family-name:var(--font-jetbrains)] text-[13px] text-[#15111F]">
-            ✦ {hud.sparks}/{LEVEL_SPARK_TOTAL}
+            ✦ {hud.sparks}/{totalSparks}
           </p>
           <div className="mx-2 mt-1 h-[14px] min-w-[120px] flex-1 border-[3px] border-[#15111F] bg-[#FFF7E6]/80 p-[2px]" aria-hidden="true">
-            <div className="h-full bg-[#74C48C] transition-[width] duration-200" style={{ width: `${Math.min(100, (hud.sparks / LEVEL_SPARK_TOTAL) * 100)}%` }} />
+            <div className="h-full bg-[#74C48C] transition-[width] duration-200" style={{ width: `${Math.min(100, (hud.sparks / totalSparks) * 100)}%` }} />
           </div>
           <p className="border-[3px] border-[#15111F] bg-[#FFF7E6] px-2.5 py-1 font-[family-name:var(--font-jetbrains)] text-[13px] text-[#15111F]">⏱ {hudTime}</p>
         </div>
@@ -286,7 +306,7 @@ export default function LevelGame() {
             <div className="px-box bg-[#FFF7E6] p-6 text-center text-[#15111F]">
               <p className="font-[family-name:var(--font-pixelify)] text-[28px] leading-none">SPARKS RUN</p>
               <p className="mx-auto mt-2 max-w-[320px] text-[15px] leading-[1.55] text-[#15111F]/75">
-                Sprint the rooftops, grab {LEVEL_SPARK_TOTAL} sparks, bonk pigeons, reach the sunrise gate.
+                Sprint the rooftops, grab {totalSparks} sparks, bonk pigeons, reach the sunrise gate.
               </p>
               <button
                 type="button"
@@ -301,7 +321,7 @@ export default function LevelGame() {
         )}
         {hud.won && (
           <div className="absolute inset-x-0 bottom-0 z-20 flex flex-wrap items-center justify-center gap-3 p-4">
-            <p className="border-[3px] border-[#15111F] bg-[#F8CC47] px-4 py-2 font-[family-name:var(--font-pixelify)] text-[18px] text-[#15111F]">LEVEL CLEAR ✦ {hud.sparks}/{LEVEL_SPARK_TOTAL} · {hudTime}</p>
+            <p className="border-[3px] border-[#15111F] bg-[#F8CC47] px-4 py-2 font-[family-name:var(--font-pixelify)] text-[18px] text-[#15111F]">LEVEL CLEAR ✦ {hud.sparks}/{totalSparks} · {hudTime}</p>
             <button
               type="button"
               onClick={() => { restartRef.current(); stageRef.current?.focus(); }}

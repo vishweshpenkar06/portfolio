@@ -1,6 +1,6 @@
 /** Sparks Run renderer (P16): lean level scene drawn in CSS px, chunky backing applied by caller. */
 import { drawBit, type BitPose } from "./sprites";
-import { GATE_X, LEVEL_PIGEONS, LEVEL_SPARKS, SEGMENTS, CHECKPOINTS, STEAM_VENTS, steamActive } from "./level";
+import { GATE_X, steamActive, type LevelData, type LivePlatform } from "./level";
 
 export type LevelParticle = { x: number; y: number; vx: number; vy: number; life: number; col: string; size: number };
 
@@ -24,6 +24,7 @@ export type LevelRenderOpts = {
   bitX: number; bitFeetY: number; pose: BitPose; face: 1 | -1; squash: boolean;
   collected: Set<string>; bonkedAt: Map<string, number>;
   checkpointIdx: number; won: boolean; particles: LevelParticle[];
+  level: LevelData; movingRects: LivePlatform[];
 };
 
 export function drawLevel(ctx: CanvasRenderingContext2D, o: LevelRenderOpts) {
@@ -74,7 +75,7 @@ export function drawLevel(ctx: CanvasRenderingContext2D, o: LevelRenderOpts) {
 
   // Sunrise gate (end of course)
   {
-    const gx = GATE_X - camX;
+    const gx = o.level.gateX - camX;
     if (gx > -220 && gx < W + 220) {
       const glow = o.won ? 0.85 : 0.45 + 0.12 * Math.sin(t * 2);
       ctx.globalAlpha = glow * 0.5;
@@ -94,8 +95,42 @@ export function drawLevel(ctx: CanvasRenderingContext2D, o: LevelRenderOpts) {
     }
   }
 
+  // Wind zone streaks (Level 2): fast horizontal lines showing push direction
+  if (o.level.wind) {
+    const wz = o.level.wind;
+    ctx.strokeStyle = "rgba(174,194,224,0.5)";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    for (let i = 0; i < 22; i++) {
+      const wx = wz.x1 - camX + ((hash1(i * 7.3) * 360 + t * 340 * Math.sign(wz.force)) % 360);
+      const wy = groundY - 30 - hash1(i * 11.7) * 150;
+      ctx.moveTo(wx, wy);
+      ctx.lineTo(wx + Math.sign(wz.force) * 26, wy);
+    }
+    ctx.stroke();
+  }
+
+  // Moving platforms (P26): wood deck + dashed travel track + end arrows
+  for (const mp of o.movingRects) {
+    const x1 = mp.x1 - camX;
+    if (x1 + (mp.x2 - mp.x1) < -40 || x1 > W + 40) continue;
+    // track line
+    ctx.strokeStyle = "rgba(255,209,102,0.5)";
+    ctx.lineWidth = 2;
+    ctx.setLineDash([8, 8]);
+    ctx.beginPath();
+    ctx.moveTo(x1 - 30, mp.top + 6);
+    ctx.lineTo(x1 + (mp.x2 - mp.x1) + 30, mp.top + 6);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    rect(ctx, x1, mp.top, mp.x2 - mp.x1, 12, C.wood);
+    rect(ctx, x1, mp.top, mp.x2 - mp.x1, 4, "#A8824C");
+    rect(ctx, x1 + 6, mp.top + 12, 8, 18, C.side);
+    rect(ctx, x1 + (mp.x2 - mp.x1) - 14, mp.top + 12, 8, 18, C.side);
+  }
+
   // Platforms (segments) with top surface, side shade, support struts
-  for (const seg of SEGMENTS) {
+  for (const seg of o.level.segments) {
     const x1 = seg.x1 - camX, x2 = seg.x2 - camX;
     if (x2 < -40 || x1 > W + 40) continue;
     const top = groundY - seg.dy;
@@ -126,7 +161,7 @@ export function drawLevel(ctx: CanvasRenderingContext2D, o: LevelRenderOpts) {
   }
 
   // Crates + barrels (deterministic per segment)
-  for (const seg of SEGMENTS) {
+  for (const seg of o.level.segments) {
     for (let k = 0; k < 3; k++) {
       const seed = seg.x1 / 10 + k * 17;
       if (hash1(seed) < 0.35) continue;
@@ -140,8 +175,8 @@ export function drawLevel(ctx: CanvasRenderingContext2D, o: LevelRenderOpts) {
   }
 
   // Checkpoints (lantern poles; lit once passed)
-  for (let i = 0; i < CHECKPOINTS.length; i++) {
-    const x = CHECKPOINTS[i] - camX;
+  for (let i = 0; i < o.level.checkpoints.length; i++) {
+    const x = o.level.checkpoints[i] - camX;
     if (x < -60 || x > W + 60) continue;
     const lit = i <= o.checkpointIdx;
     rect(ctx, x, groundY - 84, 6, 84, C.wood);
@@ -155,7 +190,7 @@ export function drawLevel(ctx: CanvasRenderingContext2D, o: LevelRenderOpts) {
   }
 
   // Steam vents hazards (timed columns)
-  for (const v of STEAM_VENTS) {
+  for (const v of o.level.vents) {
     const x = v.x - camX;
     if (x < -80 || x > W + 80) continue;
     rect(ctx, x - 10, groundY - 22, 30, 22, C.roofEdge);
@@ -172,9 +207,9 @@ export function drawLevel(ctx: CanvasRenderingContext2D, o: LevelRenderOpts) {
   }
 
   // Route sparks (level set; diamond pulse)
-  for (const s of LEVEL_SPARKS) {
+  for (const s of o.level.sparks) {
     if (o.collected.has(s.id)) continue;
-    const top = topAt(s.x, groundY);
+    const top = topAt(o.level, s.x, groundY);
     if (top === null) continue;
     const x = s.x - camX;
     if (x < -50 || x > W + 50) continue;
@@ -190,8 +225,8 @@ export function drawLevel(ctx: CanvasRenderingContext2D, o: LevelRenderOpts) {
   }
 
   // Pigeons: perched (toward Bit when near) or flown off after bonk
-  for (const p of LEVEL_PIGEONS) {
-    const top = topAt(p.x, groundY);
+  for (const p of o.level.pigeons) {
+    const top = topAt(o.level, p.x, groundY);
     if (top === null) continue;
     const bonkT = o.bonkedAt.get(p.id);
     let pxp = p.x - camX;
@@ -212,13 +247,13 @@ export function drawLevel(ctx: CanvasRenderingContext2D, o: LevelRenderOpts) {
   }
 
   // Bit shadow (shrinks with height above the platform underfoot)
-  const underTop = topAt(o.bitX, groundY) ?? groundY;
+  const underTop = topAt(o.level, o.bitX, groundY) ?? groundY;
   const airH = Math.max(0, underTop - o.bitFeetY);
   const shadowScale = Math.max(0.35, 1 - airH / 220);
   ctx.globalAlpha = 0.35 * shadowScale;
   ctx.fillStyle = "#07091A";
   ctx.beginPath();
-  ctx.ellipse(o.bitX - camX, (topAt(o.bitX, groundY) ?? groundY) + 8, 28 * shadowScale, 7 * shadowScale, 0, 0, Math.PI * 2);
+  ctx.ellipse(o.bitX - camX, (topAt(o.level, o.bitX, groundY) ?? groundY) + 8, 28 * shadowScale, 7 * shadowScale, 0, 0, Math.PI * 2);
   ctx.fill();
   ctx.globalAlpha = 1;
 
@@ -234,9 +269,9 @@ export function drawLevel(ctx: CanvasRenderingContext2D, o: LevelRenderOpts) {
   ctx.globalAlpha = 1;
 }
 
-function topAt(x: number, groundY: number): number | null {
+function topAt(level: LevelData, x: number, groundY: number): number | null {
   let best: number | null = null;
-  for (const seg of SEGMENTS) {
+  for (const seg of level.segments) {
     if (x >= seg.x1 - 6 && x <= seg.x2 + 6) {
       const top = groundY - seg.dy;
       if (best === null || top < best) best = top;
