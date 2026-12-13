@@ -97,6 +97,8 @@ export default function ArcadeGrid() {
                     <Vignette slug={p.slug} title={p.name} />
                   </span>
                 )}
+                <span className="pointer-events-none absolute inset-0 opacity-60" style={{ background: "repeating-linear-gradient(0deg, transparent 0 3px, rgba(0,0,0,0.22) 3px 4px)" }} aria-hidden="true" />
+                <span className="pointer-events-none absolute inset-0" style={{ background: "linear-gradient(115deg, transparent 30%, rgba(255,255,255,0.10) 45%, transparent 60%)" }} aria-hidden="true" />
                 <span className="absolute inset-0 grid place-items-center bg-[#15111F]/45 opacity-0 transition-opacity duration-300 group-hover:opacity-100">
                   <span className="px-box bg-[#FFF7E6] px-3 py-1.5 font-[family-name:var(--font-pixelify)] text-[14px] text-[#15111F]">▶ PLAY</span>
                 </span>
