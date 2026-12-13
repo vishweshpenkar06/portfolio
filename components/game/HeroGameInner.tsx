@@ -14,6 +14,7 @@ export default function HeroGameInner({ children }: { children: ReactNode }) {
   const stageRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const offsetRef = useRef(0);
+  const textRef = useRef<HTMLDivElement>(null);
   const { collect, collected, soundOn, animationsOn } = useSparks();
   const [focused, setFocused] = useState(false);
   const jumpRef = useRef<() => void>(() => {});
@@ -37,11 +38,12 @@ export default function HeroGameInner({ children }: { children: ReactNode }) {
     };
 
     const resize = () => {
-      const dpr = Math.min(2, window.devicePixelRatio || 1);
+      // Template-style chunky backing: render at 1/4 resolution (1/3 mobile), CSS-stretch pixelated.
+      const divisor = stage.clientWidth < 768 ? 3 : 4;
       const w = stage.clientWidth, h = stage.clientHeight;
-      canvas.width = Math.max(1, Math.round(w * dpr));
-      canvas.height = Math.max(1, Math.round(h * dpr));
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      canvas.width = Math.max(1, Math.round(w / divisor));
+      canvas.height = Math.max(1, Math.round(h / divisor));
+      ctx.setTransform(canvas.width / Math.max(1, w), 0, 0, canvas.height / Math.max(1, h), 0, 0);
       ctx.imageSmoothingEnabled = false;
     };
     resize();
@@ -50,13 +52,14 @@ export default function HeroGameInner({ children }: { children: ReactNode }) {
     // a resize-only clear here would blank the still frame, so skip it there.
     if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches && animationsOn) ro.observe(stage);
 
-    // Redesign: no scroll pinning. Bit auto-strolls the rooftop on a 44s ping-pong
-    // loop (camera follows); arrow keys nudge an offset while the stage is focused.
+    // Template scroll-walk: progress through the 380svh pin drives Bit + camera;
+    // arrow keys (while focused) scroll the page so keyboard and scroll never disagree.
     const progressOf = () => {
       if (reduced) return 0.28;
-      const cycle = 44;
-      const ph = (st.t % cycle) / cycle;
-      return ph < 0.5 ? ph * 2 : 2 - 2 * ph;
+      const rect = wrap.getBoundingClientRect();
+      const total = wrap.offsetHeight - window.innerHeight;
+      if (total <= 0) return 0;
+      return Math.min(1, Math.max(0, -rect.top / total));
     };
 
     const spawnBurst = (sx: number, sy: number) => {
@@ -152,7 +155,13 @@ export default function HeroGameInner({ children }: { children: ReactNode }) {
         }
       }
 
-      // Text overlay is static (scrim keeps it legible) — it never fades or moves.
+      // Hero text lifts away in the first 15% of the walk (template behaviour).
+      if (textRef.current) {
+        const fade = Math.min(1, Math.max(0, 1 - progress / 0.15));
+        textRef.current.style.opacity = String(fade);
+        textRef.current.style.transform = `translateY(${-progress * 420}px)`;
+        textRef.current.style.pointerEvents = fade < 0.05 ? "none" : "none";
+      }
       stage.dataset.bitx = String(Math.round(st.bitX));
       stage.dataset.progress = progress.toFixed(3);
     };
@@ -197,11 +206,12 @@ export default function HeroGameInner({ children }: { children: ReactNode }) {
   }, [animationsOn]);
 
   const onStageKeyDown = (e: React.KeyboardEvent) => {
-    if (e.key === "ArrowRight" || e.key === "d" || e.key === "D") {
-      offsetRef.current = Math.min(300, offsetRef.current + 48);
+    const vh = window.innerHeight;
+    if (e.key === "ArrowRight" || e.key === "d" || e.key === "D" || e.key === "ArrowDown") {
+      window.scrollBy({ top: vh * 0.14, behavior: "auto" });
       e.preventDefault();
-    } else if (e.key === "ArrowLeft" || e.key === "a" || e.key === "A") {
-      offsetRef.current = Math.max(-300, offsetRef.current - 48);
+    } else if (e.key === "ArrowLeft" || e.key === "a" || e.key === "A" || e.key === "ArrowUp") {
+      window.scrollBy({ top: -vh * 0.14, behavior: "auto" });
       e.preventDefault();
     } else if (e.key === " ") {
       jumpRef.current();
@@ -237,14 +247,14 @@ export default function HeroGameInner({ children }: { children: ReactNode }) {
         ref={stageRef}
         tabIndex={0}
         role="application"
-        aria-label="Night rooftop scene. Bit strolls across the rooftops on his own. Click or tap the scene, or press Space while it is focused, to make him jump. Arrow keys nudge Bit. Neon billboards jump to each portfolio section."
+        aria-label="Night rooftop walk. Scroll, or use arrow keys while this stage is focused, to walk Bit across the city. Space, click, or tap to jump. Neon billboards jump to each portfolio section; use Skip the walk to go straight to the projects."
         className="hero-stage focus:outline-none"
         onKeyDown={onStageKeyDown}
         onFocus={() => setFocused(true)}
         onBlur={() => setFocused(false)}
       >
         <canvas ref={canvasRef} className="absolute inset-0 h-full w-full [image-rendering:pixelated]" onPointerDown={onCanvasPointerDown} />
-        <div className="hero-scrim pointer-events-none absolute inset-0 z-10 w-full">
+        <div ref={textRef} className="hero-scrim pointer-events-none absolute inset-0 z-10 w-full">
           <div className="mx-auto max-w-[1120px] px-5 pt-28 md:pt-36">{children}</div>
         </div>
         <nav aria-label="Rooftop doorways" className="absolute bottom-3 left-4 right-44 z-10 flex flex-wrap gap-x-4 gap-y-1 font-[family-name:var(--font-jetbrains)] text-[11px] uppercase tracking-[0.06em] [text-shadow:0_1px_0_#0F1226,0_0_6px_#0F1226]">
@@ -259,7 +269,7 @@ export default function HeroGameInner({ children }: { children: ReactNode }) {
           href="#builds"
           className="btn-pixel absolute bottom-3 right-4 z-10 !min-h-[40px] text-[12px]"
         >
-          See the builds ↓
+          Skip the walk ▾
         </a>
         {!focused && (
           <p className="pointer-events-none absolute bottom-16 left-4 z-10 font-[family-name:var(--font-jetbrains)] text-[11px] uppercase tracking-[0.06em] text-[#B9B6D6] [text-shadow:0_1px_0_#0F1226,0_0_6px_#0F1226]" aria-hidden="true">

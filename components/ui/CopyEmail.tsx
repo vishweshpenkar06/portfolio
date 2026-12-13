@@ -18,7 +18,7 @@ export default function CopyEmail() {
   };
 
   return (
-    <button type="button" onClick={copy} className="btn-pixel secondary">
+    <button type="button" onClick={copy} className="px-box inline-flex min-h-[52px] items-center justify-center bg-[#FFF7E6] px-6 py-3 font-[family-name:var(--font-pixelify)] text-[18px] text-[#15111F]">
       Copy email
     </button>
   );

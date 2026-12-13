@@ -415,7 +415,7 @@ export default function Vignette({ slug, title }: { slug: string; title: string 
       height={120}
       role="img"
       aria-label={`Animated pixel scene illustrating ${title}`}
-      className="h-full w-full [image-rendering:pixelated]"
+      className="h-full w-full object-cover [image-rendering:pixelated]"
       onMouseEnter={() => { hoverRef.current = true; }}
       onMouseLeave={() => { hoverRef.current = false; }}
       onFocus={() => { hoverRef.current = true; }}

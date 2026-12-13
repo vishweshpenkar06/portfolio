@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
-import { Jersey_10, IBM_Plex_Sans, JetBrains_Mono } from "next/font/google";
+import { Pixelify_Sans, Figtree, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 
-// Jersey 10 (FIX_SPEC Phase 1) — Silkscreen's W read like a heart at hero size.
-const jersey = Jersey_10({ subsets: ["latin"], weight: ["400"], variable: "--font-jersey", display: "swap" });
-const plex = IBM_Plex_Sans({ subsets: ["latin"], weight: ["400", "500", "600"], variable: "--font-plex", display: "swap" });
+// Template-matched type (redesign): Pixelify Sans display + Figtree body.
+const jersey = Pixelify_Sans({ subsets: ["latin"], weight: ["400", "500", "600", "700"], variable: "--font-pixelify", display: "swap" });
+const plex = Figtree({ subsets: ["latin"], weight: ["400", "500", "600", "700"], variable: "--font-plex", display: "swap" });
 const jetbrains = JetBrains_Mono({ subsets: ["latin"], weight: ["500"], variable: "--font-jetbrains", display: "swap" });
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://github.com/vishweshpenkar06/portfolio";

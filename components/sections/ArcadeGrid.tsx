@@ -6,6 +6,9 @@ import Vignette from "@/components/ui/Vignette";
 import { useSparks } from "@/components/ui/SparkContext";
 import { sfx } from "@/game/sound";
 
+const ACCENTS = ["#74C48C", "#8ED2F2", "#F8CC47", "#F29B38", "#B9AEE6", "#E14B3B", "#4ADE9A", "#5CC8FF"];
+const accentFor = (slug: string) => ACCENTS[Math.abs([...slug].reduce((a, c) => a + c.charCodeAt(0), 0)) % ACCENTS.length];
+
 function setBuildParam(slug: string | null) {
   const url = new URL(window.location.href);
   if (slug) url.searchParams.set("build", slug);
@@ -20,7 +23,7 @@ export default function ArcadeGrid() {
   const { soundOn } = useSparks();
 
   const open = useCallback((p: Project, trigger?: HTMLElement | null) => {
-    lastTrigger.current = trigger ?? document.activeElement as HTMLElement | null;
+    lastTrigger.current = trigger ?? (document.activeElement as HTMLElement | null);
     setCurrent(p);
     setBuildParam(p.slug);
     sfx.open(soundOn);
@@ -32,7 +35,7 @@ export default function ArcadeGrid() {
     setBuildParam(null);
   }, []);
 
-  // Deep link: ?build=<slug> opens directly on load (Sprint 3 acceptance).
+  // Deep link: ?build=<slug> opens directly on load.
   useEffect(() => {
     const slug = new URLSearchParams(window.location.search).get("build");
     if (slug) {
@@ -62,26 +65,61 @@ export default function ArcadeGrid() {
     <>
       <div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-4">
         {featured.map((p, i) => (
-          <article key={p.slug} className="cabinet pixel-card flex flex-col" data-build-card={p.slug} data-reveal style={{ transitionDelay: `${i * 80}ms` }}>
-            <h3 className="cabinet-marquee px-4 py-3 text-center font-[family-name:var(--font-jersey)] text-[20px] leading-tight text-[#ffd166] border-b-[3px] border-[#2f3670] bg-[#07091a]">
-              {p.name}
-            </h3>
-            <div className="aspect-[4/3] w-full border-b-[3px] border-[#2f3670] bg-[#07091a]">
-              {p.image ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img src={p.image} alt={`${p.name} screenshot`} className="h-full w-full object-cover" loading="lazy" />
-              ) : (
-                <Vignette slug={p.slug} title={p.name} />
-              )}
+          <article
+            key={p.slug}
+            className="cabinet group relative text-left"
+            data-build-card={p.slug}
+            data-reveal
+            style={{ transitionDelay: `${i * 80}ms` }}
+          >
+            {/* cartridge grip band */}
+            <div className="relative h-11" style={{ background: accentFor(p.slug) }} aria-hidden="true">
+              <span className="absolute left-4 top-3 flex gap-1.5">
+                {[0, 1, 2, 3, 4].map((g) => <span key={g} className="block h-3 w-1.5 bg-[#15111F]/25" />)}
+              </span>
+              <span className="absolute right-4 top-2.5 font-[family-name:var(--font-pixelify)] text-[13px] text-[#15111F]/60">
+                {String(i + 1).padStart(2, "0")}
+              </span>
             </div>
-            <div className="flex flex-1 flex-col gap-3 p-4">
-              <p className="flex-1 text-[#b9b6d6] leading-[1.65]">{p.pitch}</p>
-              <ul className="flex flex-wrap gap-2" aria-label={`${p.name} technologies`}>
-                {p.tags.map((t) => <li key={t} className="tag-chip">{t}</li>)}
-              </ul>
-              <button type="button" className="btn-pixel justify-center" onClick={(e) => open(p, e.currentTarget)}>
-                ▶ Open
+            {/* paper inner box */}
+            <div className="px-box bg-[#FFF7E6] p-3">
+              <button
+                type="button"
+                onClick={(e) => open(p, e.currentTarget)}
+                className="relative block aspect-[5/3] w-full overflow-hidden bg-[#15111F]"
+                aria-label={`Play ${p.name}: open project details`}
+              >
+                {p.image ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={p.image} alt={`${p.name} screenshot`} className="pixelated size-full object-cover transition-transform duration-[900ms] group-hover:scale-105" loading="lazy" />
+                ) : (
+                  <span className="block h-full w-full transition-transform duration-[900ms] group-hover:scale-105">
+                    <Vignette slug={p.slug} title={p.name} />
+                  </span>
+                )}
+                <span className="absolute inset-0 grid place-items-center bg-[#15111F]/45 opacity-0 transition-opacity duration-300 group-hover:opacity-100">
+                  <span className="px-box bg-[#FFF7E6] px-3 py-1.5 font-[family-name:var(--font-pixelify)] text-[14px] text-[#15111F]">▶ PLAY</span>
+                </span>
               </button>
+              <h3 className="mt-3 font-[family-name:var(--font-pixelify)] text-[22px] leading-tight text-[#15111F]">{p.name}</h3>
+              <p className="mt-1 text-[15px] leading-[1.55] text-[#15111F]/70">{p.pitch}</p>
+              <ul className="mt-3 flex flex-wrap gap-1.5" aria-label={`${p.name} technologies`}>
+                {p.tags.map((t) => (
+                  <li key={t} className="border-2 border-[#15111F]/70 px-1.5 py-0.5 font-[family-name:var(--font-jetbrains)] text-[11px] uppercase tracking-[0.05em] text-[#15111F]/80">{t}</li>
+                ))}
+              </ul>
+              <div className="mt-4 flex items-center gap-3">
+                <button
+                  type="button"
+                  onClick={(e) => open(p, e.currentTarget)}
+                  className="px-box bg-[#FFF7E6] px-4 py-2 font-[family-name:var(--font-pixelify)] text-[15px] text-[#15111F] transition-transform hover:-translate-y-0.5 active:translate-y-0.5"
+                >
+                  ▶ PLAY
+                </button>
+                <a href={p.repoUrl} target="_blank" rel="noreferrer" className="min-h-[44px] inline-flex items-center font-[family-name:var(--font-jetbrains)] text-[12px] uppercase tracking-[0.06em] text-[#15111F]/70 underline underline-offset-4">
+                  Code ↗
+                </a>
+              </div>
             </div>
           </article>
         ))}
@@ -90,51 +128,59 @@ export default function ArcadeGrid() {
       <dialog
         ref={dialogRef}
         aria-labelledby="build-dialog-title"
-        className="crt-on pixel-card m-auto w-[min(680px,92vw)] max-w-[680px] bg-[#1b2045] p-0 text-[#f2f0ff] backdrop:bg-black/70 max-md:h-[100dvh] max-md:w-full max-md:max-w-full"
+        className="crt-on m-auto w-[min(68rem,calc(100vw-2rem))] max-w-[68rem] border-[3px] border-[#15111F] bg-[#FFF7E6] p-0 text-[#15111F] shadow-[10px_10px_0_#15111F] backdrop:bg-black/60 max-md:w-[calc(100vw-1rem)]"
         onClick={(e) => { if (e.target === dialogRef.current) close(); }}
       >
         {current && (
-          <div className="max-h-[86dvh] overflow-y-auto p-6 md:p-8">
-            <div className="flex items-start justify-between gap-4">
-              <h3 id="build-dialog-title" className="font-[family-name:var(--font-jersey)] text-[28px] text-[#ffd166]">{current.name}</h3>
-              <button type="button" onClick={close} aria-label={`Close ${current.name} details`} className="min-h-[44px] min-w-[44px] border-[3px] border-[#2f3670] bg-[#0f1226] text-[#f2f0ff] text-lg">✕</button>
-            </div>
-            <p className="mt-2 text-[17px] leading-[1.65]">{current.pitch}</p>
-            {current.problem && (
-              <>
-                <h4 className="mt-6 font-[family-name:var(--font-jetbrains)] text-[13px] uppercase tracking-[0.06em] text-[#5cc8ff]">The problem</h4>
-                <p className="mt-2 text-[#b9b6d6] leading-[1.65]">{current.problem}</p>
-              </>
-            )}
-            {current.how && (
-              <>
-                <h4 className="mt-6 font-[family-name:var(--font-jetbrains)] text-[13px] uppercase tracking-[0.06em] text-[#5cc8ff]">How it works</h4>
-                <ul className="mt-2 list-disc space-y-1 pl-5 text-[#b9b6d6] leading-[1.65]">
-                  {current.how.map((h) => <li key={h}>{h}</li>)}
-                </ul>
-              </>
-            )}
-            {current.measured && (
-              <>
-                <h4 className="mt-6 font-[family-name:var(--font-jetbrains)] text-[13px] uppercase tracking-[0.06em] text-[#4ade9a]">Measured</h4>
-                <p className="mt-2 text-[#b9b6d6] leading-[1.65]">{current.measured}</p>
-              </>
-            )}
-            {current.credit && <p className="mt-4 text-[13px] font-[family-name:var(--font-jetbrains)] uppercase tracking-[0.06em] text-[#b9b6d6]">{current.credit}</p>}
-            <ul className="mt-5 flex flex-wrap gap-2" aria-label="Technologies">
-              {current.tags.map((t) => <li key={t} className="tag-chip">{t}</li>)}
-            </ul>
-            <div className="mt-6 flex flex-wrap items-center gap-3">
-              <a className="btn-pixel" href={current.repoUrl} target="_blank" rel="noreferrer">Code ↗</a>
-              {current.demoUrl && (
-                <a className="btn-pixel secondary" href={current.demoUrl} target="_blank" rel="noreferrer">
-                  <span className="inline-block h-2 w-2 bg-[#4ade9a]" aria-hidden="true" /> Live demo ↗
-                </a>
-              )}
-              <span className="ml-auto flex gap-2">
-                <button type="button" onClick={() => step(-1)} aria-label="Previous build" className="min-h-[44px] min-w-[44px] border-[3px] border-[#2f3670] bg-[#0f1226] text-[#ffd166] text-lg">◀</button>
-                <button type="button" onClick={() => step(1)} aria-label="Next build" className="min-h-[44px] min-w-[44px] border-[3px] border-[#2f3670] bg-[#0f1226] text-[#ffd166] text-lg">▶</button>
+          <div className="max-h-[86dvh] overflow-y-auto">
+            <div className="relative h-12" style={{ background: accentFor(current.slug) }}>
+              <span className="absolute left-5 top-3.5 flex gap-1.5" aria-hidden="true">
+                {[0, 1, 2, 3, 4].map((g) => <span key={g} className="block h-3.5 w-2 bg-[#15111F]/25" />)}
               </span>
+              <span className="absolute right-[76px] top-3 font-[family-name:var(--font-pixelify)] text-[15px] text-[#15111F]/60">
+                LV.{String(featured.findIndex((x) => x.slug === current.slug) + 1).padStart(2, "0")}
+              </span>
+              <button type="button" onClick={close} aria-label={`Close ${current.name} details`} className="absolute right-3 top-1.5 min-h-[40px] min-w-[40px] border-[3px] border-[#15111F] bg-[#FFF7E6] text-lg leading-none text-[#15111F]">✕</button>
+            </div>
+            <div className="p-6 md:p-10">
+              <h3 id="build-dialog-title" className="font-[family-name:var(--font-pixelify)] text-[clamp(28px,4vw,44px)] leading-[0.95]">{current.name}</h3>
+              <p className="mt-3 max-w-[46rem] text-[17px] leading-[1.65] text-[#15111F]/85">{current.pitch}</p>
+              {current.problem && (
+                <>
+                  <h4 className="mt-7 font-[family-name:var(--font-jetbrains)] text-[13px] uppercase tracking-[0.06em] text-[#2F7A5B]">The problem</h4>
+                  <p className="mt-2 max-w-[46rem] leading-[1.65] text-[#15111F]/75">{current.problem}</p>
+                </>
+              )}
+              {current.how && (
+                <>
+                  <h4 className="mt-7 font-[family-name:var(--font-jetbrains)] text-[13px] uppercase tracking-[0.06em] text-[#2F7A5B]">How it works</h4>
+                  <ul className="mt-2 max-w-[46rem] list-disc space-y-1 pl-5 leading-[1.65] text-[#15111F]/75">
+                    {current.how.map((h) => <li key={h}>{h}</li>)}
+                  </ul>
+                </>
+              )}
+              {current.measured && (
+                <>
+                  <h4 className="mt-7 font-[family-name:var(--font-jetbrains)] text-[13px] uppercase tracking-[0.06em] text-[#2F7A5B]">Measured</h4>
+                  <p className="mt-2 max-w-[46rem] leading-[1.65] text-[#15111F]/75">{current.measured}</p>
+                </>
+              )}
+              {current.credit && <p className="mt-4 font-[family-name:var(--font-jetbrains)] text-[12px] uppercase tracking-[0.06em] text-[#15111F]/60">{current.credit}</p>}
+              <ul className="mt-6 flex flex-wrap gap-2" aria-label="Technologies">
+                {current.tags.map((t) => <li key={t} className="border-2 border-[#15111F]/70 px-2 py-1 font-[family-name:var(--font-jetbrains)] text-[12px] uppercase tracking-[0.05em] text-[#15111F]/80">{t}</li>)}
+              </ul>
+              <div className="mt-8 flex flex-wrap items-center gap-3">
+                <a className="px-box bg-[#15111F] px-5 py-2.5 font-[family-name:var(--font-pixelify)] text-[16px] text-[#FFF7E6]" href={current.repoUrl} target="_blank" rel="noreferrer">Code ↗</a>
+                {current.demoUrl && (
+                  <a className="px-box bg-[#FFF7E6] px-5 py-2.5 font-[family-name:var(--font-pixelify)] text-[16px] text-[#15111F]" href={current.demoUrl} target="_blank" rel="noreferrer">
+                    <span className="mr-2 inline-block h-2.5 w-2.5 bg-[#2F7A5B]" aria-hidden="true" />Live demo ↗
+                  </a>
+                )}
+                <span className="ml-auto flex gap-2">
+                  <button type="button" onClick={() => step(-1)} aria-label="Previous build" className="min-h-[44px] min-w-[44px] border-[3px] border-[#15111F] bg-[#FFF7E6] text-[#15111F]">◀</button>
+                  <button type="button" onClick={() => step(1)} aria-label="Next build" className="min-h-[44px] min-w-[44px] border-[3px] border-[#15111F] bg-[#FFF7E6] text-[#15111F]">▶</button>
+                </span>
+              </div>
             </div>
           </div>
         )}

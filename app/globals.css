@@ -12,7 +12,20 @@
   --color-alert: #ff6b8b;
   --color-ink: #f2f0ff;
   --color-ink-dim: #b9b6d6;
-  --font-pixel: var(--font-jersey);
+  /* Template palette (sampled from reference) */
+  --color-paper: #fff7e6;
+  --color-sand: #f3dfbc;
+  --color-plum: #2a2142;
+  --color-dusk: #4b3d6e;
+  --color-lilac: #b9aee6;
+  --color-mint: #74c48c;
+  --color-leaf: #2f7a5b;
+  --color-tomato: #e14b3b;
+  --color-sun: #f8cc47;
+  --color-orange: #f29b38;
+  --color-sky2: #8ed2f2;
+  --color-ink2: #15111f;
+  --font-pixel: var(--font-pixelify);
   --font-body: var(--font-plex);
   --font-mono2: var(--font-jetbrains);
 }
@@ -117,15 +130,16 @@ html.reveal-armed [data-reveal].in { opacity: 1; transform: none; transition: op
 [data-process-station] p[aria-hidden="true"] { color: var(--color-night-500); }
 [data-process-station].lit p[aria-hidden="true"] { color: var(--color-signal); }
 
-/* Hero (redesign): ONE viewport stage, no pinning — Bit auto-strolls, page scrolls normally.
-   Solid scrim behind text so nothing ever overlaps illegibly. */
-.hero-pin-wrap { height: auto; }
-.hero-stage { position: relative; height: 100svh; min-height: 640px; overflow: hidden; outline-offset: -3px; }
+/* Hero (template-style pinned scroll-walk): 380svh wrapper, sticky 100svh stage.
+   Sections below are solid-bg in normal flow — the stage can never bleed through them. */
+.hero-pin-wrap { height: 380svh; }
+.hero-stage { position: sticky; top: 0; height: 100svh; min-height: 560px; overflow: hidden; outline-offset: -3px; }
 .hero-stage:focus-visible { outline: 3px solid var(--color-beam); outline-offset: -3px; }
 .hero-scrim { background: linear-gradient(90deg, rgba(15,18,38,0.92) 0%, rgba(15,18,38,0.62) 42%, rgba(15,18,38,0) 72%); }
-@media (max-width: 767px) { .hero-stage { min-height: 560px; } }
+@media (max-width: 767px) { .hero-pin-wrap { height: 260svh; } .hero-stage { min-height: 480px; } }
 @media (prefers-reduced-motion: reduce) {
-  .hero-stage { height: 640px; }
+  .hero-pin-wrap { height: auto; }
+  .hero-stage { position: relative; height: 640px; }
 }
 
 /* Ticker strip under the hero: 60px/s seamless, pauses on hover. */
@@ -139,7 +153,10 @@ html.reveal-armed [data-reveal].in { opacity: 1; transform: none; transition: op
 .counter-bump { display: inline-block; animation: counter-bump 260ms cubic-bezier(.2,.8,.2,1); }
 
 /* Animations toggle OFF (top bar) — overrides system setting, stills CSS motion. */
-html[data-animations="off"] .hero-stage { height: 640px; }
+html[data-animations="off"] .hero-pin-wrap { height: auto; }
+html[data-animations="off"] .hero-stage { position: relative; height: 640px; }
+/* Template px-box: hard-border pixel box with offset shadow (light sections). */
+.px-box { border: 3px solid var(--color-ink2); box-shadow: 6px 6px 0 var(--color-ink2); }
 html[data-animations="off"] .ticker-track,
 html[data-animations="off"] .conveyor-stripes,
 html[data-animations="off"] .conveyor-crate,

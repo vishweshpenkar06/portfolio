@@ -223,6 +223,7 @@ export const sections = [
   { id: "operator", nav: "About" },
   { id: "kit", nav: "Kit" },
   { id: "process", nav: "Process" },
+  { id: "faq", nav: "FAQ" },
   { id: "contact", nav: "Signal" },
 ] as const;
 

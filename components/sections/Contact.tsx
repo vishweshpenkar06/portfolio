@@ -3,34 +3,54 @@ import DropTitle from "@/components/ui/DropTitle";
 import SectionSparks from "@/components/ui/SectionSpark";
 import CopyEmail from "@/components/ui/CopyEmail";
 import SunriseCanvas from "./SunriseCanvas";
+import MailComposer from "./MailComposer";
 
 export default function Contact() {
   return (
-    <section id="contact" className="section-pad" aria-labelledby="contact-title" style={{ background: "linear-gradient(180deg,#1b2045 0%,#6b5b95 55%,#ff9e7a 130%)" }}>
-      <div className="mx-auto max-w-[1120px] px-5">
-        <div className="flex flex-wrap items-center gap-3">
-          <DropTitle id="contact-title" className="font-[family-name:var(--font-jersey)] text-[clamp(40px,5vw,64px)] leading-[0.95]">Send a Signal</DropTitle>
-          <SectionSparks sectionId="contact" />
+    <>
+      <section id="contact" className="section-pad bg-[#FFF7E6] text-[#15111F]" aria-labelledby="contact-title">
+        <div className="mx-auto max-w-[1120px] px-5">
+          <div className="flex flex-wrap items-center gap-3">
+            <DropTitle id="contact-title" className="font-[family-name:var(--font-pixelify)] text-[clamp(44px,5vw,96px)] leading-[0.95]">Send a Signal</DropTitle>
+            <SectionSparks sectionId="contact" />
+          </div>
+          <p className="mt-4 max-w-[36rem] text-[17px] leading-[1.65] text-[#15111F]/75">
+            Want to talk about a project, or just compare notes? Start a new game below — it opens your mail app, nothing is stored anywhere else.
+          </p>
+          {site.openToInternships && (
+            <p className="mt-5 inline-block border-[3px] border-[#15111F] bg-[#74C48C] px-3 py-2 font-[family-name:var(--font-jetbrains)] text-[13px] uppercase tracking-[0.06em] text-[#15111F]">
+              ● Open to internships — Summer 2027
+            </p>
+          )}
+          <div className="mt-8 grid gap-8 lg:grid-cols-[1fr_1.1fr] lg:items-start">
+            <div className="flex flex-col gap-3">
+              <a className="px-box inline-flex min-h-[52px] items-center justify-center bg-[#15111F] px-6 py-3 font-[family-name:var(--font-pixelify)] text-[18px] text-[#FFF7E6]" href={`mailto:${site.email}`}>Email ↗</a>
+              <a className="px-box inline-flex min-h-[52px] items-center justify-center bg-[#FFF7E6] px-6 py-3 font-[family-name:var(--font-pixelify)] text-[18px] text-[#15111F]" href={site.githubUrl} target="_blank" rel="noreferrer">GitHub ↗</a>
+              <a className="px-box inline-flex min-h-[52px] items-center justify-center bg-[#FFF7E6] px-6 py-3 font-[family-name:var(--font-pixelify)] text-[18px] text-[#15111F]" href={site.linkedinUrl} target="_blank" rel="noreferrer">LinkedIn ↗</a>
+              <a className="px-box inline-flex min-h-[52px] items-center justify-center bg-[#F8CC47] px-6 py-3 font-[family-name:var(--font-pixelify)] text-[18px] text-[#15111F]" href={site.resumeUrl} target="_blank" rel="noreferrer">Resume ↓</a>
+              <CopyEmail />
+              <p className="font-[family-name:var(--font-jetbrains)] text-[13px] text-[#15111F]/60">{site.email}</p>
+            </div>
+            <MailComposer />
+          </div>
         </div>
-        <p className="mt-4 max-w-[36rem] text-[17px] leading-[1.65]">Want to talk about a project, or just compare notes? Send a signal.</p>
-        {site.openToInternships && (
-          <p className="mt-5 inline-block border-[3px] border-[#4ade9a] bg-[#0f1226] px-3 py-2 font-[family-name:var(--font-jetbrains)] text-[13px] uppercase tracking-[0.06em] text-[#4ade9a]">● Open to internships</p>
-        )}
-        <div className="mt-8 flex flex-wrap gap-4">
-          <a className="btn-pixel" href={`mailto:${site.email}`}>Email ↗</a>
-          <a className="btn-pixel secondary" href={site.githubUrl} target="_blank" rel="noreferrer">GitHub ↗</a>
-          <a className="btn-pixel secondary" href={site.linkedinUrl} target="_blank" rel="noreferrer">LinkedIn ↗</a>
-          <a className="btn-pixel secondary" href={site.resumeUrl} target="_blank" rel="noreferrer">Resume ↓</a>
-          <CopyEmail />
+      </section>
+
+      <footer className="bg-[#2A2142] pb-10 text-[#FFF7E6]" aria-label="Site footer">
+        <div className="mx-auto max-w-[1120px] px-5">
+          <div className="overflow-hidden border-[3px] border-[#FFF7E6]/25">
+            <SunriseCanvas />
+          </div>
+          <p className="mt-10 text-center font-[family-name:var(--font-pixelify)] text-[clamp(40px,9vw,150px)] leading-[0.95]" aria-hidden="true">
+            VISHWESH PENKAR
+          </p>
+          <p className="sr-only">Thanks for playing.</p>
+          <div className="mt-8 flex flex-wrap items-center justify-between gap-4 border-t-[3px] border-[#FFF7E6]/25 pt-6 font-[family-name:var(--font-jetbrains)] text-[12px] uppercase tracking-[0.06em] text-[#B9AEE6]">
+            <p>© 2026 Vishwesh Penkar · Navi Mumbai</p>
+            <a href="#top" className="inline-flex min-h-[44px] items-center text-[#F8CC47]">Back to start ▲</a>
+          </div>
         </div>
-        <div className="pixel-card mt-16 overflow-hidden">
-          <SunriseCanvas />
-        </div>
-        <footer className="mt-10 flex flex-wrap items-center justify-between gap-4 border-t-[3px] border-[#2F3670] pt-6 font-[family-name:var(--font-jetbrains)] text-[13px] uppercase tracking-[0.06em] text-[#B9B6D6]">
-          <p>© 2026 Vishwesh Penkar</p>
-          <a href="#top" className="min-h-[44px] inline-flex items-center text-[#5cc8ff]">Back to start ▲</a>
-        </footer>
-      </div>
-    </section>
+      </footer>
+    </>
   );
 }

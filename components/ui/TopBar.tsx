@@ -63,10 +63,11 @@ export default function TopBar() {
   return (
     <>
       <header
-        className={`fixed inset-x-0 top-0 z-50 h-16 border-b-[3px] border-[#2f3670] transition-colors duration-200 ${scrolled ? "bg-[#0f1226]" : "bg-[#0f1226]/70"}`}
+        className={`fixed inset-x-0 top-0 z-50 h-16 border-b-[3px] border-[#15111F] transition-colors duration-200 ${scrolled ? "bg-[#2A2142]" : "bg-[#2A2142]/85"}`}
+      
       >
         <div className="mx-auto flex h-full max-w-[1120px] items-center gap-4 px-5">
-          <a href="#top" className="font-[family-name:var(--font-jersey)] text-[#ffd166] min-h-[44px] inline-flex items-center" aria-label="Vishwesh Penkar — back to top">VP</a>
+          <a href="#top" className="font-[family-name:var(--font-pixelify)] text-[#ffd166] min-h-[44px] inline-flex items-center" aria-label="VP — back to top">VP</a>
           <nav aria-label="Primary" className="hidden md:flex items-center gap-5">
             {sections.slice(1).map((s) => (
               <a
@@ -96,7 +97,7 @@ export default function TopBar() {
               type="button"
               onClick={toggleAnimations}
               aria-pressed={animationsOn}
-              aria-label={`Animations ${animationsOn ? "on" : "off"}. Toggle animations`}
+              aria-label={`Animations: ${animationsOn ? "on" : "off"}`}
               className="hidden sm:inline-flex min-h-[44px] items-center border-[3px] border-[#2F3670] bg-[#1B2045] px-2 font-[family-name:var(--font-jetbrains)] text-[12px] uppercase tracking-[0.06em] text-[#5CC8FF]"
             >
               Animations: {animationsOn ? "on" : "off"}
@@ -120,7 +121,7 @@ export default function TopBar() {
 
       {menuOpen && (
         <div id="pause-menu" ref={menuRef} role="dialog" aria-modal="true" aria-label="Paused menu" className="fixed inset-0 z-[80] flex flex-col bg-[#0f1226] p-6 md:hidden">
-          <p className="font-[family-name:var(--font-jersey)] text-[28px] text-[#ffd166]">PAUSED</p>
+          <p className="font-[family-name:var(--font-pixelify)] text-[28px] text-[#ffd166]">PAUSED</p>
           <nav aria-label="Mobile" className="mt-8 flex flex-col gap-2">
             {sections.map((s) => (
               <a key={s.id} href={`#${s.id}`} onClick={() => setMenuOpen(false)} className="min-h-[52px] flex items-center border-b-[3px] border-[#2f3670] text-[20px]">

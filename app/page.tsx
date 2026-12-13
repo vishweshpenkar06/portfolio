@@ -5,6 +5,7 @@ import Operator from "@/components/sections/Operator";
 import Toolbelt from "@/components/sections/Toolbelt";
 import Process from "@/components/sections/Process";
 import Contact from "@/components/sections/Contact";
+import Faq from "@/components/sections/Faq";
 import TopBar from "@/components/ui/TopBar";
 import ProgressRail from "@/components/ui/ProgressRail";
 import Reveal from "@/components/ui/Reveal";
@@ -21,7 +22,7 @@ export default function Home() {
       <TopBar />
       <ProgressRail />
       <Reveal />
-      <main className="relative z-10 bg-[#0F1226]">
+      <main className="relative z-10 bg-[#2A2142]">
         <Hero />
         <Arcade />
         <DividerBit />
@@ -32,6 +33,8 @@ export default function Home() {
         <Toolbelt />
         <DividerBit />
         <Process />
+        <DividerBit />
+        <Faq />
         <DividerBit />
         <Contact />
       </main>
