@@ -1,4 +1,4 @@
-import { sideQuests } from "@/content/site";
+import { sideQuests, repoStats, fmtPushed } from "@/content/site";
 import DropTitle from "@/components/ui/DropTitle";
 import SectionSparks from "@/components/ui/SectionSpark";
 import MiniBit from "@/components/ui/MiniBit";
@@ -37,6 +37,12 @@ export default function SideQuests() {
                   ))}
                 </ul>
                 {p.credit && <p className="mt-2 font-[family-name:var(--font-jetbrains)] text-[11px] uppercase tracking-[0.06em] text-[#15111F]/75">{p.credit}</p>}
+                {(() => {
+                  const st = repoStats(p.repoUrl);
+                  if (!st) return null;
+                  const parts = [st.stars > 0 ? `★ ${st.stars}` : null, st.language, st.pushedAt ? fmtPushed(st.pushedAt) : null].filter(Boolean);
+                  return parts.length ? <p className="mt-1 font-[family-name:var(--font-jetbrains)] text-[11px] uppercase tracking-[0.06em] text-[#15111F]/55">{parts.join(" · ")}</p> : null;
+                })()}
                 <div className="mt-4 flex gap-4">
                   <a href={p.repoUrl} target="_blank" rel="noreferrer" className="inline-flex min-h-[44px] items-center font-[family-name:var(--font-pixelify)] text-[15px] text-[#15111F] underline decoration-[#2F7A5B] decoration-[3px] underline-offset-4">
                     Code ↗

@@ -1,3 +1,19 @@
+import githubStatsJson from "./github-stats.json";
+
+export type RepoStats = { stars: number; pushedAt: string | null; language: string | null; url: string };
+export const githubStats = githubStatsJson as { generatedAt: string; repos: Record<string, RepoStats> };
+
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+export function repoStats(repoUrl: string): RepoStats | undefined {
+  const name = repoUrl.split("/").filter(Boolean).pop() ?? "";
+  return githubStats.repos[name];
+}
+export function fmtPushed(iso: string | null): string {
+  if (!iso) return "";
+  const d = new Date(iso);
+  return `${MONTHS[d.getMonth()]} ${d.getFullYear()}`;
+}
+
 export type Project = {
   slug: string;
   name: string;

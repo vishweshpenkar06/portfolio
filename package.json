@@ -6,7 +6,8 @@
     "dev": "next dev",
     "build": "next build",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run"
+    "test": "vitest run",
+    "ghstats": "node scripts/fetch-github-stats.mjs"
   },
   "dependencies": {
     "next": "latest",

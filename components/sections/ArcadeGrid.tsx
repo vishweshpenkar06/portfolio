@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { featured, type Project } from "@/content/site";
+import { featured, repoStats, fmtPushed, githubStats, type Project } from "@/content/site";
 import Vignette from "@/components/ui/Vignette";
 import { useSparks } from "@/components/ui/SparkContext";
 import { sfx } from "@/game/sound";
@@ -216,6 +216,16 @@ export default function ArcadeGrid() {
                 )}
               </div>
               {current.credit && <p className="mt-4 font-[family-name:var(--font-jetbrains)] text-[12px] uppercase tracking-[0.06em] text-[#15111F]/60">{current.credit}</p>}
+              {(() => {
+                const st = repoStats(current.repoUrl);
+                if (!st) return null;
+                const parts = [st.stars > 0 ? `★ ${st.stars}` : null, st.language, st.pushedAt ? `pushed ${fmtPushed(st.pushedAt)}` : null].filter(Boolean);
+                return parts.length ? (
+                  <p className="mt-3 font-[family-name:var(--font-jetbrains)] text-[12px] uppercase tracking-[0.06em] text-[#15111F]/60">
+                    {parts.join(" · ")} · snapshot {githubStats.generatedAt}
+                  </p>
+                ) : null;
+              })()}
               <ul className="mt-6 flex flex-wrap gap-2" aria-label="Technologies">
                 {current.tags.map((t) => <li key={t} className="border-2 border-[#15111F]/70 px-2 py-1 font-[family-name:var(--font-jetbrains)] text-[12px] uppercase tracking-[0.05em] text-[#15111F]/80">{t}</li>)}
               </ul>
