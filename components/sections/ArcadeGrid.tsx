@@ -22,10 +22,13 @@ export default function ArcadeGrid() {
   const [current, setCurrent] = useState<Project | null>(null);
   type DialogTab = "problem" | "build" | "measured";
   const [tab, setTab] = useState<DialogTab>("build");
-  const { soundOn } = useSparks();
+  const { soundOn, unlock } = useSparks();
+  const openedRef = useRef<Set<string>>(new Set());
 
   const open = useCallback((p: Project, trigger?: HTMLElement | null) => {
     lastTrigger.current = trigger ?? (document.activeElement as HTMLElement | null);
+    openedRef.current.add(p.slug);
+    if (openedRef.current.size >= 4) unlock("cabinet-tourist", "Cabinet tourist — 4 game boxes opened");
     setCurrent(p);
     setTab(p.measured ? "measured" : p.how ? "build" : "problem");
     setBuildParam(p.slug);

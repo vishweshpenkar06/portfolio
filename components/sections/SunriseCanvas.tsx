@@ -11,7 +11,17 @@ import { useSparks } from "@/components/ui/SparkContext";
  */
 export default function SunriseCanvas() {
   const ref = useRef<HTMLCanvasElement>(null);
-  const { animationsOn } = useSparks();
+  const { animationsOn, unlock } = useSparks();
+
+  useEffect(() => {
+    const c = ref.current;
+    if (!c) return;
+    const owl = new IntersectionObserver(([e]) => {
+      if (e.isIntersecting) { unlock("night-owl", "Night owl — reached the sunrise"); owl.disconnect(); }
+    }, { threshold: 0.15 });
+    owl.observe(c);
+    return () => owl.disconnect();
+  }, [unlock]);
 
   useEffect(() => {
     const c = ref.current;

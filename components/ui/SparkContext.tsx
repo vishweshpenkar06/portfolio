@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { SPARK_TOTAL } from "@/content/site";
 import { setSchedulerEnabled } from "@/game/scheduler";
 
@@ -15,6 +15,8 @@ type SparkState = {
   toggleAnimations: () => void;
   toast: string | null;
   showToast: (msg: string) => void;
+  achievements: Set<string>;
+  unlock: (id: string, label: string) => void;
 };
 
 const Ctx = createContext<SparkState | null>(null);
@@ -22,12 +24,15 @@ const Ctx = createContext<SparkState | null>(null);
 export function SparkProvider({ children }: { children: ReactNode }) {
   const [collected, setCollected] = useState<Set<string>>(new Set());
   const [soundOn, setSoundOn] = useState(false);
+  const soundRef = useRef(false);
+  soundRef.current = soundOn;
   const [toast, setToast] = useState<string | null>(null);
   // null = follow system prefers-reduced-motion; boolean = explicit toggle override.
   // Hydration-safe: server and first client render both start from animPref=null
   // with systemReduced=false; the media query is only read in an effect below,
   // so SSR HTML and the first client tree always match.
   const [animPref, setAnimPref] = useState<boolean | null>(null);
+  const [achievements, setAchievements] = useState<Set<string>>(new Set());
   const [systemReduced, setSystemReduced] = useState(false);
   const animationsOn = animPref ?? !systemReduced;
   const toggleAnimations = useCallback(() => setAnimPref((p) => !(p ?? !systemReduced)), [systemReduced]);
@@ -45,10 +50,40 @@ export function SparkProvider({ children }: { children: ReactNode }) {
     setSchedulerEnabled(animationsOn);
   }, [animationsOn]);
 
+
   const showToast = useCallback((msg: string) => {
     setToast(msg);
     window.setTimeout(() => setToast((t) => (t === msg ? null : t)), 3200);
   }, []);
+
+  const unlock = useCallback((id: string, label: string) => {
+    setAchievements((prev) => {
+      if (prev.has(id)) return prev;
+      const next = new Set(prev);
+      next.add(id);
+      queueMicrotask(() => showToast(`Achievement unlocked — ${label}`));
+      return next;
+    });
+  }, [showToast]);
+
+  // Konami code: ↑↑↓↓←→←→BA — fireworks + Bit victory flip (hero listens for nb-bitflip).
+  useEffect(() => {
+    const SEQ = ["ArrowUp", "ArrowUp", "ArrowDown", "ArrowDown", "ArrowLeft", "ArrowRight", "ArrowLeft", "ArrowRight", "b", "a"];
+    let idx = 0;
+    const onKey = (e: KeyboardEvent) => {
+      const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+      idx = k === SEQ[idx] ? idx + 1 : k === SEQ[0] ? 1 : 0;
+      if (idx === SEQ.length) {
+        idx = 0;
+        unlock("konami", "Konami recruited");
+        window.dispatchEvent(new CustomEvent("nb-fireworks"));
+        window.dispatchEvent(new CustomEvent("nb-bitflip"));
+        import("@/game/sound").then((m) => m.sfx.fanfare(soundRef.current));
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [unlock]);
 
   const collect = useCallback(
     (id: string) => {
@@ -56,6 +91,7 @@ export function SparkProvider({ children }: { children: ReactNode }) {
         if (prev.has(id)) return prev;
         const next = new Set(prev);
         next.add(id);
+        if (next.size === 1) queueMicrotask(() => unlock("first-spark", "First spark"));
         if (next.size === SPARK_TOTAL) {
           queueMicrotask(() => showToast("Full power. Thanks for exploring."));
           window.dispatchEvent(new CustomEvent("nb-fireworks"));
@@ -63,12 +99,13 @@ export function SparkProvider({ children }: { children: ReactNode }) {
         return next;
       });
     },
-    [showToast],
+    [showToast, unlock],
   );
 
+
   const value = useMemo<SparkState>(
-    () => ({ count: collected.size, collected, collect, soundOn, setSoundOn, animationsOn, toggleAnimations, toast, showToast }),
-    [collected, collect, soundOn, animationsOn, toggleAnimations, toast, showToast],
+    () => ({ count: collected.size, collected, collect, soundOn, setSoundOn, animationsOn, toggleAnimations, toast, showToast, achievements, unlock }),
+    [collected, collect, soundOn, animationsOn, toggleAnimations, toast, showToast, achievements, unlock],
   );
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;

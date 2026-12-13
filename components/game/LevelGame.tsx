@@ -18,7 +18,7 @@ type Hud = { sparks: number; time: number; won: boolean; started: boolean };
 export default function LevelGame() {
   const stageRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const { soundOn, showToast, animationsOn } = useSparks();
+  const { soundOn, showToast, animationsOn, unlock } = useSparks();
   const [hud, setHud] = useState<Hud>({ sparks: 0, time: 0, won: false, started: false });
   const soundRef = useRef(soundOn);
   soundRef.current = soundOn;
@@ -183,7 +183,7 @@ export default function LevelGame() {
             st.bonkedAt.set(pg.id, st.t);
             burst(pg.x, top - 16, ["#F2F0FF", "#B9AEE6"], 12, 110);
             sfx.spark(soundRef.current);
-            showToast("Pigeon bonked! Feathers everywhere.");
+            unlock("pigeon-bonk", "Pigeon bonk");
           }
         }
         // footstep dust + ticks

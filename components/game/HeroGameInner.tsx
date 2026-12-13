@@ -33,7 +33,7 @@ export default function HeroGameInner({ children }: { children: ReactNode }) {
     const st = {
       t: 0, bitX: 100, prevBitX: 100, camX: 0, face: 1 as 1 | -1,
       jumpY: 0, vy: 0, grounded: true, squashUntil: 0,
-      lastChange: performance.now() / 1000, particles: [] as Particle[], stepAcc: 0, stepAlt: false,
+      lastChange: performance.now() / 1000, particles: [] as Particle[], stepAcc: 0, stepAlt: false, flipUntil: 0,
       collectedSet: new Set<string>(collectedRef.current),
     };
 
@@ -83,6 +83,8 @@ export default function HeroGameInner({ children }: { children: ReactNode }) {
       sfx.jump(soundRef.current);
     };
 
+    const onBitflip = () => { st.flipUntil = st.t + 0.7; };
+    window.addEventListener("nb-bitflip", onBitflip);
     const onFireworks = () => {
       const cols = ["#FFD166", "#4ADE9A", "#5CC8FF", "#FF6B8B"];
       for (let i = 0; i < 40; i++) {
@@ -130,7 +132,7 @@ export default function HeroGameInner({ children }: { children: ReactNode }) {
       const justLanded = st.t < st.squashUntil;
       drawBit(
         ctx,
-        poseFor({ grounded: st.grounded, vy: st.vy, moving, justLanded, waving, t: st.t }),
+        st.t < st.flipUntil ? "jump" : poseFor({ grounded: st.grounded, vy: st.vy, moving, justLanded, waving, t: st.t }),
         st.bitX - st.camX, feetY, px, st.face, justLanded,
       );
 
@@ -170,7 +172,7 @@ export default function HeroGameInner({ children }: { children: ReactNode }) {
       render();
       const ro2 = new ResizeObserver(() => { resize(); render(); });
       ro2.observe(stage);
-      return () => { ro.disconnect(); ro2.disconnect(); window.removeEventListener("nb-fireworks", onFireworks); };
+      return () => { ro.disconnect(); ro2.disconnect(); window.removeEventListener("nb-fireworks", onFireworks); window.removeEventListener("nb-bitflip", onBitflip); };
     }
 
     const groundYOf = () => stage.clientHeight - 72;
@@ -209,6 +211,7 @@ export default function HeroGameInner({ children }: { children: ReactNode }) {
     });
 
     return () => {
+      window.removeEventListener("nb-bitflip", onBitflip);
       unsubscribe();
       ro.disconnect();
       window.removeEventListener("nb-fireworks", onFireworks);
