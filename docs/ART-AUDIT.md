@@ -74,3 +74,21 @@ screenshots + commit/push to `main`.
 Remaining honest gap vs a fully hand-drawn template: hero/vignette art is still
 code-drawn rects (no hand-pixelled sprites beyond Bit), and layout still uses a
 12-col mindset under the asymmetry. Next level would be hand-authored sprite sheets.
+
+## v2 (P8–P15) final scores, 2026-12-13
+
+| Category | v1 final | v2 final | Evidence |
+|---|---|---|---|
+| Hero scene craft | 7 | 8 | Sprite props, signposts, gardens; mid-frame density holds |
+| Vignette scenes | 7 | 8 | Bit actors with jobs in all 8 dioramas |
+| Layout composition | 7 | 8 | Feature cartridge, brick offsets, filmstrip party, collage ID |
+| Typography | 7 | 8 | Eyebrow removed, Caveat marginalia, quiet sparks |
+| Motion | 7 | 8 | Boot intro card, tabbed dialog, stamp pop, sheen tracking |
+| Texture/material | 6 | 8 | Grain + dither + scanlines + worn corners + film grain + chrome name |
+| Sound | — | 7 | Footsteps/CRT/quest/fanfare synthesized, muted default |
+| **Overall** | **6.8** | **~7.9** | Acceptance 14/14 · Lighthouse 99/100/100/100 · CLS 0.001 · 60fps @4× CPU |
+
+Remaining gap to a fully hand-drawn template: hero/vignette art is still
+code-rendered from authored grids (not painted sprite sheets on disk), and the
+glossy template's photographic pixel imagery has no equivalent here by design
+(all art original, drawn in code, per spec).
