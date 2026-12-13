@@ -63,7 +63,7 @@ export default function ArcadeGrid() {
       <div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-4">
         {featured.map((p) => (
           <article key={p.slug} className="cabinet pixel-card flex flex-col" data-build-card={p.slug} data-reveal>
-            <h3 className="cabinet-marquee px-4 py-3 text-center font-[family-name:var(--font-silkscreen)] text-[20px] leading-tight text-[#ffd166] border-b-[3px] border-[#2f3670] bg-[#07091a]">
+            <h3 className="cabinet-marquee px-4 py-3 text-center font-[family-name:var(--font-jersey)] text-[20px] leading-tight text-[#ffd166] border-b-[3px] border-[#2f3670] bg-[#07091a]">
               {p.name}
             </h3>
             <div className="aspect-[4/3] w-full border-b-[3px] border-[#2f3670] bg-[#07091a]">
@@ -96,7 +96,7 @@ export default function ArcadeGrid() {
         {current && (
           <div className="max-h-[86dvh] overflow-y-auto p-6 md:p-8">
             <div className="flex items-start justify-between gap-4">
-              <h3 id="build-dialog-title" className="font-[family-name:var(--font-silkscreen)] text-[28px] text-[#ffd166]">{current.name}</h3>
+              <h3 id="build-dialog-title" className="font-[family-name:var(--font-jersey)] text-[28px] text-[#ffd166]">{current.name}</h3>
               <button type="button" onClick={close} aria-label={`Close ${current.name} details`} className="min-h-[44px] min-w-[44px] border-[3px] border-[#2f3670] bg-[#0f1226] text-[#f2f0ff] text-lg">✕</button>
             </div>
             <p className="mt-2 text-[17px] leading-[1.65]">{current.pitch}</p>

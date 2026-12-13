@@ -8,7 +8,7 @@ export default function Hero() {
         <p className="font-[family-name:var(--font-jetbrains)] text-[13px] uppercase tracking-[0.06em] text-[#5cc8ff]">
           Navi Mumbai · AI/ML Engineering
         </p>
-        <h1 className="font-[family-name:var(--font-silkscreen)] font-bold text-[40px] md:text-[72px] leading-none mt-4">
+        <h1 className="font-[family-name:var(--font-jersey)] text-[clamp(56px,9vw,128px)] leading-[0.95] mt-4">
           Vishwesh Penkar
         </h1>
         <p className="mt-5 max-w-[34rem] text-[17px] leading-[1.65] text-[#f2f0ff]">

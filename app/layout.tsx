@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
-import { Silkscreen, IBM_Plex_Sans, JetBrains_Mono } from "next/font/google";
+import { Jersey_10, IBM_Plex_Sans, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 
-const silkscreen = Silkscreen({ subsets: ["latin"], weight: ["400", "700"], variable: "--font-silkscreen", display: "swap" });
+// Jersey 10 (FIX_SPEC Phase 1) — Silkscreen's W read like a heart at hero size.
+const jersey = Jersey_10({ subsets: ["latin"], weight: ["400"], variable: "--font-jersey", display: "swap" });
 const plex = IBM_Plex_Sans({ subsets: ["latin"], weight: ["400", "500", "600"], variable: "--font-plex", display: "swap" });
 const jetbrains = JetBrains_Mono({ subsets: ["latin"], weight: ["500"], variable: "--font-jetbrains", display: "swap" });
 
@@ -44,7 +45,7 @@ const personJsonLd = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${silkscreen.variable} ${plex.variable} ${jetbrains.variable}`}>
+    <html lang="en" className={`${jersey.variable} ${plex.variable} ${jetbrains.variable}`}>
       <body>
         <a className="skip-link" href="#builds">Skip to projects</a>
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(personJsonLd) }} />

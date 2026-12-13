@@ -6,7 +6,7 @@ export default function Operator() {
     <section id="operator" className="section-pad" aria-labelledby="operator-title">
       <div className="mx-auto max-w-[1120px] px-5">
         <div className="flex flex-wrap items-center gap-3">
-          <DropTitle id="operator-title" className="font-[family-name:var(--font-silkscreen)] font-bold text-[28px] md:text-[40px]">Operator File</DropTitle>
+          <DropTitle id="operator-title" className="font-[family-name:var(--font-jersey)] text-[clamp(40px,5vw,64px)] leading-[0.95]">Operator File</DropTitle>
           <SectionSparks sectionId="operator" />
         </div>
         <div className="mt-10 grid gap-8 md:grid-cols-[320px_1fr]">

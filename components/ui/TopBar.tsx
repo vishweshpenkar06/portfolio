@@ -11,7 +11,7 @@ export function useActiveSection() {
       (entries) => {
         for (const e of entries) if (e.isIntersecting) setActive(e.target.id);
       },
-      { rootMargin: "-40% 0px -55% 0px" },
+      { rootMargin: "-45% 0px -45% 0px" },
     );
     for (const s of sections) {
       const el = document.getElementById(s.id);
@@ -66,7 +66,7 @@ export default function TopBar() {
         className={`fixed inset-x-0 top-0 z-50 h-16 border-b-[3px] border-[#2f3670] transition-colors duration-200 ${scrolled ? "bg-[#0f1226]" : "bg-[#0f1226]/70"}`}
       >
         <div className="mx-auto flex h-full max-w-[1120px] items-center gap-4 px-5">
-          <a href="#top" className="font-[family-name:var(--font-silkscreen)] font-bold text-[#ffd166] min-h-[44px] inline-flex items-center" aria-label="Vishwesh Penkar — back to top">VP</a>
+          <a href="#top" className="font-[family-name:var(--font-jersey)] text-[#ffd166] min-h-[44px] inline-flex items-center" aria-label="Vishwesh Penkar — back to top">VP</a>
           <nav aria-label="Primary" className="hidden md:flex items-center gap-5">
             {sections.slice(1).map((s) => (
               <a
@@ -111,7 +111,7 @@ export default function TopBar() {
 
       {menuOpen && (
         <div id="pause-menu" ref={menuRef} role="dialog" aria-modal="true" aria-label="Paused menu" className="fixed inset-0 z-[80] flex flex-col bg-[#0f1226] p-6 md:hidden">
-          <p className="font-[family-name:var(--font-silkscreen)] font-bold text-[28px] text-[#ffd166]">PAUSED</p>
+          <p className="font-[family-name:var(--font-jersey)] text-[28px] text-[#ffd166]">PAUSED</p>
           <nav aria-label="Mobile" className="mt-8 flex flex-col gap-2">
             {sections.map((s) => (
               <a key={s.id} href={`#${s.id}`} onClick={() => setMenuOpen(false)} className="min-h-[52px] flex items-center border-b-[3px] border-[#2f3670] text-[20px]">

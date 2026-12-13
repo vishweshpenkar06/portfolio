@@ -12,7 +12,7 @@
   --color-alert: #ff6b8b;
   --color-ink: #f2f0ff;
   --color-ink-dim: #b9b6d6;
-  --font-pixel: var(--font-silkscreen);
+  --font-pixel: var(--font-jersey);
   --font-body: var(--font-plex);
   --font-mono2: var(--font-jetbrains);
 }
@@ -99,8 +99,10 @@ html.reveal-armed [data-reveal].in { opacity: 1; transform: none; transition: op
 .boot-caret { animation: boot-blink 500ms steps(1) infinite; }
 @keyframes boot-blink { 0%,49% { opacity: 1; } 50%,100% { opacity: 0; } }
 
-/* Section title letter drops (30ms stagger via inline delay) */
-.drop-title .drop-letter { display: inline-block; opacity: 0; }
+/* Section title letter drops (30ms stagger via inline delay).
+   Letters are VISIBLE by default — the animation only enhances (FIX_SPEC Phase 1);
+   if JS never runs, titles still show. */
+.drop-title .drop-letter { display: inline-block; }
 .drop-title.dropped .drop-letter { animation: letter-drop 280ms cubic-bezier(.2,.8,.2,1) both; }
 @keyframes letter-drop {
   from { opacity: 0; transform: translateY(-16px); }

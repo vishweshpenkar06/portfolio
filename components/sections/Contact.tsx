@@ -8,7 +8,7 @@ export default function Contact() {
     <section id="contact" className="section-pad" aria-labelledby="contact-title" style={{ background: "linear-gradient(180deg,#1b2045 0%,#6b5b95 55%,#ff9e7a 130%)" }}>
       <div className="mx-auto max-w-[1120px] px-5">
         <div className="flex flex-wrap items-center gap-3">
-          <DropTitle id="contact-title" className="font-[family-name:var(--font-silkscreen)] font-bold text-[28px] md:text-[40px]">Send a Signal</DropTitle>
+          <DropTitle id="contact-title" className="font-[family-name:var(--font-jersey)] text-[clamp(40px,5vw,64px)] leading-[0.95]">Send a Signal</DropTitle>
           <SectionSparks sectionId="contact" />
         </div>
         <p className="mt-4 max-w-[36rem] text-[17px] leading-[1.65]">Want to talk about a project, or just compare notes? Send a signal.</p>
