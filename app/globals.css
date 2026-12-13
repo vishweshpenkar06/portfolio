@@ -44,11 +44,6 @@ body {
   overflow-x: hidden;
 }
 
-:focus-visible {
-  outline: 3px solid var(--color-beam);
-  outline-offset: 2px;
-}
-
 .skip-link {
   position: absolute; left: -9999px; top: 0; z-index: 100;
   background: var(--color-spark); color: var(--color-night-900);
@@ -82,8 +77,16 @@ body {
   border: 2px solid var(--color-night-500); padding: 3px 8px;
 }
 
-.section-pad { padding: 120px 0; }
-@media (max-width: 767px) { .section-pad { padding: 72px 0; } }
+.section-pad { padding: 160px 0; }
+@media (max-width: 767px) { .section-pad { padding: 80px 0; } }
+
+/* Polish: selection, scrollbar, focus ring legible on BOTH plum and paper sections. */
+::selection { background: var(--color-sun); color: var(--color-ink2); }
+html { scrollbar-width: thin; scrollbar-color: var(--color-dusk) var(--color-plum); }
+::-webkit-scrollbar { width: 10px; }
+::-webkit-scrollbar-track { background: var(--color-plum); }
+::-webkit-scrollbar-thumb { background: var(--color-dusk); border: 2px solid var(--color-plum); }
+:focus-visible { outline: 3px solid var(--color-ink2); outline-offset: 2px; box-shadow: 0 0 0 6px var(--color-beam); }
 
 /* Scroll reveal: hidden only after JS arms it (Reveal adds .reveal-armed to html). */
 html.reveal-armed [data-reveal] { opacity: 0; transform: translateY(16px); }

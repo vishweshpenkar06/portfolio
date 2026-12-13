@@ -66,7 +66,7 @@ export default function TopBar() {
         className={`fixed inset-x-0 top-0 z-50 h-16 border-b-[3px] border-[#15111F] transition-colors duration-200 ${scrolled ? "bg-[#2A2142]" : "bg-[#2A2142]/85"}`}
       
       >
-        <div className="mx-auto flex h-full max-w-[1120px] items-center gap-4 px-5">
+        <div className="mx-auto flex h-full max-w-[1200px] items-center gap-4 px-5">
           <a href="#top" className="font-[family-name:var(--font-pixelify)] text-[#ffd166] min-h-[44px] inline-flex items-center" aria-label="VP — back to top">VP</a>
           <nav aria-label="Primary" className="hidden md:flex items-center gap-5">
             {sections.slice(1).map((s) => (

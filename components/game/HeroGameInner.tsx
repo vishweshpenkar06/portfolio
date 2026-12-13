@@ -255,7 +255,7 @@ export default function HeroGameInner({ children }: { children: ReactNode }) {
       >
         <canvas ref={canvasRef} className="absolute inset-0 h-full w-full [image-rendering:pixelated]" onPointerDown={onCanvasPointerDown} />
         <div ref={textRef} className="hero-scrim pointer-events-none absolute inset-0 z-10 w-full">
-          <div className="mx-auto max-w-[1120px] px-5 pt-28 md:pt-36">{children}</div>
+          <div className="mx-auto max-w-[1200px] px-5 pt-28 md:pt-36">{children}</div>
         </div>
         <nav aria-label="Rooftop doorways" className="absolute bottom-3 left-4 right-44 z-10 flex flex-wrap gap-x-4 gap-y-1 font-[family-name:var(--font-jetbrains)] text-[11px] uppercase tracking-[0.06em] [text-shadow:0_1px_0_#0F1226,0_0_6px_#0F1226]">
           <a className="text-[#5CC8FF] underline-offset-4 hover:underline min-h-[32px] inline-flex items-center" href="#builds">The Arcade</a>

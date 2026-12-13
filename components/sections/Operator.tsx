@@ -6,7 +6,7 @@ import StatCounters from "./StatCounters";
 export default function Operator() {
   return (
     <section id="operator" className="section-pad bg-[#FFF7E6] text-[#15111F]" aria-labelledby="operator-title">
-      <div className="mx-auto max-w-[1120px] px-5">
+      <div className="mx-auto max-w-[1200px] px-5">
         <div className="flex flex-wrap items-center gap-3">
           <DropTitle id="operator-title" className="font-[family-name:var(--font-pixelify)] text-[clamp(44px,5vw,96px)] leading-[0.95]">Operator File</DropTitle>
           <SectionSparks sectionId="operator" />

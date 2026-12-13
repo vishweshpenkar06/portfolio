@@ -61,5 +61,5 @@ export default function DividerBit() {
     return () => { unsub(); ro.disconnect(); };
   }, [animationsOn]);
 
-  return <canvas ref={ref} className="h-[52px] w-full [image-rendering:pixelated]" aria-hidden="true" />;
+  return <canvas ref={ref} className="block h-[52px] w-full bg-[#2A2142] [image-rendering:pixelated]" aria-hidden="true" />;
 }

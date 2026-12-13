@@ -9,7 +9,7 @@ export default function Contact() {
   return (
     <>
       <section id="contact" className="section-pad bg-[#FFF7E6] text-[#15111F]" aria-labelledby="contact-title">
-        <div className="mx-auto max-w-[1120px] px-5">
+        <div className="mx-auto max-w-[1200px] px-5">
           <div className="flex flex-wrap items-center gap-3">
             <DropTitle id="contact-title" className="font-[family-name:var(--font-pixelify)] text-[clamp(44px,5vw,96px)] leading-[0.95]">Send a Signal</DropTitle>
             <SectionSparks sectionId="contact" />
@@ -37,7 +37,7 @@ export default function Contact() {
       </section>
 
       <footer className="bg-[#2A2142] pb-10 text-[#FFF7E6]" aria-label="Site footer">
-        <div className="mx-auto max-w-[1120px] px-5">
+        <div className="mx-auto max-w-[1200px] px-5">
           <div className="overflow-hidden border-[3px] border-[#FFF7E6]/25">
             <SunriseCanvas />
           </div>
