@@ -15,6 +15,8 @@ import { SparkProvider, Toast } from "@/components/ui/SparkContext";
 import BootScreen from "@/components/ui/BootScreen";
 import BitChat from "@/components/ui/BitChat";
 import CommandPalette from "@/components/ui/CommandPalette";
+import Terminal from "@/components/ui/Terminal";
+import ShortcutsHelp from "@/components/ui/ShortcutsHelp";
 import DividerBit from "@/components/ui/DividerBit";
 
 export const dynamic = "force-static";
@@ -49,6 +51,8 @@ export default function Home() {
       <Toast />
       <BitChat />
       <CommandPalette />
+      <Terminal />
+      <ShortcutsHelp />
     </SparkProvider>
   );
 }
