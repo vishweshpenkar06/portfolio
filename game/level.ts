@@ -94,6 +94,29 @@ export const LEVEL2: LevelData = {
 
 export const LEVELS: Record<"1" | "2", LevelData> = { "1": LEVEL1, "2": LEVEL2 };
 
+/** Deterministic daily remix of Level 1 (P30): same date → same layout everywhere. */
+export function seededLevel(base: LevelData, seed: number): LevelData {
+  let s = seed >>> 0;
+  const rnd = () => {
+    s = (s * 1664525 + 1013904223) >>> 0;
+    return s / 4294967296;
+  };
+  return {
+    ...base,
+    name: `${base.name} — Daily`,
+    sparks: base.sparks.map((sp) => ({ ...sp, rise: 55 + Math.floor(rnd() * 80) })),
+    vents: base.vents.map((v) => ({ ...v, phase: rnd() * 3 })),
+    pigeons: base.pigeons.map((pg) => ({ ...pg, x: Math.round(pg.x + (rnd() - 0.5) * 90) })),
+  };
+}
+
+export function daySeed(d = new Date()): number {
+  return d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate();
+}
+export function dayKey(d = new Date()): string {
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+}
+
 export type LivePlatform = { x1: number; x2: number; top: number; movingIdx?: number };
 
 /** Resolve static segments + moving platforms to absolute rects at time t. */

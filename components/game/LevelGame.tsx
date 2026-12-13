@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { createPlayer, step, type Player } from "@/game/physics";
 import { drawLevel, type LevelParticle } from "@/game/level-render";
 import {
-  LEVEL_WIDTH, LEVELS, platformsAt, platformTopAt, steamActive, type LevelData,
+  LEVEL_WIDTH, LEVELS, platformsAt, platformTopAt, steamActive, seededLevel, daySeed, dayKey, type LevelData,
 } from "@/game/level";
 import { poseFor } from "@/game/sprites";
 import { attachKeyboard, createKeyInput } from "@/game/input";
@@ -14,8 +14,21 @@ import { useSparks } from "@/components/ui/SparkContext";
 
 type Hud = { sparks: number; time: number; won: boolean; started: boolean };
 
-export default function LevelGame({ levelId = "1" }: { levelId?: "1" | "2" }) {
-  const data: LevelData = LEVELS[levelId];
+export default function LevelGame({ levelId = "1" }: { levelId?: "1" | "2" | "daily" }) {
+  const data: LevelData = levelId === "daily" ? seededLevel(LEVELS["1"], daySeed()) : LEVELS[levelId];
+  const ghostKey = levelId === "daily" ? `nb-ghost-daily-${dayKey()}` : `nb-ghost-${levelId}`;
+  const bestKey = levelId === "daily" ? `nb-best-daily-${dayKey()}` : `nb-best-${levelId}`;
+  const [best, setBest] = useState<string | null>(null);
+  const [isNewBest, setIsNewBest] = useState(false);
+  useEffect(() => {
+    try {
+      const raw = localStorage.getItem(bestKey);
+      if (raw) {
+        const t = (JSON.parse(raw) as { time?: number }).time;
+        if (typeof t === "number") setBest(`${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, "0")}.${Math.floor((t % 1) * 10)}`);
+      }
+    } catch { /* private mode */ }
+  }, [bestKey]);
   const totalSparks = data.sparks.length + data.pigeons.length;
   const stageRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -47,7 +60,7 @@ export default function LevelGame({ levelId = "1" }: { levelId?: "1" | "2" }) {
     };
 
     try {
-      const raw = localStorage.getItem(`nb-ghost-${levelId}`);
+      const raw = localStorage.getItem(ghostKey);
       if (raw) {
         const parsed = JSON.parse(raw) as { samples?: { t: number; x: number; y: number; pose: string }[]; time?: number };
         if (parsed.samples?.length) st.ghost = parsed.samples;
@@ -274,7 +287,7 @@ export default function LevelGame({ levelId = "1" }: { levelId?: "1" | "2" }) {
           sfx.fanfare(soundRef.current);
           showToast(`Level clear in ${Math.max(0, st.t - st.startClock).toFixed(1)}s — sunrise reached!`);
           try {
-            const key = `nb-ghost-${levelId}`;
+            const key = ghostKey;
             const prevRaw = localStorage.getItem(key);
             const prevTime = prevRaw ? (JSON.parse(prevRaw) as { time?: number }).time : undefined;
             const runTime = Math.max(0, st.t - st.startClock);
@@ -282,6 +295,13 @@ export default function LevelGame({ levelId = "1" }: { levelId?: "1" | "2" }) {
               localStorage.setItem(key, JSON.stringify({ samples: st.record, time: runTime }));
               st.ghost = st.record;
               st.ghostIdx = 0;
+            }
+            const bestRaw = localStorage.getItem(bestKey);
+            const prevBest = bestRaw ? (JSON.parse(bestRaw) as { time?: number }).time : undefined;
+            if (prevBest === undefined || runTime < prevBest) {
+              localStorage.setItem(bestKey, JSON.stringify({ time: runTime, sparks: st.collected.size + st.bonkedAt.size, date: dayKey() }));
+              setIsNewBest(true);
+              setBest(`${Math.floor(runTime / 60)}:${String(Math.floor(runTime % 60)).padStart(2, "0")}.${Math.floor((runTime % 1) * 10)}`);
             }
           } catch { /* private mode — ghost not saved */ }
         }
@@ -386,12 +406,13 @@ export default function LevelGame({ levelId = "1" }: { levelId?: "1" | "2" }) {
                 START ▸
               </button>
               <p className="mt-3 font-[family-name:var(--font-jetbrains)] text-[11px] uppercase tracking-[0.06em] text-[#15111F]/60">← → run · Space jump · R restart</p>
+              {best && <p className="mt-1 font-[family-name:var(--font-jetbrains)] text-[12px] text-[#2F7A5B]">Best: {best}</p>}
             </div>
           </div>
         )}
         {hud.won && (
           <div className="absolute inset-x-0 bottom-0 z-20 flex flex-wrap items-center justify-center gap-3 p-4">
-            <p className="border-[3px] border-[#15111F] bg-[#F8CC47] px-4 py-2 font-[family-name:var(--font-pixelify)] text-[18px] text-[#15111F]">LEVEL CLEAR ✦ {hud.sparks}/{totalSparks} · {hudTime}</p>
+            <p className="border-[3px] border-[#15111F] bg-[#F8CC47] px-4 py-2 font-[family-name:var(--font-pixelify)] text-[18px] text-[#15111F]">LEVEL CLEAR ✦ {hud.sparks}/{totalSparks} · {hudTime}{isNewBest ? " · NEW BEST!" : best ? ` · BEST ${best}` : ""}</p>
             <button
               type="button"
               onClick={() => { restartRef.current(); stageRef.current?.focus(); }}
