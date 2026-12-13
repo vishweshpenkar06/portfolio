@@ -33,7 +33,7 @@ export default function HeroGameInner({ children }: { children: ReactNode }) {
     const st = {
       t: 0, bitX: 100, prevBitX: 100, camX: 0, face: 1 as 1 | -1,
       jumpY: 0, vy: 0, grounded: true, squashUntil: 0,
-      lastChange: performance.now() / 1000, particles: [] as Particle[],
+      lastChange: performance.now() / 1000, particles: [] as Particle[], stepAcc: 0,
       collectedSet: new Set<string>(collectedRef.current),
     };
 
@@ -195,6 +195,15 @@ export default function HeroGameInner({ children }: { children: ReactNode }) {
       }
       st.particles = st.particles.filter((p) => p.life > 0);
       render();
+      // Footstep dust puffs while walking (P1 detail pass)
+      if (Math.abs(st.bitX - st.prevBitX) > 0.4 && st.grounded) {
+        st.stepAcc = (st.stepAcc ?? 0) + dt;
+        if (st.stepAcc > 0.16) {
+          spawnDust(st.bitX - st.camX - st.face * 14, groundYOf());
+          st.stepAcc = 0;
+        }
+      }
+      st.prevBitX = st.bitX;
     });
 
     return () => {
