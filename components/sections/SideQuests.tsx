@@ -30,7 +30,7 @@ export default function SideQuests() {
                   </span>
                   <h3 className="font-[family-name:var(--font-pixelify)] text-[20px] leading-tight">{p.name}</h3>
                 </div>
-                <p className="mt-3 text-[15px] leading-[1.55] text-[#15111F]/75">{p.pitch}</p>
+                <p className="mt-3 min-h-[66px] text-[15px] leading-[1.55] text-[#15111F]/75">{p.pitch}</p>
                 <ul className="mt-3 flex flex-wrap gap-1.5" aria-label={`${p.name} technologies`}>
                   {p.tags.map((t) => (
                     <li key={t} className="border-2 border-[#15111F]/70 px-1.5 py-0.5 font-[family-name:var(--font-jetbrains)] text-[11px] uppercase tracking-[0.05em] text-[#15111F]/80">{t}</li>

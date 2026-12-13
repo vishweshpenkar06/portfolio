@@ -86,7 +86,7 @@ export default function ArcadeGrid() {
               <button
                 type="button"
                 onClick={(e) => open(p, e.currentTarget)}
-                className="relative block aspect-[5/3] w-full overflow-hidden bg-[#15111F]"
+                className="relative block aspect-[4/3] w-full overflow-hidden bg-[#15111F]"
                 aria-label={`Play ${p.name}: open project details`}
               >
                 {p.image ? (
@@ -102,7 +102,7 @@ export default function ArcadeGrid() {
                 </span>
               </button>
               <h3 className="mt-3 font-[family-name:var(--font-pixelify)] text-[22px] leading-tight text-[#15111F]">{p.name}</h3>
-              <p className="mt-1 text-[15px] leading-[1.55] text-[#15111F]/70">{p.pitch}</p>
+              <p className="mt-1 min-h-[70px] text-[15px] leading-[1.55] text-[#15111F]/70">{p.pitch}</p>
               <ul className="mt-3 flex flex-wrap gap-1.5" aria-label={`${p.name} technologies`}>
                 {p.tags.map((t) => (
                   <li key={t} className="border-2 border-[#15111F]/70 px-1.5 py-0.5 font-[family-name:var(--font-jetbrains)] text-[11px] uppercase tracking-[0.05em] text-[#15111F]/80">{t}</li>

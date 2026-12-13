@@ -78,6 +78,8 @@ body {
 }
 
 .section-pad { padding: 160px 0; }
+/* Anchor jumps land below the fixed 64px top bar, never under it. */
+section[id] { scroll-margin-top: 76px; }
 @media (max-width: 767px) { .section-pad { padding: 80px 0; } }
 
 /* Polish: selection, scrollbar, focus ring legible on BOTH plum and paper sections. */
