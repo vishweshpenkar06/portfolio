@@ -6,10 +6,40 @@ const silkscreen = Silkscreen({ subsets: ["latin"], weight: ["400", "700"], vari
 const plex = IBM_Plex_Sans({ subsets: ["latin"], weight: ["400", "500", "600"], variable: "--font-plex", display: "swap" });
 const jetbrains = JetBrains_Mono({ subsets: ["latin"], weight: ["500"], variable: "--font-jetbrains", display: "swap" });
 
+const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://github.com/vishweshpenkar06/portfolio";
+
 export const metadata: Metadata = {
+  metadataBase: new URL(siteUrl),
   title: "Vishwesh Penkar · AI/ML and Full-Stack Projects",
   description:
     "Playable night-skyline portfolio of Vishwesh Penkar: fine-tuned LLM tool routing, a from-scratch HNSW index, cited RAG, and full-stack products — measured, not marketed.",
+  robots: { index: true, follow: true },
+  openGraph: {
+    title: "Vishwesh Penkar · AI/ML and Full-Stack Projects",
+    description:
+      "A playable night-skyline portfolio: walk Bit across Navi Mumbai rooftops and open eight measured builds.",
+    type: "website",
+    images: [{ url: "/og.png", width: 1200, height: 632, alt: "Pixel night skyline over Navi Mumbai with the name Vishwesh Penkar" }],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Vishwesh Penkar · AI/ML and Full-Stack Projects",
+    description: "A playable night-skyline portfolio of measured AI/ML and full-stack builds.",
+    images: ["/og.png"],
+  },
+};
+
+const personJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "Person",
+  name: "Vishwesh Penkar",
+  jobTitle: "AI/ML Engineer",
+  email: "mailto:vishweshpenkar2006@gmail.com",
+  address: { "@type": "PostalAddress", addressLocality: "Navi Mumbai", addressCountry: "IN" },
+  sameAs: [
+    "https://github.com/vishweshpenkar06",
+    "https://www.linkedin.com/in/vishweshpenkar14072006/",
+  ],
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
@@ -17,6 +47,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="en" className={`${silkscreen.variable} ${plex.variable} ${jetbrains.variable}`}>
       <body>
         <a className="skip-link" href="#builds">Skip to projects</a>
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(personJsonLd) }} />
         {children}
       </body>
     </html>
