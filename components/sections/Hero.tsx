@@ -25,7 +25,7 @@ export default function Hero() {
           <a className="btn-pixel secondary" href={site.githubUrl} target="_blank" rel="noreferrer">GitHub ↗</a>
         </div>
         <p className="mt-6 font-[family-name:var(--font-jetbrains)] text-[13px] uppercase tracking-[0.06em] text-[#B9B6D6]">
-          Scroll to walk · Space / tap to jump
+          Bit strolls the rooftop on his own — click / tap to make him jump
         </p>
       </HeroGameInner>
 

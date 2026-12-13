@@ -62,16 +62,12 @@ if (hash(shotA) === hash(shotB)) {
 check("hero animates (pixels change over 1s)", hero1 && hero2 && hero1.sample !== hero2.sample, `colours ${hero1?.colors}→${hero2?.colors}`);
 check("hero screenshots differ", hash(shotA) !== hash(shotB));
 
-// 4. Scroll halfway through pin → Bit moved
+// 4. Bit auto-strolls the rooftop (redesign: no scroll pinning) → position changes over time
 const bitBefore = await page.evaluate(() => document.querySelector(".hero-stage").dataset.bitx);
-await page.evaluate(() => {
-  const wrap = document.querySelector(".hero-pin-wrap");
-  window.scrollTo(0, (wrap.offsetHeight - innerHeight) * 0.5);
-});
-await page.waitForTimeout(1600); // smooth-scroll settle
+await page.waitForTimeout(2600);
 const bitAfter = await page.evaluate(() => document.querySelector(".hero-stage").dataset.bitx);
 await page.screenshot({ path: `${OUT}/hero-mid.png` });
-check("Bit moves when scrolled halfway", Number(bitAfter) > Number(bitBefore) + 200, `bitX ${bitBefore} → ${bitAfter}`);
+check("Bit strolls on his own (position changes)", Math.abs(Number(bitAfter) - Number(bitBefore)) > 150, `bitX ${bitBefore} → ${bitAfter}`);
 await page.evaluate(() => window.scrollTo(0, 0));
 await page.waitForTimeout(1200);
 
@@ -141,7 +137,7 @@ await mobile.waitForTimeout(1800);
 const mHero = await sampleCanvas(mobile, ".hero-stage canvas");
 const mWrap = await mobile.evaluate(() => document.querySelector(".hero-pin-wrap").offsetHeight);
 check("mobile 390px: hero canvas renders", !!mHero && mHero.colors > 10, mHero ? `${mHero.w}x${mHero.h}, ${mHero.colors} colours` : "blank");
-check("mobile 390px: pin shortened (~250svh)", mWrap > innerHeight390(mobile) * 1.8 && mWrap < innerHeight390(mobile) * 3.4, `wrap ${mWrap}px`);
+check("mobile 390px: hero is one viewport (no pin)", mWrap > innerHeight390(mobile) * 0.85 && mWrap < innerHeight390(mobile) * 1.6, `wrap ${mWrap}px`);
 function innerHeight390() { return 780; }
 await mobile.screenshot({ path: `${OUT}/mobile-hero.png` });
 await mobile.close();

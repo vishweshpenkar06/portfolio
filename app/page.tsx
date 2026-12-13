@@ -21,7 +21,7 @@ export default function Home() {
       <TopBar />
       <ProgressRail />
       <Reveal />
-      <main>
+      <main className="relative z-10 bg-[#0F1226]">
         <Hero />
         <Arcade />
         <DividerBit />

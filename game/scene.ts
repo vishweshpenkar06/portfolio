@@ -159,7 +159,7 @@ export function drawScene(ctx: CanvasRenderingContext2D, o: SceneOpts) {
     for (let wy = 12; wy < b.h - 14; wy += 20) {
       for (let wx = 10; wx < b.w - 14; wx += 22) {
         const period = 2 + (b.seed + wx) % 3 + (wy % 5) * 0.4;
-        const on = hash1(b.seed * 91 + wx * 3 + wy + Math.floor(t / period) * 17) > 0.42;
+        const on = hash1(b.seed * 91 + wx * 3 + wy + Math.floor(t / period) * 17) > 0.30;
         if (on) rect(ctx, x + wx, groundY - b.h + wy, 8, 10, C.window);
         void r;
       }
@@ -236,7 +236,7 @@ export function drawScene(ctx: CanvasRenderingContext2D, o: SceneOpts) {
     ctx.restore();
     // crates
     const cSeed = sx / 10;
-    if (hash1(cSeed) > 0.35) {
+    if (hash1(cSeed) > 0.12) {
       const cx = x + 60 + hash1(cSeed + 1) * 240;
       rect(ctx, cx, groundY - 26, 26, 26, C.crate);
       rect(ctx, cx + 3, groundY - 23, 20, 20, C.roofEdge);

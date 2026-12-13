@@ -13,7 +13,7 @@ export default function HeroGameInner({ children }: { children: ReactNode }) {
   const wrapRef = useRef<HTMLDivElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const textRef = useRef<HTMLDivElement>(null);
+  const offsetRef = useRef(0);
   const { collect, collected, soundOn, animationsOn } = useSparks();
   const [focused, setFocused] = useState(false);
   const jumpRef = useRef<() => void>(() => {});
@@ -50,12 +50,13 @@ export default function HeroGameInner({ children }: { children: ReactNode }) {
     // a resize-only clear here would blank the still frame, so skip it there.
     if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches && animationsOn) ro.observe(stage);
 
+    // Redesign: no scroll pinning. Bit auto-strolls the rooftop on a 44s ping-pong
+    // loop (camera follows); arrow keys nudge an offset while the stage is focused.
     const progressOf = () => {
-      if (reduced) return 0.35;
-      const rect = wrap.getBoundingClientRect();
-      const total = wrap.offsetHeight - window.innerHeight;
-      if (total <= 0) return 0;
-      return Math.min(1, Math.max(0, -rect.top / total));
+      if (reduced) return 0.28;
+      const cycle = 44;
+      const ph = (st.t % cycle) / cycle;
+      return ph < 0.5 ? ph * 2 : 2 - 2 * ph;
     };
 
     const spawnBurst = (sx: number, sy: number) => {
@@ -92,7 +93,7 @@ export default function HeroGameInner({ children }: { children: ReactNode }) {
       const W = stage.clientWidth, H = stage.clientHeight;
       if (W === 0 || H === 0) return;
       const progress = progressOf();
-      const targetBitX = progress * (WORLD_WIDTH - 200) + 100;
+      const targetBitX = Math.min(WORLD_WIDTH - 100, Math.max(100, progress * (WORLD_WIDTH - 200) + 100 + offsetRef.current));
       const dxPerFrame = targetBitX - st.bitX;
       st.bitX = targetBitX;
       const moving = Math.abs(dxPerFrame) > 0.4;
@@ -151,13 +152,7 @@ export default function HeroGameInner({ children }: { children: ReactNode }) {
         }
       }
 
-      // Text fade after first 15% of hero scroll
-      if (textRef.current) {
-        const fade = Math.min(1, Math.max(0, 1 - progress / 0.15));
-        textRef.current.style.opacity = String(fade);
-        textRef.current.style.transform = `translateY(${-progress * 420}px)`;
-        textRef.current.style.pointerEvents = fade < 0.05 ? "none" : "";
-      }
+      // Text overlay is static (scrim keeps it legible) — it never fades or moves.
       stage.dataset.bitx = String(Math.round(st.bitX));
       stage.dataset.progress = progress.toFixed(3);
     };
@@ -202,12 +197,11 @@ export default function HeroGameInner({ children }: { children: ReactNode }) {
   }, [animationsOn]);
 
   const onStageKeyDown = (e: React.KeyboardEvent) => {
-    const vh = window.innerHeight;
-    if (e.key === "ArrowRight" || e.key === "d" || e.key === "D" || e.key === "ArrowDown") {
-      window.scrollBy({ top: vh * 0.14, behavior: "auto" });
+    if (e.key === "ArrowRight" || e.key === "d" || e.key === "D") {
+      offsetRef.current = Math.min(300, offsetRef.current + 48);
       e.preventDefault();
-    } else if (e.key === "ArrowLeft" || e.key === "a" || e.key === "A" || e.key === "ArrowUp") {
-      window.scrollBy({ top: -vh * 0.14, behavior: "auto" });
+    } else if (e.key === "ArrowLeft" || e.key === "a" || e.key === "A") {
+      offsetRef.current = Math.max(-300, offsetRef.current - 48);
       e.preventDefault();
     } else if (e.key === " ") {
       jumpRef.current();
@@ -243,17 +237,17 @@ export default function HeroGameInner({ children }: { children: ReactNode }) {
         ref={stageRef}
         tabIndex={0}
         role="application"
-        aria-label="Night rooftop walk. Scroll, or use arrow keys while this stage is focused, to walk Bit across the city. Space, click, or tap to jump. Neon billboards jump to each portfolio section; use Skip the walk to go straight to the projects."
+        aria-label="Night rooftop scene. Bit strolls across the rooftops on his own. Click or tap the scene, or press Space while it is focused, to make him jump. Arrow keys nudge Bit. Neon billboards jump to each portfolio section."
         className="hero-stage focus:outline-none"
         onKeyDown={onStageKeyDown}
         onFocus={() => setFocused(true)}
         onBlur={() => setFocused(false)}
       >
         <canvas ref={canvasRef} className="absolute inset-0 h-full w-full [image-rendering:pixelated]" onPointerDown={onCanvasPointerDown} />
-        <div ref={textRef} className="pointer-events-none absolute left-0 top-0 z-10 w-full">
-          <div className="mx-auto max-w-[1120px] px-5 pt-28 md:pt-32">{children}</div>
+        <div className="hero-scrim pointer-events-none absolute inset-0 z-10 w-full">
+          <div className="mx-auto max-w-[1120px] px-5 pt-28 md:pt-36">{children}</div>
         </div>
-        <nav aria-label="Rooftop doorways" className="absolute bottom-3 left-4 z-10 flex flex-wrap gap-x-4 font-[family-name:var(--font-jetbrains)] text-[11px] uppercase tracking-[0.06em]">
+        <nav aria-label="Rooftop doorways" className="absolute bottom-3 left-4 right-44 z-10 flex flex-wrap gap-x-4 gap-y-1 font-[family-name:var(--font-jetbrains)] text-[11px] uppercase tracking-[0.06em] [text-shadow:0_1px_0_#0F1226,0_0_6px_#0F1226]">
           <a className="text-[#5CC8FF] underline-offset-4 hover:underline min-h-[32px] inline-flex items-center" href="#builds">The Arcade</a>
           <a className="text-[#5CC8FF] underline-offset-4 hover:underline min-h-[32px] inline-flex items-center" href="#side">Side Quests</a>
           <a className="text-[#5CC8FF] underline-offset-4 hover:underline min-h-[32px] inline-flex items-center" href="#operator">Operator File</a>
@@ -265,11 +259,11 @@ export default function HeroGameInner({ children }: { children: ReactNode }) {
           href="#builds"
           className="btn-pixel absolute bottom-3 right-4 z-10 !min-h-[40px] text-[12px]"
         >
-          Skip the walk ▾
+          See the builds ↓
         </a>
         {!focused && (
-          <p className="pointer-events-none absolute bottom-14 left-4 z-10 font-[family-name:var(--font-jetbrains)] text-[11px] uppercase tracking-[0.06em] text-[#B9B6D6]" aria-hidden="true">
-            Click / tap the stage to focus · scroll to walk
+          <p className="pointer-events-none absolute bottom-16 left-4 z-10 font-[family-name:var(--font-jetbrains)] text-[11px] uppercase tracking-[0.06em] text-[#B9B6D6] [text-shadow:0_1px_0_#0F1226,0_0_6px_#0F1226]" aria-hidden="true">
+            Click / tap the scene to make Bit jump
           </p>
         )}
       </div>

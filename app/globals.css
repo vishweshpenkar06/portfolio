@@ -117,14 +117,15 @@ html.reveal-armed [data-reveal].in { opacity: 1; transform: none; transition: op
 [data-process-station] p[aria-hidden="true"] { color: var(--color-night-500); }
 [data-process-station].lit p[aria-hidden="true"] { color: var(--color-signal); }
 
-/* Pinned scroll hero (FIX_SPEC Phase 2): 400svh pin, 250svh on mobile, unpinned if reduced motion. */
-.hero-pin-wrap { height: 400svh; }
-.hero-stage { position: sticky; top: 0; height: 100svh; min-height: 560px; overflow: hidden; outline-offset: -3px; }
+/* Hero (redesign): ONE viewport stage, no pinning — Bit auto-strolls, page scrolls normally.
+   Solid scrim behind text so nothing ever overlaps illegibly. */
+.hero-pin-wrap { height: auto; }
+.hero-stage { position: relative; height: 100svh; min-height: 640px; overflow: hidden; outline-offset: -3px; }
 .hero-stage:focus-visible { outline: 3px solid var(--color-beam); outline-offset: -3px; }
-@media (max-width: 767px) { .hero-pin-wrap { height: 250svh; } .hero-stage { min-height: 480px; } }
+.hero-scrim { background: linear-gradient(90deg, rgba(15,18,38,0.92) 0%, rgba(15,18,38,0.62) 42%, rgba(15,18,38,0) 72%); }
+@media (max-width: 767px) { .hero-stage { min-height: 560px; } }
 @media (prefers-reduced-motion: reduce) {
-  .hero-pin-wrap { height: auto; }
-  .hero-stage { position: relative; height: 560px; }
+  .hero-stage { height: 640px; }
 }
 
 /* Ticker strip under the hero: 60px/s seamless, pauses on hover. */
@@ -137,9 +138,8 @@ html.reveal-armed [data-reveal].in { opacity: 1; transform: none; transition: op
 @keyframes counter-bump { 0% { transform: scale(1); } 40% { transform: scale(1.35); } 100% { transform: scale(1); } }
 .counter-bump { display: inline-block; animation: counter-bump 260ms cubic-bezier(.2,.8,.2,1); }
 
-/* Animations toggle OFF (top bar) — overrides system setting, unpins hero, stills CSS motion. */
-html[data-animations="off"] .hero-pin-wrap { height: auto; }
-html[data-animations="off"] .hero-stage { position: relative; height: 560px; }
+/* Animations toggle OFF (top bar) — overrides system setting, stills CSS motion. */
+html[data-animations="off"] .hero-stage { height: 640px; }
 html[data-animations="off"] .ticker-track,
 html[data-animations="off"] .conveyor-stripes,
 html[data-animations="off"] .conveyor-crate,
