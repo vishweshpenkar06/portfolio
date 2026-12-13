@@ -97,7 +97,7 @@ export default function SunriseCanvas() {
       ctx.fillStyle = "#2F3670";
       ctx.fillRect(ledgeX - 30, ledgeY, 170, 10);
       const swing = Math.sin(t * 2.4) * 4;
-      drawBit(ctx, "jump", ledgeX + 40, ledgeY + 16, 2, 1); // tucked legs read as seated
+      drawBit(ctx, Math.sin(t * 2.4) > 0 ? "sit0" : "sit1", ledgeX + 40, ledgeY + 16, 2, 1);
       ctx.fillStyle = "#B9B6D6";
       ctx.fillRect(ledgeX + 26 + swing, ledgeY + 22, 8, 12);
       ctx.fillRect(ledgeX + 44 - swing, ledgeY + 22, 8, 12);
