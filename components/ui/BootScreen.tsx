@@ -1,13 +1,16 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useSparks } from "./SparkContext";
 
 /** Max ~1.2s boot overlay; skippable; once per session; absent under reduced motion. */
 export default function BootScreen() {
   const [show, setShow] = useState(false);
   const [typed, setTyped] = useState("");
+  const { animationsOn } = useSparks();
 
   useEffect(() => {
+    if (!animationsOn) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     let seen = false;
     try {
@@ -35,7 +38,7 @@ export default function BootScreen() {
       window.removeEventListener("keydown", skip);
       window.removeEventListener("pointerdown", skip);
     };
-  }, []);
+  }, [animationsOn]);
 
   if (!show) return null;
   return (

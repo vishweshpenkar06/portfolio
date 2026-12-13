@@ -2,6 +2,8 @@
 
 import { useEffect, useRef } from "react";
 import { drawBit } from "@/game/sprites";
+import { subscribe } from "@/game/scheduler";
+import { useSparks } from "@/components/ui/SparkContext";
 
 /**
  * Signal-section sunrise (FIX_SPEC Phase 3): scroll drives the sun up behind a
@@ -9,13 +11,14 @@ import { drawBit } from "@/game/sprites";
  */
 export default function SunriseCanvas() {
   const ref = useRef<HTMLCanvasElement>(null);
+  const { animationsOn } = useSparks();
 
   useEffect(() => {
     const c = ref.current;
     if (!c) return;
     const ctx = c.getContext("2d");
     if (!ctx) return;
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches || !animationsOn;
 
     const resize = () => {
       const dpr = Math.min(2, window.devicePixelRatio || 1);
@@ -106,18 +109,11 @@ export default function SunriseCanvas() {
       ro.observe(c);
       return () => ro.disconnect();
     }
-    let raf = 0, visible = true;
-    const io = new IntersectionObserver(([e]) => { visible = e.isIntersecting; }, { threshold: 0.02 });
-    io.observe(c);
-    const loop = () => {
-      raf = requestAnimationFrame(loop);
-      if (visible && !document.hidden) draw(performance.now() / 1000);
-    };
-    raf = requestAnimationFrame(loop);
+    const unsubscribe = subscribe(c, (t) => draw(t));
     const ro = new ResizeObserver(resize);
     ro.observe(c);
-    return () => { cancelAnimationFrame(raf); io.disconnect(); ro.disconnect(); };
-  }, []);
+    return () => { unsubscribe(); ro.disconnect(); };
+  }, [animationsOn]);
 
   return <canvas ref={ref} className="h-[340px] w-full [image-rendering:pixelated] md:h-[420px]" role="img" aria-label="Pixel sunrise over a city skyline. Bit sits on a ledge watching the sun rise." />;
 }

@@ -23,7 +23,7 @@ export function useActiveSection() {
 }
 
 export default function TopBar() {
-  const { count, soundOn, setSoundOn } = useSparks();
+  const { count, soundOn, setSoundOn, animationsOn, toggleAnimations } = useSparks();
   const active = useActiveSection();
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -91,6 +91,15 @@ export default function TopBar() {
               className="min-h-[44px] min-w-[44px] border-[3px] border-[#2f3670] bg-[#1b2045] text-[#5cc8ff] font-[family-name:var(--font-jetbrains)] text-[13px]"
             >
               {soundOn ? "♪ ON" : "♪ OFF"}
+            </button>
+            <button
+              type="button"
+              onClick={toggleAnimations}
+              aria-pressed={animationsOn}
+              aria-label={`Animations ${animationsOn ? "on" : "off"}. Toggle animations`}
+              className="hidden sm:inline-flex min-h-[44px] items-center border-[3px] border-[#2F3670] bg-[#1B2045] px-2 font-[family-name:var(--font-jetbrains)] text-[12px] uppercase tracking-[0.06em] text-[#5CC8FF]"
+            >
+              Animations: {animationsOn ? "on" : "off"}
             </button>
             <a href={site.resumeUrl} target="_blank" rel="noreferrer" className="btn-pixel hidden sm:inline-flex !min-h-[44px]">
               Resume ↓

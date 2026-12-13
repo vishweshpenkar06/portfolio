@@ -137,6 +137,16 @@ html.reveal-armed [data-reveal].in { opacity: 1; transform: none; transition: op
 @keyframes counter-bump { 0% { transform: scale(1); } 40% { transform: scale(1.35); } 100% { transform: scale(1); } }
 .counter-bump { display: inline-block; animation: counter-bump 260ms cubic-bezier(.2,.8,.2,1); }
 
+/* Animations toggle OFF (top bar) — overrides system setting, unpins hero, stills CSS motion. */
+html[data-animations="off"] .hero-pin-wrap { height: auto; }
+html[data-animations="off"] .hero-stage { position: relative; height: 560px; }
+html[data-animations="off"] .ticker-track,
+html[data-animations="off"] .conveyor-stripes,
+html[data-animations="off"] .conveyor-crate,
+html[data-animations="off"] .station-lamp,
+html[data-animations="off"] .boot-caret,
+html[data-animations="off"] .counter-bump { animation: none !important; }
+
 /* Phase 3 motion pack */
 html.reveal-armed [data-slide-left] { opacity: 0; transform: translateX(-28px); }
 html.reveal-armed [data-slide-left].in { opacity: 1; transform: none; transition: opacity 300ms cubic-bezier(.2,.8,.2,1), transform 300ms cubic-bezier(.2,.8,.2,1); }

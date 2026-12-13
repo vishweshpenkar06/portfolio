@@ -2,20 +2,24 @@
 
 import { useEffect, useRef } from "react";
 import { drawBit } from "@/game/sprites";
+import { subscribe } from "@/game/scheduler";
+import { useSparks } from "./SparkContext";
 
 /**
  * A small Bit walks along the bottom of a district divider when it scrolls
- * into view (FIX_SPEC Phase 3). One-shot walk, then he rests at the right end.
+ * into view (FIX_SPEC Phase 3) — driven by the shared scheduler (Phase 4).
  */
 export default function DividerBit() {
   const ref = useRef<HTMLCanvasElement>(null);
+  const doneRef = useRef(false);
+  const { animationsOn } = useSparks();
 
   useEffect(() => {
     const c = ref.current;
     if (!c) return;
     const ctx = c.getContext("2d");
     if (!ctx) return;
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches || !animationsOn;
 
     const drawFrame = (prog: number, t: number) => {
       const W = c.clientWidth, H = c.clientHeight;
@@ -23,7 +27,7 @@ export default function DividerBit() {
       ctx.clearRect(0, 0, W, H);
       ctx.fillStyle = "#2F3670";
       ctx.fillRect(0, H - 6, W, 3);
-      const px = W < 768 ? 2 : 2;
+      const px = 2;
       const x = 12 + prog * (W - 24);
       const walking = prog > 0 && prog < 1;
       const pose = walking
@@ -43,31 +47,19 @@ export default function DividerBit() {
     drawFrame(reduced ? 1 : 0, 0);
     if (reduced) return;
 
-    let started = false;
-    let raf = 0;
-    const io = new IntersectionObserver(([e]) => {
-      if (e.isIntersecting && !started) {
-        started = true;
-        const t0 = performance.now();
-        const loop = (now: number) => {
-          const elapsed = (now - t0) / 1000;
-          const prog = Math.min(1, elapsed / 3.2);
-          drawFrame(prog, elapsed);
-          if (prog < 1 && !document.hidden) raf = requestAnimationFrame(loop);
-          else if (document.hidden) {
-            const again = () => { if (!document.hidden) loop(performance.now() - (elapsed * 1000 - (performance.now() - now))); };
-            void again;
-            raf = requestAnimationFrame(loop);
-          }
-        };
-        raf = requestAnimationFrame(loop);
-      }
-    }, { threshold: 0.35 });
-    io.observe(c);
-    const ro = new ResizeObserver(() => { resize(); drawFrame(1, 0); });
+    doneRef.current = false;
+    let startT: number | null = null;
+    const unsub = subscribe(c, (t) => {
+      if (doneRef.current) return;
+      if (startT === null) startT = t;
+      const prog = Math.min(1, (t - startT) / 3.2);
+      drawFrame(prog, t);
+      if (prog >= 1) doneRef.current = true;
+    });
+    const ro = new ResizeObserver(() => { resize(); drawFrame(doneRef.current ? 1 : 0, 0); });
     ro.observe(c);
-    return () => { io.disconnect(); ro.disconnect(); cancelAnimationFrame(raf); };
-  }, []);
+    return () => { unsub(); ro.disconnect(); };
+  }, [animationsOn]);
 
   return <canvas ref={ref} className="h-[52px] w-full [image-rendering:pixelated]" aria-hidden="true" />;
 }

@@ -5,6 +5,7 @@ import { drawScene, WORLD_WIDTH, BILLBOARDS, BILLBOARD_W, BILLBOARD_H, ROUTE_SPA
 import { drawBit, poseFor } from "@/game/sprites";
 import { sfx } from "@/game/sound";
 import { useSparks } from "@/components/ui/SparkContext";
+import { subscribe } from "@/game/scheduler";
 
 type Particle = { x: number; y: number; vx: number; vy: number; life: number; col: string; size: number };
 
@@ -13,7 +14,7 @@ export default function HeroGameInner({ children }: { children: ReactNode }) {
   const stageRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const textRef = useRef<HTMLDivElement>(null);
-  const { collect, collected, soundOn } = useSparks();
+  const { collect, collected, soundOn, animationsOn } = useSparks();
   const [focused, setFocused] = useState(false);
   const jumpRef = useRef<() => void>(() => {});
   const soundRef = useRef(soundOn);
@@ -27,7 +28,7 @@ export default function HeroGameInner({ children }: { children: ReactNode }) {
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
 
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches || !animationsOn;
     const st = {
       t: 0, bitX: 100, prevBitX: 100, camX: 0, face: 1 as 1 | -1,
       jumpY: 0, vy: 0, grounded: true, squashUntil: 0,
@@ -45,7 +46,9 @@ export default function HeroGameInner({ children }: { children: ReactNode }) {
     };
     resize();
     const ro = new ResizeObserver(resize);
-    ro.observe(stage);
+    // In reduced/off mode the ro2 observer below re-renders after resize;
+    // a resize-only clear here would blank the still frame, so skip it there.
+    if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches && animationsOn) ro.observe(stage);
 
     const progressOf = () => {
       if (reduced) return 0.35;
@@ -57,8 +60,9 @@ export default function HeroGameInner({ children }: { children: ReactNode }) {
 
     const spawnBurst = (sx: number, sy: number) => {
       const cols = ["#FFD166", "#4ADE9A", "#5CC8FF", "#FF6B8B"];
-      for (let i = 0; i < 14; i++) {
-        const a = (i / 14) * Math.PI * 2;
+      const n = stage.clientWidth < 768 ? 7 : 14; // halve particles on mobile
+      for (let i = 0; i < n; i++) {
+        const a = (i / n) * Math.PI * 2;
         st.particles.push({ x: sx, y: sy, vx: Math.cos(a) * (50 + (i % 4) * 18), vy: Math.sin(a) * (50 + (i % 4) * 18) - 30, life: 0.7, col: cols[i % 4], size: 5 });
       }
     };
@@ -165,12 +169,9 @@ export default function HeroGameInner({ children }: { children: ReactNode }) {
       return () => { ro.disconnect(); ro2.disconnect(); window.removeEventListener("nb-fireworks", onFireworks); };
     }
 
-    let raf = 0, last = performance.now();
-    const tick = (now: number) => {
-      raf = requestAnimationFrame(tick);
-      const dt = Math.min(0.05, (now - last) / 1000);
-      last = now;
-      if (document.hidden) return;
+    const groundYOf = () => stage.clientHeight - 72;
+    // Shared scheduler: one rAF for all canvases, runs only while the stage is on screen.
+    const unsubscribe = subscribe(canvas, (_t, dt) => {
       st.t += dt;
       // Jump physics
       if (!st.grounded) {
@@ -190,17 +191,15 @@ export default function HeroGameInner({ children }: { children: ReactNode }) {
       }
       st.particles = st.particles.filter((p) => p.life > 0);
       render();
-    };
-    const groundYOf = () => stage.clientHeight - 72;
-    raf = requestAnimationFrame(tick);
+    });
 
     return () => {
-      cancelAnimationFrame(raf);
+      unsubscribe();
       ro.disconnect();
       window.removeEventListener("nb-fireworks", onFireworks);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [animationsOn]);
 
   const onStageKeyDown = (e: React.KeyboardEvent) => {
     const vh = window.innerHeight;
@@ -229,7 +228,7 @@ export default function HeroGameInner({ children }: { children: ReactNode }) {
     for (const b of BILLBOARDS) {
       const top = groundYAt - 60 - BILLBOARD_H;
       if (worldX >= b.x - 20 && worldX <= b.x + BILLBOARD_W + 20 && y >= top - 16 && y <= groundYAt - 40) {
-        const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
         document.getElementById(b.id)?.scrollIntoView({ behavior: reduced ? "auto" : "smooth" });
         sfx.open(soundRef.current);
         return;

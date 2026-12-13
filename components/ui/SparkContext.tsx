@@ -1,7 +1,8 @@
 "use client";
 
-import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { SPARK_TOTAL } from "@/content/site";
+import { setSchedulerEnabled } from "@/game/scheduler";
 
 type SparkState = {
   count: number;
@@ -9,6 +10,9 @@ type SparkState = {
   collect: (id: string) => void;
   soundOn: boolean;
   setSoundOn: (v: boolean) => void;
+  /** Effective animation state: top-bar toggle overrides the system preference. */
+  animationsOn: boolean;
+  toggleAnimations: () => void;
   toast: string | null;
   showToast: (msg: string) => void;
 };
@@ -19,6 +23,16 @@ export function SparkProvider({ children }: { children: ReactNode }) {
   const [collected, setCollected] = useState<Set<string>>(new Set());
   const [soundOn, setSoundOn] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
+  // null = follow system prefers-reduced-motion; boolean = explicit toggle override.
+  const [animPref, setAnimPref] = useState<boolean | null>(null);
+  const systemReduced = typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const animationsOn = animPref ?? !systemReduced;
+  const toggleAnimations = useCallback(() => setAnimPref((p) => !(p ?? !systemReduced)), [systemReduced]);
+
+  useEffect(() => {
+    document.documentElement.dataset.animations = animationsOn ? "on" : "off";
+    setSchedulerEnabled(animationsOn);
+  }, [animationsOn]);
 
   const showToast = useCallback((msg: string) => {
     setToast(msg);
@@ -42,8 +56,8 @@ export function SparkProvider({ children }: { children: ReactNode }) {
   );
 
   const value = useMemo<SparkState>(
-    () => ({ count: collected.size, collected, collect, soundOn, setSoundOn, toast, showToast }),
-    [collected, collect, soundOn, toast, showToast],
+    () => ({ count: collected.size, collected, collect, soundOn, setSoundOn, animationsOn, toggleAnimations, toast, showToast }),
+    [collected, collect, soundOn, animationsOn, toggleAnimations, toast, showToast],
   );
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;

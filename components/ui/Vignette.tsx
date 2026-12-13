@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { subscribe } from "@/game/scheduler";
+import { useSparks } from "./SparkContext";
 
 const C = {
   bg: "#07091a", panel: "#1b2045", line: "#2f3670", haze: "#6b5b95",
@@ -178,32 +180,25 @@ export default function Vignette({ slug, title }: { slug: string; title: string 
   const ref = useRef<HTMLCanvasElement>(null);
   const speedRef = useRef(1);
   const hoverRef = useRef(false);
+  const accRef = useRef(0);
+  const { animationsOn } = useSparks();
 
   useEffect(() => {
     const canvas = ref.current;
     if (!canvas) return;
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (reduced) {
+    if (!animationsOn) {
       draw(slug, ctx, canvas.width, canvas.height, 0.5);
       return;
     }
-    let raf = 0, visible = true, last = performance.now(), acc = 0;
-    const obs = new IntersectionObserver(([e]) => { visible = e.isIntersecting; }, { threshold: 0.05 });
-    obs.observe(canvas);
-    const tick = (now: number) => {
-      raf = requestAnimationFrame(tick);
-      const dt = Math.min(0.05, (now - last) / 1000);
-      last = now;
-      if (!visible) return;
+    // Shared scheduler (Phase 4): one rAF for every canvas, on-screen only.
+    return subscribe(canvas, (_t, dt) => {
       speedRef.current += ((hoverRef.current ? 2.2 : 1) - speedRef.current) * 0.08;
-      acc += dt * speedRef.current;
-      draw(slug, ctx, canvas.width, canvas.height, acc);
-    };
-    raf = requestAnimationFrame(tick);
-    return () => { cancelAnimationFrame(raf); obs.disconnect(); };
-  }, [slug]);
+      accRef.current += dt * speedRef.current;
+      draw(slug, ctx, canvas.width, canvas.height, accRef.current);
+    });
+  }, [slug, animationsOn]);
 
   return (
     <canvas
