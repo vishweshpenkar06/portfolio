@@ -38,6 +38,7 @@ export default function LevelGame({ levelId = "1" }: { levelId?: "1" | "2" | "da
   soundRef.current = soundOn;
   const inputRef = useRef(createKeyInput());
   const restartRef = useRef<() => void>(() => {});
+  const startRef = useRef<() => void>(() => {});
 
   useEffect(() => {
     const stage = stageRef.current, canvas = canvasRef.current;
@@ -53,7 +54,7 @@ export default function LevelGame({ levelId = "1" }: { levelId?: "1" | "2" | "da
       player: createPlayer(120, groundYOf()),
       camX: 0, collected: new Set<string>(), bonkedAt: new Map<string, number>(),
       checkpointIdx: 0, particles: [] as LevelParticle[], invulnUntil: 0,
-      stepAcc: 0, stepAlt: false, squashUntil: 0, prevMoving: new Map<number, { x1: number; top: number }>(), lastHud: { sparks: -1, sec: -1, won: false },
+      stepAcc: 0, stepAlt: false, squashUntil: 0, lastStarted: false, prevMoving: new Map<number, { x1: number; top: number }>(), lastHud: { sparks: -1, sec: -1, won: false },
       bossBonks: 0, bossFlyStart: null as number | null, bossWarnAt: 0,
       splits: [] as number[], record: [] as { t: number; x: number; y: number; pose: string }[], recAcc: 0,
       ghost: null as { t: number; x: number; y: number; pose: string }[] | null, ghostIdx: 0, lastPose: "idle0" as string,
@@ -120,6 +121,7 @@ export default function LevelGame({ levelId = "1" }: { levelId?: "1" | "2" | "da
       inputRef.current.jumpQueued = true;
     };
     restartRef.current = restart;
+    startRef.current = start;
 
     const render = () => {
       const W = stage.clientWidth, H = stage.clientHeight;
@@ -163,6 +165,7 @@ export default function LevelGame({ levelId = "1" }: { levelId?: "1" | "2" | "da
       if (document.hidden) return;
       st.t += dt;
       const input = inputRef.current;
+      if (!st.started && !st.won && (inputRef.current.jumpQueued || inputRef.current.left || inputRef.current.right)) start();
       if (st.started && !st.won) {
         const jp = input.jumpQueued;
         input.jumpQueued = false;
@@ -331,8 +334,9 @@ export default function LevelGame({ levelId = "1" }: { levelId?: "1" | "2" | "da
       // HUD sync (throttled by change)
       const secs = st.started ? Math.floor(st.t - st.startClock) : 0;
       const sparkCount = st.collected.size + st.bonkedAt.size;
-      if (sparkCount !== st.lastHud.sparks || secs !== st.lastHud.sec || st.won !== st.lastHud.won) {
+      if (sparkCount !== st.lastHud.sparks || secs !== st.lastHud.sec || st.won !== st.lastHud.won || st.started !== st.lastStarted) {
         st.lastHud = { sparks: sparkCount, sec: secs, won: st.won };
+        st.lastStarted = st.started;
         setHud({ sparks: sparkCount, time: secs, won: st.won, started: st.started });
       }
     });
@@ -356,7 +360,7 @@ export default function LevelGame({ levelId = "1" }: { levelId?: "1" | "2" | "da
 
   const touch = (key: "left" | "right" | "jumpHeld", v: boolean) => {
     const inp = inputRef.current;
-    if (key === "jumpHeld" && v && !inp.jumpHeld) inp.jumpQueued = true;
+    if (key === "jumpHeld" && v && !inp.jumpHeld) { inp.jumpQueued = true; startRef.current(); }
     inp[key] = v;
     if (v && key === "jumpHeld") {
       stageRef.current?.focus();
@@ -376,9 +380,7 @@ export default function LevelGame({ levelId = "1" }: { levelId?: "1" | "2" | "da
         onPointerDown={(e) => {
           if ((e.target as HTMLElement).closest("button")) return;
           stageRef.current?.focus();
-          if (!hud.started) restartRef.current();
-          inputRef.current.jumpQueued = true;
-          inputRef.current.jumpHeld = true;
+          startRef.current();
         }}
         onPointerUp={() => { inputRef.current.jumpHeld = false; }}
       >
@@ -403,7 +405,7 @@ export default function LevelGame({ levelId = "1" }: { levelId?: "1" | "2" | "da
               <button
                 type="button"
                 className="mt-4 border-[3px] border-[#15111F] bg-[#15111F] px-6 py-2.5 font-[family-name:var(--font-pixelify)] text-[18px] text-[#FFF7E6] shadow-[5px_5px_0_#15111F] transition-transform hover:-translate-y-0.5 active:translate-y-0.5"
-                onClick={() => { stageRef.current?.focus(); inputRef.current.jumpQueued = true; }}
+                onClick={() => { stageRef.current?.focus(); startRef.current(); }}
               >
                 START ▸
               </button>
