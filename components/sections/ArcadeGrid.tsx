@@ -20,11 +20,14 @@ export default function ArcadeGrid() {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const lastTrigger = useRef<HTMLElement | null>(null);
   const [current, setCurrent] = useState<Project | null>(null);
+  type DialogTab = "problem" | "build" | "measured";
+  const [tab, setTab] = useState<DialogTab>("build");
   const { soundOn } = useSparks();
 
   const open = useCallback((p: Project, trigger?: HTMLElement | null) => {
     lastTrigger.current = trigger ?? (document.activeElement as HTMLElement | null);
     setCurrent(p);
+    setTab(p.measured ? "measured" : p.how ? "build" : "problem");
     setBuildParam(p.slug);
     sfx.open(soundOn);
     dialogRef.current?.showModal();
@@ -58,6 +61,7 @@ export default function ArcadeGrid() {
     const i = featured.findIndex((p) => p.slug === current.slug);
     const next = featured[(i + dir + featured.length) % featured.length];
     setCurrent(next);
+    setTab(next.measured ? "measured" : next.how ? "build" : "problem");
     setBuildParam(next.slug);
   };
 
@@ -156,26 +160,30 @@ export default function ArcadeGrid() {
             <div className="p-6 md:p-10">
               <h3 id="build-dialog-title" className="font-[family-name:var(--font-pixelify)] text-[clamp(28px,4vw,44px)] leading-[0.95]">{current.name}</h3>
               <p className="mt-3 max-w-[46rem] text-[17px] leading-[1.65] text-[#15111F]/85">{current.pitch}</p>
-              {current.problem && (
-                <>
-                  <h4 className="mt-7 font-[family-name:var(--font-jetbrains)] text-[13px] uppercase tracking-[0.06em] text-[#2F7A5B]">The problem</h4>
-                  <p className="mt-2 max-w-[46rem] leading-[1.65] text-[#15111F]/75">{current.problem}</p>
-                </>
-              )}
-              {current.how && (
-                <>
-                  <h4 className="mt-7 font-[family-name:var(--font-jetbrains)] text-[13px] uppercase tracking-[0.06em] text-[#2F7A5B]">How it works</h4>
-                  <ul className="mt-2 max-w-[46rem] list-disc space-y-1 pl-5 leading-[1.65] text-[#15111F]/75">
+              <div role="tablist" aria-label={`${current.name} details`} className="mt-7 flex flex-wrap gap-2">
+                {current.problem && (
+                  <button type="button" role="tab" aria-selected={tab === "problem"} onClick={() => setTab("problem")} className={`min-h-[40px] border-[3px] border-[#15111F] px-3 py-1.5 font-[family-name:var(--font-pixelify)] text-[15px] ${tab === "problem" ? "bg-[#15111F] text-[#FFF7E6]" : "bg-[#FFF7E6] text-[#15111F]"}`}>The problem</button>
+                )}
+                {current.how && (
+                  <button type="button" role="tab" aria-selected={tab === "build"} onClick={() => setTab("build")} className={`min-h-[40px] border-[3px] border-[#15111F] px-3 py-1.5 font-[family-name:var(--font-pixelify)] text-[15px] ${tab === "build" ? "bg-[#15111F] text-[#FFF7E6]" : "bg-[#FFF7E6] text-[#15111F]"}`}>How it works</button>
+                )}
+                {current.measured && (
+                  <button type="button" role="tab" aria-selected={tab === "measured"} onClick={() => setTab("measured")} className={`min-h-[40px] border-[3px] border-[#15111F] px-3 py-1.5 font-[family-name:var(--font-pixelify)] text-[15px] ${tab === "measured" ? "bg-[#2F7A5B] text-[#FFF7E6]" : "bg-[#FFF7E6] text-[#15111F]"}`}>Measured</button>
+                )}
+              </div>
+              <div key={tab} role="tabpanel" className="dialog-pane mt-4 min-h-[110px]">
+                {tab === "problem" && current.problem && (
+                  <p className="max-w-[46rem] leading-[1.65] text-[#15111F]/75">{current.problem}</p>
+                )}
+                {tab === "build" && current.how && (
+                  <ul className="max-w-[46rem] list-disc space-y-1 pl-5 leading-[1.65] text-[#15111F]/75">
                     {current.how.map((h) => <li key={h}>{h}</li>)}
                   </ul>
-                </>
-              )}
-              {current.measured && (
-                <>
-                  <h4 className="mt-7 font-[family-name:var(--font-jetbrains)] text-[13px] uppercase tracking-[0.06em] text-[#2F7A5B]">Measured</h4>
-                  <p className="mt-2 max-w-[46rem] leading-[1.65] text-[#15111F]/75">{current.measured}</p>
-                </>
-              )}
+                )}
+                {tab === "measured" && current.measured && (
+                  <p className="max-w-[46rem] leading-[1.65] text-[#15111F]/75">{current.measured}</p>
+                )}
+              </div>
               {current.credit && <p className="mt-4 font-[family-name:var(--font-jetbrains)] text-[12px] uppercase tracking-[0.06em] text-[#15111F]/60">{current.credit}</p>}
               <ul className="mt-6 flex flex-wrap gap-2" aria-label="Technologies">
                 {current.tags.map((t) => <li key={t} className="border-2 border-[#15111F]/70 px-2 py-1 font-[family-name:var(--font-jetbrains)] text-[12px] uppercase tracking-[0.05em] text-[#15111F]/80">{t}</li>)}

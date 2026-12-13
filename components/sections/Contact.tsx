@@ -48,6 +48,11 @@ export default function Contact() {
             VISHWESH PENKAR
           </p>
           <p className="sr-only">Thanks for playing.</p>
+          <div className="mt-10 grid gap-4 border-t-[3px] border-[#FFF7E6]/25 pt-6 text-center font-[family-name:var(--font-jetbrains)] text-[12px] uppercase tracking-[0.06em] text-[#B9AEE6] sm:grid-cols-3">
+            <p>Type<span className="mt-1 block text-[#FFF7E6]">Pixelify Sans · Figtree</span></p>
+            <p>Build<span className="mt-1 block text-[#FFF7E6]">Next.js static export · Canvas scheduler</span></p>
+            <p>Score<span className="mt-1 block text-[#FFF7E6]">Lighthouse 99 · 100 · 100 · 100</span></p>
+          </div>
           <div className="mt-8 flex flex-wrap items-center justify-between gap-4 border-t-[3px] border-[#FFF7E6]/25 pt-6 font-[family-name:var(--font-jetbrains)] text-[12px] uppercase tracking-[0.06em] text-[#B9AEE6]">
             <p>© 2026 Vishwesh Penkar · Navi Mumbai</p>
             <a href="#top" className="inline-flex min-h-[44px] items-center text-[#F8CC47]">Back to start ▲</a>

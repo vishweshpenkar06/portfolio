@@ -175,6 +175,8 @@ html.reveal-armed [data-reveal].in { opacity: 1; transform: none; transition: op
 }
 @keyframes stamp-pop { 0% { transform: scale(1.7) rotate(-10deg); } 100% { transform: none; } }
 .stamp-pop { animation: stamp-pop 260ms cubic-bezier(.2,.8,.2,1); }
+@keyframes pane-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.dialog-pane { animation: pane-in 220ms cubic-bezier(.2,.8,.2,1); }
 
 /* Animations toggle OFF (top bar) — overrides system setting, stills CSS motion. */
 html[data-animations="off"] .hero-pin-wrap { height: auto; }
