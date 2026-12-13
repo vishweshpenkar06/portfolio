@@ -114,7 +114,7 @@ function draw(slug: string, ctx: CanvasRenderingContext2D, W: number, H: number,
         r(ctx, x2 - 4, y2 - 4, 9, 9, C.signal);
       }
       r(ctx, 44, 34, 6, 52, "#232862");
-      cameo(ctx, "idle0", 28, 106, 1);
+      cameo(ctx, "wave", 28, 106, 1);
       break;
     }
     case "hnswforge": {
@@ -152,7 +152,7 @@ function draw(slug: string, ctx: CanvasRenderingContext2D, W: number, H: number,
       ctx.stroke();
       const cur = pathPts[seg];
       r(ctx, cur[0] - 5, cur[1] - 5, 11, 11, C.spark);
-      cameo(ctx, "walk0", 146, 112, -1);
+      cameo(ctx, "run1", 146, 112, -1);
       break;
     }
     case "repoprism": {
@@ -188,7 +188,7 @@ function draw(slug: string, ctx: CanvasRenderingContext2D, W: number, H: number,
         r(ctx, 134, y + 11, 12, 3, on ? C.dim : C.haze);
         if (on) { r(ctx, 148, y + 15, 6, 2, C.signal); }
       });
-      cameo(ctx, "idle0", 30, 106, 1);
+      cameo(ctx, "carry", 30, 106, 1);
       break;
     }
     case "appforge": {
@@ -228,7 +228,7 @@ function draw(slug: string, ctx: CanvasRenderingContext2D, W: number, H: number,
       }
       // hanging tools silhouette top-right
       r(ctx, 128, 8, 4, 18, C.haze); r(ctx, 140, 8, 4, 14, C.haze);
-      cameo(ctx, "wave", 148, 106, -1);
+      cameo(ctx, "carry", 148, 106, -1);
       break;
     }
     case "campusscope": {
@@ -276,7 +276,7 @@ function draw(slug: string, ctx: CanvasRenderingContext2D, W: number, H: number,
       ctx.strokeStyle = C.spark; ctx.lineWidth = 5;
       ctx.beginPath(); ctx.moveTo(26, 80); ctx.lineTo(26 + Math.cos(-0.5 + sweep * 0.7) * 30, 80 - Math.sin(-0.5 + sweep * 0.7) * 24 - 6); ctx.stroke();
       r(ctx, 18, 72, 14, 12, C.spark);
-      cameo(ctx, "idle0", 22, groundY + 2, 1);
+      cameo(ctx, "walk1", 24, groundY + 2, 1);
       break;
     }
     case "tiny-search-engine": {
@@ -306,7 +306,7 @@ function draw(slug: string, ctx: CanvasRenderingContext2D, W: number, H: number,
       ctx.fillStyle = C.spark;
       ctx.beginPath(); ctx.arc(mx, my, 15, 0, Math.PI * 2); ctx.fill();
       ctx.globalAlpha = 1;
-      cameo(ctx, "walk2", 140, 104, -1);
+      cameo(ctx, "wave", 140, 104, -1);
       break;
     }
     case "meetingmind": {
@@ -335,7 +335,7 @@ function draw(slug: string, ctx: CanvasRenderingContext2D, W: number, H: number,
       // morph arrow
       ctx.fillStyle = C.spark;
       ctx.beginPath(); ctx.moveTo(102, 56); ctx.lineTo(112, 60); ctx.lineTo(102, 64); ctx.closePath(); ctx.fill();
-      cameo(ctx, "idle0", 22, 100, 1);
+      cameo(ctx, "wave", 22, 100, 1);
       break;
     }
     case "dinesense": {
@@ -389,7 +389,7 @@ function draw(slug: string, ctx: CanvasRenderingContext2D, W: number, H: number,
         r(ctx, wx - 8, 66, 7, 6, C.spark);
         r(ctx, wx + 2, 96, 4, 10, C.panel); r(ctx, wx + 8, 96, 4, 10, C.panel);
       }
-      cameo(ctx, "idle0", 78, 104, 1);
+      cameo(ctx, "sit0", 78, 108, 1);
       break;
     }
     default:
