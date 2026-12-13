@@ -1,238 +1,278 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import { createPlayer, step, WORLD_WIDTH, type Player } from "@/game/physics";
-import { drawScene, DOORWAYS, HERO_SPARKS, type Doorway } from "@/game/scene";
-import { drawBit, poseFor, BIT_W, BIT_H } from "@/game/sprites";
-import { attachKeyboard, createKeyInput } from "@/game/input";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { drawScene, WORLD_WIDTH, BILLBOARDS, BILLBOARD_W, BILLBOARD_H, ROUTE_SPARKS } from "@/game/scene";
+import { drawBit, poseFor } from "@/game/sprites";
 import { sfx } from "@/game/sound";
 import { useSparks } from "@/components/ui/SparkContext";
 
-type Burst = { x: number; y: number; vx: number; vy: number; life: number; col: string };
+type Particle = { x: number; y: number; vx: number; vy: number; life: number; col: string; size: number };
 
-export default function HeroGameInner() {
-  const canvasRef = useRef<HTMLCanvasElement>(null);
+export default function HeroGameInner({ children }: { children: ReactNode }) {
   const wrapRef = useRef<HTMLDivElement>(null);
+  const stageRef = useRef<HTMLDivElement>(null);
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const textRef = useRef<HTMLDivElement>(null);
   const { collect, collected, soundOn } = useSparks();
-  const [activeDoor, setActiveDoor] = useState<Doorway | null>(null);
   const [focused, setFocused] = useState(false);
-  const stateRef = useRef<{
-    player: Player; camX: number; t: number; view: { w: number; h: number };
-    activeDoorId: string | null; collectedSet: Set<string>; sound: boolean; bursts: Burst[];
-  } | null>(null);
-  const activeDoorRef = useRef<Doorway | null>(null);
+  const jumpRef = useRef<() => void>(() => {});
   const soundRef = useRef(soundOn);
   soundRef.current = soundOn;
   const collectedRef = useRef(collected);
   collectedRef.current = collected;
 
-  const goTo = (d: Doorway | null) => {
-    if (!d) return;
-    sfx.open(soundRef.current);
-    const el = document.getElementById(d.id);
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    el?.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" });
-  };
-
   useEffect(() => {
-    const canvas = canvasRef.current;
-    const wrap = wrapRef.current;
-    if (!canvas || !wrap) return;
+    const wrap = wrapRef.current, stage = stageRef.current, canvas = canvasRef.current;
+    if (!wrap || !stage || !canvas) return;
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
 
-    const dpr = Math.min(2, window.devicePixelRatio || 1);
-    let W = wrap.clientWidth, H = wrap.clientHeight;
-    const groundY = () => H - 56;
-
-    const player = createPlayer(180, groundY());
-    stateRef.current = {
-      player, camX: 0, t: 0, view: { w: W, h: H },
-      activeDoorId: null, collectedSet: new Set(collectedRef.current), sound: false, bursts: [],
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const st = {
+      t: 0, bitX: 100, prevBitX: 100, camX: 0, face: 1 as 1 | -1,
+      jumpY: 0, vy: 0, grounded: true, squashUntil: 0,
+      lastChange: performance.now() / 1000, particles: [] as Particle[],
+      collectedSet: new Set<string>(collectedRef.current),
     };
-    const st = stateRef.current;
-    const input = createKeyInput();
-    (canvas as unknown as { __nbInput?: typeof input }).__nbInput = input;
-    const detach = attachKeyboard(canvas, input, () => goTo(activeDoorRef.current));
 
     const resize = () => {
-      W = wrap.clientWidth; H = wrap.clientHeight;
-      canvas.width = Math.round(W * dpr);
-      canvas.height = Math.round(H * dpr);
-      st.view = { w: W, h: H };
-      // keep player feet planted if viewport height changed before any play
-      if (st.player.grounded) st.player = { ...st.player, y: groundY() };
+      const dpr = Math.min(2, window.devicePixelRatio || 1);
+      const w = stage.clientWidth, h = stage.clientHeight;
+      canvas.width = Math.max(1, Math.round(w * dpr));
+      canvas.height = Math.max(1, Math.round(h * dpr));
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.imageSmoothingEnabled = false;
     };
     resize();
     const ro = new ResizeObserver(resize);
-    ro.observe(wrap);
+    ro.observe(stage);
 
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const progressOf = () => {
+      if (reduced) return 0.35;
+      const rect = wrap.getBoundingClientRect();
+      const total = wrap.offsetHeight - window.innerHeight;
+      if (total <= 0) return 0;
+      return Math.min(1, Math.max(0, -rect.top / total));
+    };
 
-    const render = () => {
-      const px = W < 768 ? 2 : 3;
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      ctx.imageSmoothingEnabled = false;
-      const p = st.player;
-      drawScene(ctx, {
-        W, H, camX: st.camX, t: st.t, px, groundY: groundY(),
-        activeDoor: st.activeDoorId, collected: st.collectedSet,
-      });
-      // sparks + bursts (screen-space bursts)
-      for (const b of st.bursts) {
-        ctx.fillStyle = b.col;
-        ctx.fillRect(Math.round(b.x), Math.round(b.y), 5, 5);
+    const spawnBurst = (sx: number, sy: number) => {
+      const cols = ["#FFD166", "#4ADE9A", "#5CC8FF", "#FF6B8B"];
+      for (let i = 0; i < 14; i++) {
+        const a = (i / 14) * Math.PI * 2;
+        st.particles.push({ x: sx, y: sy, vx: Math.cos(a) * (50 + (i % 4) * 18), vy: Math.sin(a) * (50 + (i % 4) * 18) - 30, life: 0.7, col: cols[i % 4], size: 5 });
       }
-      const bx = Math.round((p.x - st.camX - (BIT_W * px) / 2) / px) * px;
-      const by = Math.round((p.y - BIT_H * px) / px) * px;
-      drawBit(ctx, poseFor({ grounded: p.grounded, moving: p.moving, justLanded: p.justLanded, t: st.t }), bx, by, px, p.face);
+    };
+    const spawnDust = (sx: number, sy: number) => {
+      for (let i = 0; i < 4; i++) {
+        st.particles.push({ x: sx + (i - 1.5) * 10, y: sy - 3, vx: (i - 1.5) * 36, vy: -18 - i * 4, life: 0.45, col: "#B9B6D6", size: 4 });
+      }
+    };
+
+    jumpRef.current = () => {
+      if (reduced || !st.grounded) return;
+      st.vy = -720;
+      st.grounded = false;
+      sfx.jump(soundRef.current);
     };
 
     const onFireworks = () => {
-      const cols = ["#ffd166", "#4ade9a", "#5cc8ff", "#ff6b8b"];
-      for (let i = 0; i < 46; i++) {
-        const a = (i / 46) * Math.PI * 2;
-        st.bursts.push({
-          x: W / 2, y: 90, vx: Math.cos(a) * (60 + (i % 5) * 22), vy: Math.sin(a) * (60 + (i % 5) * 22),
-          life: 1.1, col: cols[i % cols.length],
-        });
+      const cols = ["#FFD166", "#4ADE9A", "#5CC8FF", "#FF6B8B"];
+      for (let i = 0; i < 40; i++) {
+        const a = (i / 40) * Math.PI * 2;
+        st.particles.push({ x: st.camX + stage.clientWidth / 2, y: 100, vx: Math.cos(a) * (70 + (i % 5) * 24), vy: Math.sin(a) * (70 + (i % 5) * 24), life: 1.1, col: cols[i % 4], size: 5 });
       }
     };
     window.addEventListener("nb-fireworks", onFireworks);
 
-    if (reduced) {
-      render();
-      return () => { detach(); ro.disconnect(); window.removeEventListener("nb-fireworks", onFireworks); };
-    }
-
-    let visible = true;
-    const io = new IntersectionObserver(([e]) => { visible = e.isIntersecting; }, { threshold: 0.05 });
-    io.observe(wrap);
-
-    let raf = 0, last = performance.now(), acc = 0;
-    const FIXED = 1 / 60;
-    const tick = (now: number) => {
-      raf = requestAnimationFrame(tick);
-      const dt = Math.min(0.1, (now - last) / 1000);
-      last = now;
-      if (!visible || document.hidden) return;
-      acc += dt;
-      let steps = 0;
-      while (acc >= FIXED && steps < 5) {
-        acc -= FIXED;
-        steps++;
-        const jp = input.jumpQueued;
-        input.jumpQueued = false;
-        const prevGrounded = st.player.grounded;
-        const prevVy = st.player.vy;
-        st.player = step(st.player, { left: input.left, right: input.right, jumpPressed: jp }, FIXED, groundY());
-        if (prevGrounded && !st.player.grounded && st.player.vy < 0) sfx.jump(soundRef.current);
-        if (!prevGrounded && st.player.grounded && st.player.justLanded) sfx.land(soundRef.current);
-        void prevVy;
-        st.t += FIXED;
+    const render = () => {
+      const W = stage.clientWidth, H = stage.clientHeight;
+      if (W === 0 || H === 0) return;
+      const progress = progressOf();
+      const targetBitX = progress * (WORLD_WIDTH - 200) + 100;
+      const dxPerFrame = targetBitX - st.bitX;
+      st.bitX = targetBitX;
+      const moving = Math.abs(dxPerFrame) > 0.4;
+      if (moving) {
+        st.face = dxPerFrame > 0 ? 1 : -1;
+        st.lastChange = st.t;
       }
-      // camera follow + bounds
-      st.camX = Math.min(Math.max(0, st.player.x - W / 2), Math.max(0, WORLD_WIDTH - W));
-      // doorways
-      const d = DOORWAYS.find((dw) => Math.abs(st.player.x - (dw.x + 22)) < 46) ?? null;
-      if ((d?.id ?? null) !== st.activeDoorId) {
-        st.activeDoorId = d?.id ?? null;
-        activeDoorRef.current = d;
-        setActiveDoor(d);
+      const waving = !reduced && !moving && st.t - st.lastChange > 3 && st.grounded;
+
+      const groundY = H - 72;
+      const px = W < 768 ? 3 : 4;
+      const camTarget = Math.min(Math.max(0, st.bitX - W / 2), Math.max(0, WORLD_WIDTH - W));
+      st.camX += (camTarget - st.camX) * 0.12;
+      if (Math.abs(camTarget - st.camX) < 0.5) st.camX = camTarget;
+
+      drawScene(ctx, {
+        W, H, camX: st.camX, t: st.t, progress, groundY,
+        bitX: st.bitX, density: W < 768 ? 0.5 : 1, collected: st.collectedSet,
+      });
+
+      // Bit shadow (shrinks as he rises)
+      const feetY = groundY - st.jumpY;
+      const shadowScale = Math.max(0.35, 1 - st.jumpY / 220);
+      ctx.globalAlpha = 0.35 * shadowScale;
+      ctx.fillStyle = "#07091A";
+      ctx.beginPath();
+      ctx.ellipse(st.bitX - st.camX, groundY + 8, 30 * shadowScale, 7 * shadowScale, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.globalAlpha = 1;
+
+      const justLanded = st.t < st.squashUntil;
+      drawBit(
+        ctx,
+        poseFor({ grounded: st.grounded, vy: st.vy, moving, justLanded, waving, t: st.t }),
+        st.bitX - st.camX, feetY, px, st.face, justLanded,
+      );
+
+      // Particles (screen space: convert burst origins at spawn time)
+      for (const p of st.particles) {
+        ctx.globalAlpha = Math.min(1, p.life * 2);
+        ctx.fillStyle = p.col;
+        ctx.fillRect(Math.round(p.x), Math.round(p.y), p.size, p.size);
       }
-      // hero sparks (collect by walking/jumping into them)
-      for (const s of HERO_SPARKS) {
+      ctx.globalAlpha = 1;
+
+      // Spark collection (world-space check, burst in screen space)
+      const bitCenterY = feetY - 30;
+      for (const s of ROUTE_SPARKS) {
         if (st.collectedSet.has(s.id)) continue;
-        const sy = groundY() - s.yOff;
-        if (Math.abs(st.player.x - s.x) < 30 && Math.abs(st.player.y - 20 - sy) < 64) {
+        const sy = groundY - s.yOff + Math.sin(st.t * 2.2 + s.x * 0.01) * 6;
+        if (Math.abs(st.bitX - s.x) < 40 && Math.abs(bitCenterY - sy) < 58) {
           st.collectedSet.add(s.id);
           collect(s.id);
           sfx.spark(soundRef.current);
+          spawnBurst(s.x - st.camX, sy);
         }
       }
-      // bursts physics
-      st.bursts = st.bursts.filter((b) => b.life > 0);
-      for (const b of st.bursts) {
-        b.life -= dt;
-        b.x += b.vx * dt; b.y += b.vy * dt; b.vy += 260 * dt;
+
+      // Text fade after first 15% of hero scroll
+      if (textRef.current) {
+        const fade = Math.min(1, Math.max(0, 1 - progress / 0.15));
+        textRef.current.style.opacity = String(fade);
+        textRef.current.style.transform = `translateY(${-progress * 420}px)`;
+        textRef.current.style.pointerEvents = fade < 0.05 ? "none" : "";
       }
+      stage.dataset.bitx = String(Math.round(st.bitX));
+      stage.dataset.progress = progress.toFixed(3);
+    };
+
+    if (reduced) {
+      render();
+      const ro2 = new ResizeObserver(() => { resize(); render(); });
+      ro2.observe(stage);
+      return () => { ro.disconnect(); ro2.disconnect(); window.removeEventListener("nb-fireworks", onFireworks); };
+    }
+
+    let raf = 0, last = performance.now();
+    const tick = (now: number) => {
+      raf = requestAnimationFrame(tick);
+      const dt = Math.min(0.05, (now - last) / 1000);
+      last = now;
+      if (document.hidden) return;
+      st.t += dt;
+      // Jump physics
+      if (!st.grounded) {
+        st.vy = Math.min(st.vy + 2200 * dt, 1400);
+        st.jumpY -= st.vy * dt;
+        if (st.jumpY <= 0) {
+          st.jumpY = 0; st.vy = 0; st.grounded = true;
+          st.squashUntil = st.t + 0.1;
+          sfx.land(soundRef.current);
+          spawnDust(st.bitX - st.camX, groundYOf());
+        }
+      }
+      // particles integrate (screen space)
+      for (const p of st.particles) {
+        p.life -= dt;
+        p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 240 * dt;
+      }
+      st.particles = st.particles.filter((p) => p.life > 0);
       render();
     };
+    const groundYOf = () => stage.clientHeight - 72;
     raf = requestAnimationFrame(tick);
-    const onVis = () => { last = performance.now(); };
-    document.addEventListener("visibilitychange", onVis);
 
     return () => {
       cancelAnimationFrame(raf);
-      detach();
       ro.disconnect();
-      io.disconnect();
-      document.removeEventListener("visibilitychange", onVis);
       window.removeEventListener("nb-fireworks", onFireworks);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const touchBtn = (label: string, aria: string, down: () => void, up: () => void) => (
-    <button
-      type="button"
-      aria-label={aria}
-      className="touch-ctrl"
-      onPointerDown={(e) => { e.preventDefault(); down(); }}
-      onPointerUp={up}
-      onPointerLeave={up}
-      onPointerCancel={up}
-      onContextMenu={(e) => e.preventDefault()}
-    >
-      {label}
-    </button>
-  );
-
-  // Touch buttons write into the same input object the loop reads via closure:
-  // we reach it through a data attribute bridge set in the effect below.
-  const setTouch = (key: "left" | "right" | "jumpHeld", v: boolean) => {
-    const el = canvasRef.current;
-    const store = (el as unknown as { __nbInput?: { left: boolean; right: boolean; jumpHeld: boolean; jumpQueued: boolean } })?.__nbInput;
-    if (store) {
-      if (key === "jumpHeld" && v && !store.jumpHeld) store.jumpQueued = true;
-      store[key] = v;
+  const onStageKeyDown = (e: React.KeyboardEvent) => {
+    const vh = window.innerHeight;
+    if (e.key === "ArrowRight" || e.key === "d" || e.key === "D" || e.key === "ArrowDown") {
+      window.scrollBy({ top: vh * 0.14, behavior: "auto" });
+      e.preventDefault();
+    } else if (e.key === "ArrowLeft" || e.key === "a" || e.key === "A" || e.key === "ArrowUp") {
+      window.scrollBy({ top: -vh * 0.14, behavior: "auto" });
+      e.preventDefault();
+    } else if (e.key === " ") {
+      jumpRef.current();
+      e.preventDefault();
+    } else if (e.key === "Escape") {
+      (e.currentTarget as HTMLElement).blur();
     }
   };
 
+  const onCanvasPointerDown = (e: React.PointerEvent<HTMLCanvasElement>) => {
+    stageRef.current?.focus();
+    const stage = stageRef.current, canvas = canvasRef.current;
+    if (!stage || !canvas) return;
+    const rect = canvas.getBoundingClientRect();
+    const worldX = parseFloat(stage.dataset.bitx ?? "100") - stage.clientWidth / 2 + (e.clientX - rect.left);
+    const groundYAt = rect.height - 72;
+    const y = e.clientY - rect.top;
+    for (const b of BILLBOARDS) {
+      const top = groundYAt - 60 - BILLBOARD_H;
+      if (worldX >= b.x - 20 && worldX <= b.x + BILLBOARD_W + 20 && y >= top - 16 && y <= groundYAt - 40) {
+        const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        document.getElementById(b.id)?.scrollIntoView({ behavior: reduced ? "auto" : "smooth" });
+        sfx.open(soundRef.current);
+        return;
+      }
+    }
+    jumpRef.current();
+  };
+
   return (
-    <div ref={wrapRef} className="relative h-[340px] md:h-[420px]">
-      <canvas
-        ref={canvasRef}
+    <div ref={wrapRef} className="hero-pin-wrap">
+      <div
+        ref={stageRef}
         tabIndex={0}
         role="application"
-        aria-label="Playable rooftop. Use left and right arrows or A and D to walk Bit the robot, Space to jump, E to enter a doorway. Or scroll to read the portfolio without playing."
-        className="absolute inset-0 h-full w-full cursor-pointer [image-rendering:pixelated] focus:outline-none"
+        aria-label="Night rooftop walk. Scroll, or use arrow keys while this stage is focused, to walk Bit across the city. Space, click, or tap to jump. Neon billboards jump to each portfolio section; use Skip the walk to go straight to the projects."
+        className="hero-stage focus:outline-none"
+        onKeyDown={onStageKeyDown}
         onFocus={() => setFocused(true)}
-        onBlur={() => { setFocused(false); setTouch("left", false); setTouch("right", false); setTouch("jumpHeld", false); }}
-        onClick={() => canvasRef.current?.focus()}
-      />
-      {!focused && (
-        <p className="pointer-events-none absolute bottom-3 left-4 font-[family-name:var(--font-jetbrains)] text-[12px] uppercase tracking-[0.06em] text-[#b9b6d6]" aria-hidden="true">
-          Click / tap the rooftop to play · or just scroll ↓
-        </p>
-      )}
-      {activeDoor && (
-        <button
-          type="button"
-          onClick={() => goTo(activeDoor)}
-          className="btn-pixel absolute bottom-14 left-1/2 -translate-x-1/2 whitespace-nowrap"
+        onBlur={() => setFocused(false)}
+      >
+        <canvas ref={canvasRef} className="absolute inset-0 h-full w-full [image-rendering:pixelated]" onPointerDown={onCanvasPointerDown} />
+        <div ref={textRef} className="pointer-events-none absolute left-0 top-0 z-10 w-full">
+          <div className="mx-auto max-w-[1120px] px-5 pt-28 md:pt-32">{children}</div>
+        </div>
+        <nav aria-label="Rooftop doorways" className="absolute bottom-3 left-4 z-10 flex flex-wrap gap-x-4 font-[family-name:var(--font-jetbrains)] text-[11px] uppercase tracking-[0.06em]">
+          <a className="text-[#5CC8FF] underline-offset-4 hover:underline min-h-[32px] inline-flex items-center" href="#builds">The Arcade</a>
+          <a className="text-[#5CC8FF] underline-offset-4 hover:underline min-h-[32px] inline-flex items-center" href="#side">Side Quests</a>
+          <a className="text-[#5CC8FF] underline-offset-4 hover:underline min-h-[32px] inline-flex items-center" href="#operator">Operator File</a>
+          <a className="text-[#5CC8FF] underline-offset-4 hover:underline min-h-[32px] inline-flex items-center" href="#kit">Toolbelt</a>
+          <a className="text-[#5CC8FF] underline-offset-4 hover:underline min-h-[32px] inline-flex items-center" href="#process">How I Build</a>
+          <a className="text-[#5CC8FF] underline-offset-4 hover:underline min-h-[32px] inline-flex items-center" href="#contact">Send a Signal</a>
+        </nav>
+        <a
+          href="#builds"
+          className="btn-pixel absolute bottom-3 right-4 z-10 !min-h-[40px] text-[12px]"
         >
-          Enter ▸ {activeDoor.label}
-        </button>
-      )}
-      <div className="touch-controls" aria-hidden="false">
-        <div className="absolute bottom-3 left-3 flex gap-2">
-          {touchBtn("◀", "Walk left", () => setTouch("left", true), () => setTouch("left", false))}
-          {touchBtn("▶", "Walk right", () => setTouch("right", true), () => setTouch("right", false))}
-        </div>
-        <div className="absolute bottom-3 right-3">
-          {touchBtn("▲", "Jump", () => setTouch("jumpHeld", true), () => setTouch("jumpHeld", false))}
-        </div>
+          Skip the walk ▾
+        </a>
+        {!focused && (
+          <p className="pointer-events-none absolute bottom-14 left-4 z-10 font-[family-name:var(--font-jetbrains)] text-[11px] uppercase tracking-[0.06em] text-[#B9B6D6]" aria-hidden="true">
+            Click / tap the stage to focus · scroll to walk
+          </p>
+        )}
       </div>
     </div>
   );

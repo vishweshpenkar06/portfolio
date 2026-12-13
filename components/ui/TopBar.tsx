@@ -80,7 +80,7 @@ export default function TopBar() {
             ))}
           </nav>
           <div className="ml-auto flex items-center gap-3">
-            <span className="font-[family-name:var(--font-jetbrains)] text-[13px] uppercase tracking-[0.06em] text-[#ffd166]" aria-label={`Sparks collected ${count} of ${SPARK_TOTAL}`}>
+            <span key={count} className={`counter-bump font-[family-name:var(--font-jetbrains)] text-[13px] uppercase tracking-[0.06em] text-[#ffd166] ${count > 0 ? "counter-bump" : ""}`} aria-label={`Sparks collected ${count} of ${SPARK_TOTAL}`}>
               ✦ {String(count).padStart(2, "0")}/{SPARK_TOTAL}
             </span>
             <button

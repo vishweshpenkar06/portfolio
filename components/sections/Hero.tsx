@@ -1,39 +1,41 @@
-import { site } from "@/content/site";
-import GameMount from "@/components/game/GameMount";
+import { site, featured } from "@/content/site";
+import HeroGameInner from "@/components/game/HeroGameInner";
 
 export default function Hero() {
+  const tickerItems = [
+    ...featured.map((p) => p.name),
+    "Python", "Java", "TypeScript", "Next.js", "PostgreSQL", "QLoRA", "RAG", "llama.cpp",
+  ];
+  const tickerLine = tickerItems.join(" ✦ ");
+
   return (
-    <section id="top" className="relative" aria-label="Introduction">
-      <div className="mx-auto max-w-[1120px] px-5 pt-36 pb-16 relative z-10">
-        <p className="font-[family-name:var(--font-jetbrains)] text-[13px] uppercase tracking-[0.06em] text-[#5cc8ff]">
+    <section id="top" aria-label="Introduction">
+      <HeroGameInner>
+        <p className="font-[family-name:var(--font-jetbrains)] text-[13px] uppercase tracking-[0.06em] text-[#5CC8FF]">
           Navi Mumbai · AI/ML Engineering
         </p>
         <h1 className="font-[family-name:var(--font-jersey)] text-[clamp(56px,9vw,128px)] leading-[0.95] mt-4">
           Vishwesh Penkar
         </h1>
-        <p className="mt-5 max-w-[34rem] text-[17px] leading-[1.65] text-[#f2f0ff]">
+        <p className="mt-5 max-w-[34rem] text-[17px] leading-[1.65] text-[#F2F0FF]">
           I build AI systems and full-stack products, and I measure whether they work.
         </p>
-        <div className="mt-8 flex flex-wrap gap-4">
+        <div className="pointer-events-auto mt-8 flex flex-wrap gap-4">
           <a className="btn-pixel" href="#builds">See my builds ▸</a>
           <a className="btn-pixel secondary" href={site.githubUrl} target="_blank" rel="noreferrer">GitHub ↗</a>
         </div>
-        <p className="mt-6 font-[family-name:var(--font-jetbrains)] text-[13px] uppercase tracking-[0.06em] text-[#b9b6d6]">
-          ← → or A D to walk · Space to jump
+        <p className="mt-6 font-[family-name:var(--font-jetbrains)] text-[13px] uppercase tracking-[0.06em] text-[#B9B6D6]">
+          Scroll to walk · Space / tap to jump
         </p>
+      </HeroGameInner>
+
+      <div className="ticker" aria-hidden="true">
+        <div className="ticker-track">
+          <span>{tickerLine} ✦&nbsp;</span>
+          <span>{tickerLine} ✦&nbsp;</span>
+        </div>
       </div>
-      <div data-game-slot>
-        <GameMount />
-      </div>
-      <nav aria-label="Rooftop doorways" className="mx-auto flex max-w-[1120px] flex-wrap gap-x-5 gap-y-1 px-5 pb-8 font-[family-name:var(--font-jetbrains)] text-[12px] uppercase tracking-[0.06em]">
-        <span className="text-[#b9b6d6]" aria-hidden="true">Enter ▸</span>
-        <a className="text-[#5cc8ff] min-h-[32px] inline-flex items-center" href="#builds">The Arcade</a>
-        <a className="text-[#5cc8ff] min-h-[32px] inline-flex items-center" href="#side">Side Quests</a>
-        <a className="text-[#5cc8ff] min-h-[32px] inline-flex items-center" href="#operator">Operator File</a>
-        <a className="text-[#5cc8ff] min-h-[32px] inline-flex items-center" href="#kit">Toolbelt</a>
-        <a className="text-[#5cc8ff] min-h-[32px] inline-flex items-center" href="#process">How I Build</a>
-        <a className="text-[#5cc8ff] min-h-[32px] inline-flex items-center" href="#contact">Send a Signal</a>
-      </nav>
+      <p className="sr-only">Projects: {tickerItems.join(", ")}.</p>
     </section>
   );
 }

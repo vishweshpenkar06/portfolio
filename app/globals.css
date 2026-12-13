@@ -117,6 +117,26 @@ html.reveal-armed [data-reveal].in { opacity: 1; transform: none; transition: op
 [data-process-station] p[aria-hidden="true"] { color: var(--color-night-500); }
 [data-process-station].lit p[aria-hidden="true"] { color: var(--color-signal); }
 
+/* Pinned scroll hero (FIX_SPEC Phase 2): 400svh pin, 250svh on mobile, unpinned if reduced motion. */
+.hero-pin-wrap { height: 400svh; }
+.hero-stage { position: sticky; top: 0; height: 100svh; min-height: 560px; overflow: hidden; outline-offset: -3px; }
+.hero-stage:focus-visible { outline: 3px solid var(--color-beam); outline-offset: -3px; }
+@media (max-width: 767px) { .hero-pin-wrap { height: 250svh; } .hero-stage { min-height: 480px; } }
+@media (prefers-reduced-motion: reduce) {
+  .hero-pin-wrap { height: auto; }
+  .hero-stage { position: relative; height: 560px; }
+}
+
+/* Ticker strip under the hero: 60px/s seamless, pauses on hover. */
+.ticker { overflow: hidden; border-block: 3px solid var(--color-night-500); background: var(--color-night-700); padding: 10px 0; }
+.ticker-track { display: flex; width: max-content; animation: ticker-scroll 36s linear infinite; font-family: var(--font-jetbrains); font-size: 13px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--color-ink-dim); white-space: nowrap; }
+.ticker:hover .ticker-track { animation-play-state: paused; }
+@keyframes ticker-scroll { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+
+/* Spark counter bump when a spark is collected. */
+@keyframes counter-bump { 0% { transform: scale(1); } 40% { transform: scale(1.35); } 100% { transform: scale(1); } }
+.counter-bump { display: inline-block; animation: counter-bump 260ms cubic-bezier(.2,.8,.2,1); }
+
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
