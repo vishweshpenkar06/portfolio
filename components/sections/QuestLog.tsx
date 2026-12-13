@@ -15,14 +15,16 @@ export default function QuestLog() {
   const count = done.filter(Boolean).length;
 
   const toggle = (i: number) => {
-    setDone((prev) => {
-      const next = [...prev];
-      next[i] = !next[i];
-      const c = next.filter(Boolean).length;
-      if (c === 4) queueMicrotask(() => showToast("Quest log complete — that's how I build."));
-      return next;
-    });
-    sfx.open(soundOn);
+    const next = [...done];
+    next[i] = !next[i];
+    setDone(next);
+    const c = next.filter(Boolean).length;
+    if (next[i]) sfx.quest(soundOn, true);
+    else sfx.quest(soundOn, false);
+    if (c === 4) {
+      sfx.fanfare(soundOn);
+      showToast("Quest log complete — that's how I build.");
+    }
   };
 
   return (

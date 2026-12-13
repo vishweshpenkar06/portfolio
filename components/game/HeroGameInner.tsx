@@ -33,7 +33,7 @@ export default function HeroGameInner({ children }: { children: ReactNode }) {
     const st = {
       t: 0, bitX: 100, prevBitX: 100, camX: 0, face: 1 as 1 | -1,
       jumpY: 0, vy: 0, grounded: true, squashUntil: 0,
-      lastChange: performance.now() / 1000, particles: [] as Particle[], stepAcc: 0,
+      lastChange: performance.now() / 1000, particles: [] as Particle[], stepAcc: 0, stepAlt: false,
       collectedSet: new Set<string>(collectedRef.current),
     };
 
@@ -200,6 +200,8 @@ export default function HeroGameInner({ children }: { children: ReactNode }) {
         st.stepAcc = (st.stepAcc ?? 0) + dt;
         if (st.stepAcc > 0.16) {
           spawnDust(st.bitX - st.camX - st.face * 14, groundYOf());
+          st.stepAlt = !st.stepAlt;
+          sfx.step(soundRef.current, st.stepAlt);
           st.stepAcc = 0;
         }
       }

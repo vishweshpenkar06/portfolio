@@ -29,7 +29,7 @@ export default function ArcadeGrid() {
     setCurrent(p);
     setTab(p.measured ? "measured" : p.how ? "build" : "problem");
     setBuildParam(p.slug);
-    sfx.open(soundOn);
+    sfx.crt(soundOn);
     dialogRef.current?.showModal();
   }, [soundOn]);
 

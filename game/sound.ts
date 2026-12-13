@@ -47,4 +47,30 @@ export const sfx = {
     if (!enabled) return;
     tone(180, 90, 0.08, "triangle");
   },
+  /** Alternating footstep ticks synced to walk frames (P12). */
+  step(enabled: boolean, alt: boolean) {
+    if (!enabled) return;
+    tone(alt ? 210 : 170, alt ? 130 : 100, 0.05, "triangle");
+  },
+  /** CRT power-on zap for the dialog (P12). */
+  crt(enabled: boolean) {
+    if (!enabled) return;
+    tone(120, 1400, 0.16, "square");
+    tone(900, 1500, 0.1, "triangle", 0.08);
+  },
+  /** Quest toggle: rising two-note on complete, falling blip on undo. */
+  quest(enabled: boolean, completed: boolean) {
+    if (!enabled) return;
+    if (completed) {
+      tone(660, 660, 0.08);
+      tone(990, 990, 0.12, "square", 0.08);
+    } else {
+      tone(520, 330, 0.12, "triangle");
+    }
+  },
+  /** All-quests-complete fanfare arpeggio. */
+  fanfare(enabled: boolean) {
+    if (!enabled) return;
+    [523, 659, 784, 1046].forEach((f, i) => tone(f, f, 0.14, "square", i * 0.09));
+  },
 };
