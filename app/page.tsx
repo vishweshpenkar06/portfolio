@@ -7,6 +7,7 @@ import Process from "@/components/sections/Process";
 import Contact from "@/components/sections/Contact";
 import Faq from "@/components/sections/Faq";
 import LevelSection from "@/components/sections/LevelSection";
+import Guestbook from "@/components/sections/Guestbook";
 import TopBar from "@/components/ui/TopBar";
 import ProgressRail from "@/components/ui/ProgressRail";
 import Reveal from "@/components/ui/Reveal";
@@ -40,6 +41,8 @@ export default function Home() {
         <Process />
         <DividerBit />
         <Faq />
+        <DividerBit />
+        <Guestbook />
         <DividerBit />
         <Contact />
       </main>
