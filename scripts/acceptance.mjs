@@ -329,6 +329,30 @@ await rmContext.close();
   check("skill tree: no clipped labels + pgvector→RepoPrism", res.clipped === 0 && /REPOPRISM/.test(res.live), `clipped=${res.clipped} live="${res.live.slice(0, 40)}"`);
 }
 
+
+// 16. Terminal: backtick opens, `projects` lists builds, Esc closes — then ? shortcuts overlay
+{
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await page.waitForTimeout(600);
+  await page.keyboard.press("`");
+  await page.waitForTimeout(500);
+  const termOpen = await page.evaluate(() => !!document.querySelector("#terminal-input"));
+  if (termOpen) {
+    await page.locator("#terminal-input").fill("projects");
+    await page.locator("#terminal-input").press("Enter");
+    await page.waitForTimeout(500);
+  }
+  const termText = await page.evaluate(() => document.querySelector('[aria-label="Night Build terminal"]')?.innerText || "");
+  await page.keyboard.press("Escape");
+  await page.waitForTimeout(400);
+  const termClosed = await page.evaluate(() => !document.querySelector("#terminal-input"));
+  await page.keyboard.press("?");
+  await page.waitForTimeout(500);
+  const helpOpen = await page.evaluate(() => document.body.innerText.includes("Keyboard shortcuts"));
+  await page.keyboard.press("Escape");
+  check("terminal + shortcuts overlay", termOpen && /mcpilot/i.test(termText) && termClosed && helpOpen, `term=${termOpen} out=${/mcpilot/i.test(termText)} closed=${termClosed} help=${helpOpen}`);
+}
+
 // 1. Console errors anywhere
 check("no console errors", errors.length === 0, errors.slice(0, 3).join(" | ") || "0 errors");
 

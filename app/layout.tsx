@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Pixelify_Sans, Figtree, JetBrains_Mono, Caveat } from "next/font/google";
 import "./globals.css";
 
@@ -10,8 +10,13 @@ const caveat = Caveat({ subsets: ["latin"], weight: ["600"], variable: "--font-h
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://github.com/vishweshpenkar06/portfolio";
 
+export const viewport: Viewport = {
+  themeColor: "#2A2142",
+}
+
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
+  manifest: "/manifest.webmanifest",
   title: "Vishwesh Penkar · AI/ML and Full-Stack Projects",
   description:
     "Playable night-skyline portfolio of Vishwesh Penkar: fine-tuned LLM tool routing, a from-scratch HNSW index, cited RAG, and full-stack products — measured, not marketed.",

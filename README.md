@@ -47,12 +47,26 @@ host works. On Vercel:
 
 ## Play
 
-- **Scroll** — the whole portfolio reads top-to-bottom without touching the game.
-- **Walk** — click/tap the rooftop to focus it, then `←` `→` / `A` `D` to walk,
-  `Space` to jump, `E` / `Enter` to enter a glowing doorway, `Esc` to release focus.
-  On touch devices use the on-screen `◀ ▶ ▲` buttons.
-- **Sparks** — 24 sparks total (6 on the rooftop, 18 beside section titles).
-  Collecting all 24 fires a burst. Nothing is locked behind sparks.
+- **Scroll-walk hero** — the pinned night-rooftop scene: scrolling walks Bit past
+  neon billboards for each district; `Space`/click jumps; arrow keys scroll while the
+  stage is focused; billboards and the **Skip the walk** button jump to sections.
+- **Sparks Run** — a playable platformer level (plus the harder **Neon District**
+  with moving platforms, wind, and a secret spark): gaps, steam hazards, checkpoints,
+  bonkable pigeons, a boss-pigeon gate, ghost replay of your best run, daily seeded course.
+- **Sparks** — 24 total (12 along the hero route, 12 beside section titles).
+  Collecting all 24 fires fireworks. Achievements toast for first spark, cabinet
+  tourist, night owl, pigeon bonk — and yes, the Konami code does something.
+- **Terminal** — press `` ` `` (backtick) anywhere: `projects`, `skills`, `open mcpilot`,
+  `goto play`, `sudo hire-me`… `?` shows every shortcut; `⌘K` searches everything.
+- **Chat with Bit** — the round button bottom-right: a walkie-talkie that answers
+  from this site's own facts.
+- **Guestbook** — leave a note; it lives only in your browser (labeled as such).
+- **Weather** — Rain toggle in the hero (streaks + splashes); the cursor is a flashlight.
+- **Sound** — off by default (top bar). Footsteps, CRT dialog power-on, quest fanfares,
+  and an ambient synth pad that shifts night→dawn as you scroll the hero.
+
+Everything also works by plain scrolling/tapping: no interaction is ever required
+to read the portfolio, and reduced-motion / Animations-off renders still scenes.
 
 ## Structure
 

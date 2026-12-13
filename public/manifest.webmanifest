@@ -1,0 +1,12 @@
+{
+  "name": "Night Build — Vishwesh Penkar",
+  "short_name": "Night Build",
+  "description": "Playable night-skyline portfolio of Vishwesh Penkar: AI/ML and full-stack projects, measured.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0F1226",
+  "theme_color": "#2A2142",
+  "icons": [
+    { "src": "/icon.png", "sizes": "64x64", "type": "image/png" }
+  ]
+}
