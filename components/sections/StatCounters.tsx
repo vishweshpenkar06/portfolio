@@ -34,7 +34,7 @@ export default function StatCounters() {
   return (
     <div ref={ref} className="mt-10 grid grid-cols-2 gap-4 lg:grid-cols-4">
       {STATS.map((s, i) => (
-        <div key={s.label} className="px-box bg-[#FFF7E6] p-4 text-center" data-reveal style={{ transitionDelay: `${i * 90}ms` }}>
+        <div key={s.label} className="px-box bg-[#FFF7E6] p-4 text-center">
           <CountUp value={s.value} suffix={s.suffix} active={shown} />
           <p className="mt-1 font-[family-name:var(--font-jetbrains)] text-[11px] uppercase tracking-[0.06em] text-[#15111F]/65">{s.label}</p>
         </div>

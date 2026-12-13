@@ -27,8 +27,8 @@ export default function Operator() {
             <p className="mt-4 rotate-[-2deg] font-[family-name:var(--font-hand)] text-[22px] leading-tight text-[#15111F]/70" aria-hidden="true">that's Bit — my first employee ↙</p>
           </aside>
           <div className="space-y-5 text-[17px] leading-[1.65]">
-            <p data-reveal className="first-letter:float-left first-letter:mr-3 first-letter:font-[family-name:var(--font-pixelify)] first-letter:text-[64px] first-letter:leading-[0.8] first-letter:text-[#2A2142]">I&apos;m a third-year B.E. student in Computer Science (AI &amp; ML) at Saraswati College of Engineering, Navi Mumbai. I like building things end to end: the model or algorithm, the API around it, and the interface people actually touch.</p>
-            <p data-reveal style={{ transitionDelay: "160ms" }}>My recent work includes fine-tuning a small model for tool routing, writing a vector search index from scratch in Java, and building a retrieval service that cites its sources.</p>
+            <p className="first-letter:float-left first-letter:mr-3 first-letter:font-[family-name:var(--font-pixelify)] first-letter:text-[64px] first-letter:leading-[0.8] first-letter:text-[#2A2142]">I&apos;m a third-year B.E. student in Computer Science (AI &amp; ML) at Saraswati College of Engineering, Navi Mumbai. I like building things end to end: the model or algorithm, the API around it, and the interface people actually touch.</p>
+            <p>My recent work includes fine-tuning a small model for tool routing, writing a vector search index from scratch in Java, and building a retrieval service that cites its sources.</p>
             <p className="font-[family-name:var(--font-jetbrains)] text-[13px] uppercase tracking-[0.06em] text-[#15111F]/60">Education: B.E. Computer Science (AI &amp; ML), Saraswati College of Engineering. Expected 2028.</p>
           </div>
         </div>

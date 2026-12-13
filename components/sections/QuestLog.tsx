@@ -45,7 +45,7 @@ export default function QuestLog() {
               aria-pressed={done[i]}
               className={`flex w-full items-center gap-4 border-[3px] p-4 text-left transition-colors md:p-5 ${done[i] ? "border-[#74C48C] bg-[#74C48C]/15" : "border-[#FFF7E6]/40 bg-[#15111F]/40 hover:border-[#FFF7E6]"}`}
             >
-              <span className={`grid h-11 w-11 shrink-0 place-items-center border-[3px] font-[family-name:var(--font-pixelify)] text-[16px] ${done[i] ? "border-[#74C48C] bg-[#74C48C] text-[#15111F]" : "border-[#FFF7E6]/60 text-[#FFF7E6]"}`} aria-hidden="true">
+              <span key={done[i] ? "done" : "todo"} className={`grid h-11 w-11 shrink-0 place-items-center border-[3px] font-[family-name:var(--font-pixelify)] text-[16px] ${done[i] ? "stamp-pop border-[#74C48C] bg-[#74C48C] text-[#15111F]" : "border-[#FFF7E6]/60 text-[#FFF7E6]"}`} aria-hidden="true">
                 {done[i] ? "✓" : i + 1}
               </span>
               <span className="min-w-0 flex-1">

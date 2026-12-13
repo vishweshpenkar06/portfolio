@@ -34,7 +34,7 @@ export default function Faq() {
         </div>
         <div className="mt-10 space-y-4">
           {FAQS.map((f, i) => (
-            <details key={f.q} className="px-box group bg-[#F3DFBC] p-5" data-reveal style={{ transitionDelay: `${i * 70}ms` }}>
+            <details key={f.q} className="px-box group bg-[#F3DFBC] p-5">
               <summary className="flex min-h-[44px] cursor-pointer list-none items-center justify-between gap-4 font-[family-name:var(--font-pixelify)] text-[20px] leading-tight [&::-webkit-details-marker]:hidden">
                 {f.q}
                 <span aria-hidden="true" className="text-2xl transition-transform duration-300 group-open:rotate-45">+</span>

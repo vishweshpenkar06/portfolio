@@ -160,6 +160,8 @@ html.reveal-armed [data-reveal].in { opacity: 1; transform: none; transition: op
 /* Spark counter bump when a spark is collected. */
 @keyframes counter-bump { 0% { transform: scale(1); } 40% { transform: scale(1.35); } 100% { transform: scale(1); } }
 .counter-bump { display: inline-block; animation: counter-bump 260ms cubic-bezier(.2,.8,.2,1); }
+@keyframes stamp-pop { 0% { transform: scale(1.7) rotate(-10deg); } 100% { transform: none; } }
+.stamp-pop { animation: stamp-pop 260ms cubic-bezier(.2,.8,.2,1); }
 
 /* Animations toggle OFF (top bar) — overrides system setting, stills CSS motion. */
 html[data-animations="off"] .hero-pin-wrap { height: auto; }
