@@ -7,7 +7,7 @@ const STATS = [
   { value: 8, suffix: "", label: "Featured builds" },
   { value: 500, suffix: "", label: "Locked eval cases (MCPilot)" },
   { value: 353, suffix: "K+", label: "Cutoff rows (CampusScope)" },
-  { value: 6, suffix: "", label: "Side quests shipped" },
+  { value: 9, suffix: "", label: "Side quests shipped" },
 ];
 
 export default function StatCounters() {

@@ -2,9 +2,9 @@ import { describe, expect, it } from "vitest";
 import { featured, projects, sideQuests, SPARK_TOTAL, site } from "@/content/site";
 
 describe("content integrity", () => {
-  it("has 8 featured + 6 side projects with unique slugs", () => {
+  it("has 8 featured + 9 side projects with unique slugs", () => {
     expect(featured).toHaveLength(8);
-    expect(sideQuests).toHaveLength(6);
+    expect(sideQuests).toHaveLength(9);
     expect(new Set(projects.map((p) => p.slug)).size).toBe(projects.length);
   });
 
