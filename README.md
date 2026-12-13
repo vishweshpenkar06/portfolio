@@ -1,5 +1,9 @@
 # Night Build — Vishwesh Penkar's portfolio
 
+**▶ Live site: https://portfolio-vishweshpenkar25-5385s-projects.vercel.app**
+
+[![Deploy to Vercel](https://img.shields.io/badge/Deployed%20on-Vercel-000000?style=for-the-badge&logo=vercel)](https://portfolio-vishweshpenkar25-5385s-projects.vercel.app)
+
 A playable night-skyline portfolio: a small robot named **Bit** walks the rooftops of
 Navi Mumbai collecting sparks that power each section, and the page ends at sunrise.
 Built with Next.js (App Router, static export), Tailwind CSS v4, and a hand-written
