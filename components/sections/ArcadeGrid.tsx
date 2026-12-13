@@ -71,6 +71,11 @@ export default function ArcadeGrid() {
         {featured.map((p, i) => (
           <article
             key={p.slug}
+            onMouseMove={(e) => {
+              const rect = e.currentTarget.getBoundingClientRect();
+              e.currentTarget.style.setProperty("--mx", `${(((e.clientX - rect.left) / rect.width) * 100).toFixed(1)}%`);
+              e.currentTarget.style.setProperty("--my", `${(((e.clientY - rect.top) / rect.height) * 100).toFixed(1)}%`);
+            }}
             className={`cabinet group relative text-left ${i === 0 || i === 7 ? "xl:col-span-2" : ""} ${i % 2 === 1 ? "xl:mt-10" : ""}`}
             style={{ clipPath: ["polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 0 100%)", "polygon(14px 0, 100% 0, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0 100%, 0 14px)", "polygon(0 0, 100% 0, 100% 100%, 14px 100%, 0 calc(100% - 14px))", "polygon(0 14px, 14px 0, 100% 0, 100% 100%, 0 100%)"][i % 4], transitionDelay: `${i * 80}ms` }}
             data-build-card={p.slug}
@@ -102,6 +107,7 @@ export default function ArcadeGrid() {
                   </span>
                 )}
                 <span className="pointer-events-none absolute inset-0 opacity-60" style={{ background: "repeating-linear-gradient(0deg, transparent 0 3px, rgba(0,0,0,0.22) 3px 4px)" }} aria-hidden="true" />
+                <span className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-300 group-hover:opacity-100" style={{ background: "radial-gradient(220px circle at var(--mx, 50%) var(--my, 50%), rgba(255,255,255,0.16), transparent 65%)" }} aria-hidden="true" />
                 <span className="pointer-events-none absolute inset-0" style={{ background: "linear-gradient(115deg, transparent 30%, rgba(255,255,255,0.10) 45%, transparent 60%)" }} aria-hidden="true" />
                 <span className="absolute inset-0 grid place-items-center bg-[#15111F]/45 opacity-0 transition-opacity duration-300 group-hover:opacity-100">
                   <span className="px-box bg-[#FFF7E6] px-3 py-1.5 font-[family-name:var(--font-pixelify)] text-[14px] text-[#15111F]">▶ PLAY</span>
