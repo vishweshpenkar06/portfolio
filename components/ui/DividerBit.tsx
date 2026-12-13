@@ -6,12 +6,13 @@ import { subscribe } from "@/game/scheduler";
 import { useSparks } from "./SparkContext";
 
 /**
- * A small Bit walks along the bottom of a district divider when it scrolls
- * into view (FIX_SPEC Phase 3) — driven by the shared scheduler (Phase 4).
+ * A small Bit continuously strolls along each district divider (P16):
+ * ping-pongs left→right→left with a short pause at each end, turning
+ * around (flipped sprite) instead of stopping after one lap.
+ * Cycle: 3.2s walk → 0.4s pause → 3.2s walk back → 0.4s pause = 7.2s loop.
  */
 export default function DividerBit() {
   const ref = useRef<HTMLCanvasElement>(null);
-  const doneRef = useRef(false);
   const { animationsOn } = useSparks();
 
   useEffect(() => {
@@ -21,7 +22,7 @@ export default function DividerBit() {
     if (!ctx) return;
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches || !animationsOn;
 
-    const drawFrame = (prog: number, t: number) => {
+    const drawFrame = (prog: number, t: number, face: 1 | -1, walking: boolean) => {
       const W = c.clientWidth, H = c.clientHeight;
       if (!W) return;
       ctx.clearRect(0, 0, W, H);
@@ -29,11 +30,10 @@ export default function DividerBit() {
       ctx.fillRect(0, H - 6, W, 3);
       const px = 2;
       const x = 12 + prog * (W - 24);
-      const walking = prog > 0 && prog < 1;
       const pose = walking
         ? (["walk0", "walk1", "walk2", "walk3"] as const)[Math.floor(t * 8) % 4]
         : "idle0";
-      drawBit(ctx, pose, x, H - 6, px, 1);
+      drawBit(ctx, pose, x, H - 6, px, face);
     };
 
     const resize = () => {
@@ -44,19 +44,29 @@ export default function DividerBit() {
       ctx.imageSmoothingEnabled = false;
     };
     resize();
-    drawFrame(reduced ? 1 : 0, 0);
+    drawFrame(reduced ? 1 : 0, 0, 1, false);
     if (reduced) return;
 
-    doneRef.current = false;
     let startT: number | null = null;
     const unsub = subscribe(c, (t) => {
-      if (doneRef.current) return;
       if (startT === null) startT = t;
-      const prog = Math.min(1, (t - startT) / 3.2);
-      drawFrame(prog, t);
-      if (prog >= 1) doneRef.current = true;
+      const elapsed = t - startT;
+      const cycle = elapsed % 7.2;
+      if (cycle < 3.2) {
+        // walking right
+        drawFrame(cycle / 3.2, t, 1, true);
+      } else if (cycle < 3.6) {
+        // pause at right end
+        drawFrame(1, t, 1, false);
+      } else if (cycle < 6.8) {
+        // walking back left
+        drawFrame(1 - (cycle - 3.6) / 3.2, t, -1, true);
+      } else {
+        // pause at left end
+        drawFrame(0, t, -1, false);
+      }
     });
-    const ro = new ResizeObserver(() => { resize(); drawFrame(doneRef.current ? 1 : 0, 0); });
+    const ro = new ResizeObserver(() => { resize(); drawFrame(0, 0, 1, false); });
     ro.observe(c);
     return () => { unsub(); ro.disconnect(); };
   }, [animationsOn]);
