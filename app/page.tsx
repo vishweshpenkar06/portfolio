@@ -13,6 +13,7 @@ import Reveal from "@/components/ui/Reveal";
 import { SparkProvider, Toast } from "@/components/ui/SparkContext";
 import BootScreen from "@/components/ui/BootScreen";
 import BitChat from "@/components/ui/BitChat";
+import CommandPalette from "@/components/ui/CommandPalette";
 import DividerBit from "@/components/ui/DividerBit";
 
 export const dynamic = "force-static";
@@ -44,6 +45,7 @@ export default function Home() {
       </main>
       <Toast />
       <BitChat />
+      <CommandPalette />
     </SparkProvider>
   );
 }

@@ -102,6 +102,14 @@ export default function TopBar() {
             >
               Animations: {animationsOn ? "on" : "off"}
             </button>
+            <button
+              type="button"
+              aria-label="Open command palette"
+              onClick={() => window.dispatchEvent(new KeyboardEvent("keydown", { key: "k", ctrlKey: true, bubbles: true }))}
+              className="hidden sm:inline-flex min-h-[44px] items-center border-[3px] border-[#2F3670] bg-[#1B2045] px-2.5 font-[family-name:var(--font-jetbrains)] text-[12px] text-[#5CC8FF]"
+            >
+              ⌘K
+            </button>
             <a href={site.resumeUrl} target="_blank" rel="noreferrer" className="btn-pixel hidden sm:inline-flex !min-h-[44px]">
               Resume ↓
             </a>

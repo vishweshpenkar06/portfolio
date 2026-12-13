@@ -22,7 +22,10 @@ export default function ArcadeGrid() {
   const [current, setCurrent] = useState<Project | null>(null);
   type DialogTab = "problem" | "build" | "measured";
   const [tab, setTab] = useState<DialogTab>("build");
-  const { soundOn, unlock } = useSparks();
+  const { soundOn, unlock, showToast } = useSparks();
+  const CATS: Record<string, string> = { mcpilot: "AI/ML", hnswforge: "Systems", repoprism: "AI/ML", appforge: "Web", campusscope: "Web", "tiny-search-engine": "Systems", meetingmind: "AI/ML", dinesense: "Web" };
+  const [filter, setFilter] = useState<string>("All");
+  const visible = featured.filter((p) => filter === "All" || CATS[p.slug] === filter);
   const openedRef = useRef<Set<string>>(new Set());
 
   const open = useCallback((p: Project, trigger?: HTMLElement | null) => {
@@ -70,8 +73,22 @@ export default function ArcadeGrid() {
 
   return (
     <>
+      <div className="mb-8 flex flex-wrap gap-2" role="group" aria-label="Filter builds by category">
+        {["All", "AI/ML", "Systems", "Web"].map((c) => (
+          <button
+            key={c}
+            type="button"
+            aria-pressed={filter === c}
+            onClick={() => setFilter(c)}
+            className={`min-h-[40px] border-[3px] border-[#15111F] px-3.5 py-1.5 font-[family-name:var(--font-pixelify)] text-[15px] transition-colors ${filter === c ? "bg-[#F8CC47] text-[#15111F]" : "bg-[#FFF7E6] text-[#15111F] hover:bg-[#F3DFBC]"}`}
+          >
+            {c}
+          </button>
+        ))}
+        <p className="ml-auto hidden self-center font-[family-name:var(--font-jetbrains)] text-[11px] uppercase tracking-[0.06em] text-[#B9AEE6] md:block">⌘K to search everything</p>
+      </div>
       <div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-4">
-        {featured.map((p, i) => (
+        {visible.map((p, vi) => { const i = featured.findIndex((x) => x.slug === p.slug); return (
           <article
             key={p.slug}
             onMouseMove={(e) => {
@@ -132,7 +149,9 @@ export default function ArcadeGrid() {
               </div>
             </div>
           </article>
-        ))}
+        );
+        })}
+          {filter === "All" && (
           <a
             href="https://github.com/vishweshpenkar06?tab=repositories"
             target="_blank" rel="noreferrer"
@@ -142,6 +161,7 @@ export default function ArcadeGrid() {
             <span className="font-[family-name:var(--font-pixelify)] text-[26px] leading-tight">Every cabinet.<br />24 repositories.</span>
             <span className="font-[family-name:var(--font-jetbrains)] text-[13px] uppercase tracking-[0.06em] text-[#B9AEE6]">The full arcade on GitHub ↗</span>
           </a>
+          )}
       </div>
 
       <dialog
@@ -201,6 +221,16 @@ export default function ArcadeGrid() {
               </ul>
               <div className="mt-8 flex flex-wrap items-center gap-3">
                 <a className="px-box bg-[#15111F] px-5 py-2.5 font-[family-name:var(--font-pixelify)] text-[16px] text-[#FFF7E6]" href={current.repoUrl} target="_blank" rel="noreferrer">Code ↗</a>
+                <button
+                  type="button"
+                  onClick={async () => {
+                    try { await navigator.clipboard.writeText(`git clone ${current.repoUrl}`); showToast("Clone command copied"); }
+                    catch { showToast(current.repoUrl); }
+                  }}
+                  className="px-box bg-[#FFF7E6] px-4 py-2.5 font-[family-name:var(--font-jetbrains)] text-[13px] text-[#15111F]"
+                >
+                  ⧉ git clone
+                </button>
                 {current.demoUrl && (
                   <a className="px-box bg-[#FFF7E6] px-5 py-2.5 font-[family-name:var(--font-pixelify)] text-[16px] text-[#15111F]" href={current.demoUrl} target="_blank" rel="noreferrer">
                     <span className="mr-2 inline-block h-2.5 w-2.5 bg-[#2F7A5B]" aria-hidden="true" />Live demo ↗
