@@ -1,0 +1,60 @@
+# P0 Art Audit — why the build reads AI-generated (2026-12-13)
+
+Evidence: `docs/audit/*.jpg` (1920×1080 captures: hero 0%, hero 50%, builds, operator,
+kit, process, contact) + DOM measurements. Scores 0–10 per rubric (10 = indistinguishable
+from a hand-art-directed template piece).
+
+## Measured uniformity (the core tell)
+
+| Signal | Measurement | Verdict |
+|---|---|---|
+| Cartridge cards | all 8 exactly **272×497** | Perfect grid = machine-made |
+| Section headings | all 7 exactly **96px**, same label→title→sparks header | No editorial rhythm |
+| Mono tracked labels | 28 occurrences | Eyebrow spam |
+| Card treatments | 18× same border+hard-shadow recipe | One component, copy-pasted |
+| Hero mid-frame | 16KB JPEG vs 37KB at start | World empties out mid-scroll |
+| Reveal system | 10× same fade-up | Generic entrance everywhere |
+
+## Rubric scores
+
+| Category | Score | Evidence |
+|---|---|---|
+| Hero scene craft | 4/10 | Flat rect buildings, ellipse moon, sparse mid-world; start frame is the only dense one |
+| Vignette scenes | 5/10 | Filled compositions now, but single-colour shapes, no shading/texture/cameos |
+| Layout composition | 4/10 | Identical grids, centered symmetry, uniform 160px padding, no asymmetry |
+| Typography | 5/10 | Strong scale, but every heading identical treatment; label spam |
+| Motion | 6/10 | Scroll-walk + scheduler are genuinely good; everything else is uniform fade-up |
+| Texture/material | 2/10 | Zero grain, dither, wear, or surface variation anywhere |
+| **Overall** | **4.2/10** | Competent template-clone; not yet hand-crafted |
+
+## Art bible for P1–P6 (locked at P0 gate)
+
+**Tokens** (unchanged): plum `#2A2142`, paper `#FFF7E6`, sand `#F3DFBC`, ink `#15111F`,
+sun `#F8CC47`, mint `#74C48C`, lilac `#B9AEE6`, night ramp `#0F1226→#2F3670`.
+Type: Pixelify Sans display / Figtree body / JetBrains Mono data-only.
+
+**Texture recipes**
+- Sky: banded dither gradient (3px scan bands, two alternating shades)
+- Buildings: two-tone faces (lit side / shadow side), roof clutter silhouettes
+- Paper sections: SVG-noise grain at 4–6% opacity
+- Screens: scanline overlay + diagonal glass glare + vignette darkening
+- Cards: worn corner (one corner clipped differently per card via nth-child)
+
+**Composition rules**
+- Break every grid once: Arcade gets a wide feature cartridge + staggered offsets;
+  Player gets a rotated collage ID card; Toolbelt becomes shelves; Party a filmstrip row
+- Section padding varies by intent (160 hero-adjacent / 120 content / 96 compact)
+- Headings: max 2 with eyebrow labels; others integrate labels into HUD/data contexts
+- Handwritten Caveat margin notes (max 1 per section) with arrow glyphs — designer marks
+- Sparks beside titles: dimmed to 35% until hover/focus (diegetic, not decorative spam)
+
+**Motion rules**
+- One orchestrated moment: the pinned scroll-walk. Everything else answers an action
+- Remove generic fade-up from Toolbelt/FAQ/Party (keep Arcade rise + ID flip only)
+- Divider Bit walks synced to scroll velocity, not fixed timer
+
+## Phase targets
+P1 hero density (mid-frame JPEG weight ≥ start frame), P2 vignette dioramas with
+characters/shading, P3 asymmetric layouts, P4 typography quieting, P5 bespoke motion,
+P6 texture pass, P7 acceptance/Lighthouse/3 look-rounds. Each phase gated on
+screenshots + commit/push to `main`.
