@@ -121,6 +121,22 @@ export function SparkProvider({ children }: { children: ReactNode }) {
     return () => { cancelled = true; };
   }, [ambientOn, soundOn]);
 
+  // Pad progression: night→dawn root shift across the hero pin scroll (P31).
+  useEffect(() => {
+    if (!ambientOn || !soundOn) return;
+    let raf = 0;
+    const onScroll = () => {
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(() => {
+        const p = Math.min(1, window.scrollY / (window.innerHeight * 2.8));
+        import("@/game/sound").then((m) => m.sfx.setPadShift(p));
+      });
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    onScroll();
+    return () => { window.removeEventListener("scroll", onScroll); cancelAnimationFrame(raf); };
+  }, [ambientOn, soundOn]);
+
   const value = useMemo<SparkState>(
     () => ({ count: collected.size, collected, collect, soundOn, setSoundOn, animationsOn, toggleAnimations, toast, showToast, achievements, unlock, rainOn, toggleRain, ambientOn, toggleAmbient }),
     [collected, collect, soundOn, animationsOn, toggleAnimations, toast, showToast, achievements, unlock, rainOn, toggleRain, ambientOn, toggleAmbient],

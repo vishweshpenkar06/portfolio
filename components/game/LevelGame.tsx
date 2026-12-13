@@ -254,7 +254,9 @@ export default function LevelGame({ levelId = "1" }: { levelId?: "1" | "2" | "da
           if (st.stepAcc > 0.16) {
             st.particles.push({ x: p.x - p.face * 12, y: p.y - 2, vx: -p.face * 26, vy: -16, life: 0.4, col: "#B9B6D6", size: 4 });
             st.stepAlt = !st.stepAlt;
-            sfx.step(soundRef.current, st.stepAlt);
+            const under = platforms().find((pl) => Math.abs(pl.top - p.y) < 4 && p.x >= pl.x1 - 6 && p.x <= pl.x2 + 6);
+            const surface = under?.movingIdx !== undefined ? "wood" : under && under.top < gy - 4 ? "metal" : "concrete";
+            sfx.step(soundRef.current, st.stepAlt, surface);
             st.stepAcc = 0;
           }
         }
