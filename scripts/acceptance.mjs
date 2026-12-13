@@ -283,6 +283,52 @@ await rmContext.close();
   check("rain toggle flips aria-pressed", res.found && res.before !== res.after, JSON.stringify(res));
 }
 
+
+// 14. Level 2: switch tab, start, first spark collects on foot
+{
+  await page.evaluate(() => {
+    [...document.querySelectorAll("button")].find((b) => b.innerText.includes("Neon District"))?.click();
+  });
+  await page.waitForTimeout(1100);
+  const res = await page.evaluate(async () => {
+    const stage = document.querySelector('section#play [role="application"]');
+    if (!stage) return { err: "no stage" };
+    stage.focus();
+    stage.scrollIntoView({ behavior: "instant", block: "center" });
+    await new Promise((r) => setTimeout(r, 500));
+    const kd = (k) => stage.dispatchEvent(new KeyboardEvent("keydown", { key: k, bubbles: true, cancelable: true }));
+    const ku = (k) => stage.dispatchEvent(new KeyboardEvent("keyup", { key: k, bubbles: true, cancelable: true }));
+    kd(" ");
+    await new Promise((r) => setTimeout(r, 150));
+    ku(" ");
+    kd("ArrowRight");
+    await new Promise((r) => setTimeout(r, 1700));
+    ku("ArrowRight");
+    return { sparks: stage.dataset.sparks, bitx: stage.dataset.bitx };
+  });
+  check("level 2: running collects first spark", Number(res.sparks) >= 1, `sparks=${res.sparks} bitx=${res.bitx}`);
+  await page.evaluate(() => {
+    [...document.querySelectorAll("button")].find((b) => b.innerText.includes("Sparks Run") && b.getAttribute("aria-pressed") === "false")?.click();
+  });
+  await page.waitForTimeout(700);
+}
+
+// 15. Skill tree: no truncated labels; pgvector maps to RepoPrism
+{
+  await page.evaluate(() => document.getElementById("kit").scrollIntoView({ behavior: "instant", block: "center" }));
+  await page.waitForTimeout(1200);
+  const res = await page.evaluate(async () => {
+    const texts = [...document.querySelectorAll("#kit svg text")].map((t) => t.textContent || "");
+    const clipped = texts.filter((t) => t.includes("…"));
+    const node = [...document.querySelectorAll('#kit svg g[role="button"]')].find((g) => g.textContent.includes("pgvector"));
+    node?.dispatchEvent(new MouseEvent("mouseover", { bubbles: true }));
+    await new Promise((r) => setTimeout(r, 500));
+    const live = [...document.querySelectorAll("#kit [aria-live]")].map((e) => e.innerText)[0] || "";
+    return { clipped: clipped.length, live };
+  });
+  check("skill tree: no clipped labels + pgvector→RepoPrism", res.clipped === 0 && /REPOPRISM/.test(res.live), `clipped=${res.clipped} live="${res.live.slice(0, 40)}"`);
+}
+
 // 1. Console errors anywhere
 check("no console errors", errors.length === 0, errors.slice(0, 3).join(" | ") || "0 errors");
 

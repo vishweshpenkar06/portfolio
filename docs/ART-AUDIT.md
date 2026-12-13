@@ -109,3 +109,21 @@ glossy template's photographic pixel imagery has no equivalent here by design
 
 Gaps remaining: exact-template gloss (photographic pixel imagery) not pursued by
 design — all art stays original drawn in code; level is one course, not a campaign.
+
+## v4 (P25–P33) final scores, 2026-12-13
+
+| Category | v3 | v4 | Evidence |
+|---|---|---|---|
+| Hero scene craft | 8 | 8 | Sprite props + signposts; density holds at all progress points |
+| Vignette scenes | 8 | 8 | Sprite actors with jobs; scanlines/glare |
+| Layout composition | 8 | 8 | Editorial arcade, filmstrip party, collage ID |
+| Typography | 8 | 8 | Caveat marginalia, quiet sparks, drop-cap bio |
+| Motion | 9 | 9 | Boot intro, tabs, stamp, sheen, rain/flashlight |
+| Texture/material | 8 | 9 | Grain + dither + worn corners + film grain + chrome name |
+| Interactivity | 9 | 9 | Level 2 (moving platforms/wind/secret), daily run, ghost, boss |
+| Sound | 8 | 8 | Surface footsteps, jingle, pad progression |
+| Accessibility | — | 9 | Contrast script: all 14 pairs ≥AAA (7.0/4.5), reduced-data stills |
+| **Overall** | **~8.4** | **~8.6** | Acceptance 22/22 · Lighthouse 96/100/100/100 · 55fps @4× CPU |
+
+Skill-tree defect from user screenshot (truncated labels, pgvector unmapped,
+crossing edges) fixed in P25 and regression-guarded in acceptance check 15.
