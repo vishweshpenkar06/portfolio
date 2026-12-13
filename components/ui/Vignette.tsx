@@ -371,13 +371,21 @@ function draw(slug: string, ctx: CanvasRenderingContext2D, W: number, H: number,
       ctx.beginPath(); ctx.arc(126, 66, 20, 0, Math.PI * 2); ctx.stroke();
       ctx.strokeStyle = frac > 0.85 ? C.alert : C.spark;
       ctx.beginPath(); ctx.arc(126, 66, 20, -Math.PI / 2, -Math.PI / 2 + (1 - frac) * Math.PI * 2); ctx.stroke();
-      r(ctx, 122, 62, 8, 8, C.ink);
+      // clock hands (replace plain center square)
+      ctx.strokeStyle = "#15111F"; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(126, 66); ctx.lineTo(126, 52); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(126, 66); ctx.lineTo(136, 71); ctx.stroke();
+      r(ctx, 123, 63, 6, 6, "#15111F");
       // service bell on counter (left)
       const ringing = ph > 3.3;
       const shake = ringing ? Math.round(Math.sin(t * 30) * 2) : 0;
       r(ctx, 14 + shake, 88, 26, 5, C.line);
-      r(ctx, 18 + shake, 76, 18, 12, C.spark);
-      r(ctx, 24 + shake, 72, 6, 5, C.spark);
+      // bell dome (stepped) + knob + highlight stripe
+      r(ctx, 18 + shake, 84, 18, 4, C.spark);
+      r(ctx, 20 + shake, 80, 14, 4, C.spark);
+      r(ctx, 23 + shake, 76, 8, 4, C.spark);
+      r(ctx, 25 + shake, 73, 4, 3, C.spark);
+      r(ctx, 24 + shake, 81, 3, 5, "#FFF3C4");
       if (ringing) { r(ctx, 8, 64, 3, 8, C.alert); r(ctx, 44, 64, 3, 8, C.alert); }
       // waiter arrives with tray after bell
       if (ph > 2.7) {

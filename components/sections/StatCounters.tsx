@@ -64,7 +64,7 @@ function CountUp({ value, suffix, active }: { value: number; suffix: string; act
     return () => cancelAnimationFrame(raf);
   }, [active, value]);
   return (
-    <p className="font-[family-name:var(--font-pixelify)] text-[clamp(30px,4vw,48px)] leading-none text-[#15111F]">
+    <p className="font-[family-name:var(--font-jetbrains)] font-bold text-[clamp(30px,4vw,48px)] leading-none tracking-tight text-[#15111F]">
       <span className="sr-only">{value}{suffix}</span>
       <span aria-hidden="true">{n}{suffix}</span>
     </p>

@@ -5,6 +5,7 @@ import { featured, repoStats, fmtPushed, githubStats, type Project } from "@/con
 import Vignette from "@/components/ui/Vignette";
 import { useSparks } from "@/components/ui/SparkContext";
 import { sfx } from "@/game/sound";
+import MiniBit from "@/components/ui/MiniBit";
 
 const ACCENTS = ["#74C48C", "#8ED2F2", "#F8CC47", "#F29B38", "#B9AEE6", "#E14B3B", "#4ADE9A", "#5CC8FF"];
 const accentFor = (slug: string) => ACCENTS[Math.abs([...slug].reduce((a, c) => a + c.charCodeAt(0), 0)) % ACCENTS.length];
@@ -195,6 +196,18 @@ export default function ArcadeGrid() {
             data-reveal
           >
             <span className="font-[family-name:var(--font-pixelify)] text-[26px] leading-tight">Every cabinet.<br />24 repositories.</span>
+            <span className="flex items-end gap-5">
+              <MiniBit className="h-20 w-16 [image-rendering:pixelated]" />
+              <span className="font-[family-name:var(--font-jetbrains)] text-[12.5px] leading-[1.9] text-[#FFF7E6]/85">
+                {Object.entries(githubStats.repos)
+                  .filter(([, v]) => v.stars > 0)
+                  .sort((a, b) => b[1].stars - a[1].stars)
+                  .slice(0, 4)
+                  .map(([name, v]) => (
+                    <span key={name} className="block">★ {v.stars} · {name}</span>
+                  ))}
+              </span>
+            </span>
             <span className="font-[family-name:var(--font-jetbrains)] text-[13px] uppercase tracking-[0.06em] text-[#B9AEE6]">The full arcade on GitHub ↗</span>
           </a>
           )}
