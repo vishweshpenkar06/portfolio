@@ -68,7 +68,7 @@ export default function TopBar() {
       >
         <div className="mx-auto flex h-full max-w-[1200px] items-center gap-4 px-5">
           <a href="#top" className="font-[family-name:var(--font-pixelify)] text-[#ffd166] min-h-[44px] inline-flex items-center" aria-label="VP — back to top">VP</a>
-          <nav aria-label="Primary" className="hidden md:flex items-center gap-5">
+          <nav aria-label="Primary" className="hidden lg:flex items-center gap-5">
             {sections.slice(1).map((s) => (
               <a
                 key={s.id}
@@ -98,7 +98,7 @@ export default function TopBar() {
               onClick={toggleAnimations}
               aria-pressed={animationsOn}
               aria-label={`Animations: ${animationsOn ? "on" : "off"}`}
-              className="hidden sm:inline-flex min-h-[44px] items-center border-[3px] border-[#2F3670] bg-[#1B2045] px-2 font-[family-name:var(--font-jetbrains)] text-[12px] uppercase tracking-[0.06em] text-[#5CC8FF]"
+              className="hidden lg:inline-flex min-h-[44px] items-center border-[3px] border-[#2F3670] bg-[#1B2045] px-2 font-[family-name:var(--font-jetbrains)] text-[12px] uppercase tracking-[0.06em] text-[#5CC8FF]"
             >
               Animations: {animationsOn ? "on" : "off"}
             </button>
@@ -108,7 +108,7 @@ export default function TopBar() {
             <button
               ref={triggerRef}
               type="button"
-              className="md:hidden min-h-[44px] min-w-[44px] border-[3px] border-[#2f3670] bg-[#1b2045] text-[#f2f0ff] font-[family-name:var(--font-jetbrains)] text-[13px] uppercase"
+              className="lg:hidden min-h-[44px] min-w-[44px] border-[3px] border-[#2F3670] bg-[#1B2045] text-[#F2F0FF] font-[family-name:var(--font-jetbrains)] text-[13px] uppercase"
               aria-expanded={menuOpen}
               aria-controls="pause-menu"
               onClick={() => setMenuOpen(true)}
@@ -120,7 +120,7 @@ export default function TopBar() {
       </header>
 
       {menuOpen && (
-        <div id="pause-menu" ref={menuRef} role="dialog" aria-modal="true" aria-label="Paused menu" className="fixed inset-0 z-[80] flex flex-col bg-[#0f1226] p-6 md:hidden">
+        <div id="pause-menu" ref={menuRef} role="dialog" aria-modal="true" aria-label="Paused menu" className="fixed inset-0 z-[80] flex flex-col bg-[#0f1226] p-6 lg:hidden">
           <p className="font-[family-name:var(--font-pixelify)] text-[28px] text-[#ffd166]">PAUSED</p>
           <nav aria-label="Mobile" className="mt-8 flex flex-col gap-2">
             {sections.map((s) => (

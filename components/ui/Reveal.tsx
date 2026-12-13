@@ -15,13 +15,18 @@ export default function Reveal() {
     }
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     document.documentElement.classList.add("reveal-armed");
-    const els = Array.from(document.querySelectorAll<HTMLElement>("[data-reveal]"));
+    const els = Array.from(document.querySelectorAll<HTMLElement>("[data-reveal],[data-slide-left]"));
+    const clearTimers: number[] = [];
     const obs = new IntersectionObserver(
       (entries) => {
         for (const e of entries) {
           if (e.isIntersecting) {
-            e.target.classList.add("in");
-            obs.unobserve(e.target);
+            const el = e.target as HTMLElement;
+            el.classList.add("in");
+            obs.unobserve(el);
+            // Clear the stagger delay after the entrance so hover transitions stay instant.
+            const delayMs = parseFloat(el.style.transitionDelay || "0") || 0;
+            clearTimers.push(window.setTimeout(() => { el.style.transitionDelay = ""; }, delayMs + 800));
           }
         }
       },
@@ -41,7 +46,7 @@ export default function Reveal() {
       { threshold: 0.4 },
     );
     stations.forEach((el) => stationObs.observe(el));
-    return () => { obs.disconnect(); stationObs.disconnect(); };
+    return () => { obs.disconnect(); stationObs.disconnect(); clearTimers.forEach(clearTimeout); };
   }, [animationsOn]);
   return null;
 }
