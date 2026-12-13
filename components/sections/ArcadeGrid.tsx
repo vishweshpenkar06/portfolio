@@ -16,6 +16,42 @@ function setBuildParam(slug: string | null) {
   window.history.replaceState(null, "", url);
 }
 
+const ARCHITECTURE: Record<string, string[]> = {
+  mcpilot: ["Request + 12 tools", "Qwen2.5-1.5B · QLoRA", "GGUF decide", "llama.cpp call", "or decline"],
+  hnswforge: ["Vectors", "HNSW graph", "Query", "Top-10 neighbours"],
+  repoprism: ["GitHub docs/issues", "Embeddings", "pgvector + FTS · RRF", "Cited answer"],
+  appforge: ["Idea", "6-stage pipeline", "Zod + auto-repair", "Next + Prisma zip"],
+  campusscope: ["353K cutoff rows", "Percentile match", "Safe · Target · Reach", "Option-form sim"],
+  "tiny-search-engine": ["Crawl + index", "TF-IDF · BM25", "Query", "Ranked results"],
+  meetingmind: ["Recording", "Whisper transcript", "LLM modes", "Summary + actions"],
+  dinesense: ["Table seated", "180s order timer", "Kitchen ticket", "Bill +/UPI"],
+};
+
+const RUN_COMMANDS: Record<string, string> = {
+  mcpilot: "uv sync --extra dev && make test",
+  hnswforge: "./run_benchmarks.sh",
+  dinesense: "docker compose up -d --build",
+  campusscope: "pnpm backtest",
+};
+
+function ArchitectureDiagram({ slug }: { slug: string }) {
+  const steps = ARCHITECTURE[slug];
+  if (!steps) return null;
+  return (
+    <div className="mt-6 max-w-[46rem]">
+      <h5 className="font-[family-name:var(--font-jetbrains)] text-[12px] uppercase tracking-[0.06em] text-[#2F7A5B]">Architecture</h5>
+      <div className="mt-2 flex flex-wrap items-center gap-1.5" aria-label="System architecture flow">
+        {steps.map((st, i) => (
+          <span key={st} className="flex items-center gap-1.5">
+            <span className="border-2 border-[#15111F] bg-[#F3DFBC] px-2 py-1 font-[family-name:var(--font-jetbrains)] text-[12px] text-[#15111F]">{st}</span>
+            {i < steps.length - 1 && <span aria-hidden="true" className="font-[family-name:var(--font-pixelify)] text-[#15111F]/60">→</span>}
+          </span>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 export default function ArcadeGrid() {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const lastTrigger = useRef<HTMLElement | null>(null);
@@ -207,9 +243,28 @@ export default function ArcadeGrid() {
                   <p className="max-w-[46rem] leading-[1.65] text-[#15111F]/75">{current.problem}</p>
                 )}
                 {tab === "build" && current.how && (
-                  <ul className="max-w-[46rem] list-disc space-y-1 pl-5 leading-[1.65] text-[#15111F]/75">
-                    {current.how.map((h) => <li key={h}>{h}</li>)}
-                  </ul>
+                  <>
+                    <ul className="max-w-[46rem] list-disc space-y-1 pl-5 leading-[1.65] text-[#15111F]/75">
+                      {current.how.map((h) => <li key={h}>{h}</li>)}
+                    </ul>
+                    <ArchitectureDiagram slug={current.slug} />
+                    {RUN_COMMANDS[current.slug] && (
+                      <div className="mt-5 flex max-w-[46rem] flex-wrap items-center gap-2">
+                        <code className="border-2 border-[#15111F] bg-[#15111F] px-2.5 py-1.5 font-[family-name:var(--font-jetbrains)] text-[12.5px] text-[#F8CC47]">{RUN_COMMANDS[current.slug]}</code>
+                        <button
+                          type="button"
+                          onClick={async () => {
+                            try { await navigator.clipboard.writeText(RUN_COMMANDS[current.slug]); showToast("Run command copied"); }
+                            catch { showToast(RUN_COMMANDS[current.slug]); }
+                          }}
+                          className="min-h-[36px] border-2 border-[#15111F] bg-[#FFF7E6] px-2.5 py-1 font-[family-name:var(--font-jetbrains)] text-[12px] text-[#15111F]"
+                        >
+                          ⧉ Copy
+                        </button>
+                        <span className="font-[family-name:var(--font-jetbrains)] text-[11px] uppercase tracking-[0.06em] text-[#15111F]/55">from the repo README</span>
+                      </div>
+                    )}
+                  </>
                 )}
                 {tab === "measured" && current.measured && (
                   <p className="max-w-[46rem] leading-[1.65] text-[#15111F]/75">{current.measured}</p>
