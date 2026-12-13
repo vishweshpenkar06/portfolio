@@ -31,7 +31,10 @@ export default function Contact() {
               <CopyEmail />
               <p className="font-[family-name:var(--font-jetbrains)] text-[13px] text-[#15111F]/60">{site.email}</p>
             </div>
-            <MailComposer />
+            <div>
+              <p className="mb-2 rotate-[-1.5deg] font-[family-name:var(--font-hand)] text-[24px] text-[#15111F]/70" aria-hidden="true">no backend, no tracking — it just opens your mail app ↓</p>
+              <MailComposer />
+            </div>
           </div>
         </div>
       </section>

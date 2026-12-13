@@ -24,6 +24,7 @@ export default function Operator() {
               <div><dt className="text-[#15111F]/70">Current level</dt><dd className="mt-1">3rd year</dd></div>
               <div><dt className="text-[#15111F]/70">Status</dt><dd className="mt-1">Open to internships — Summer 2027</dd></div>
             </dl>
+            <p className="mt-4 rotate-[-2deg] font-[family-name:var(--font-hand)] text-[22px] leading-tight text-[#15111F]/70" aria-hidden="true">that's Bit — my first employee ↙</p>
           </aside>
           <div className="space-y-5 text-[17px] leading-[1.65]">
             <p data-reveal className="first-letter:float-left first-letter:mr-3 first-letter:font-[family-name:var(--font-pixelify)] first-letter:text-[64px] first-letter:leading-[0.8] first-letter:text-[#2A2142]">I&apos;m a third-year B.E. student in Computer Science (AI &amp; ML) at Saraswati College of Engineering, Navi Mumbai. I like building things end to end: the model or algorithm, the API around it, and the interface people actually touch.</p>

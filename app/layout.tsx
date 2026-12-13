@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
-import { Pixelify_Sans, Figtree, JetBrains_Mono } from "next/font/google";
+import { Pixelify_Sans, Figtree, JetBrains_Mono, Caveat } from "next/font/google";
 import "./globals.css";
 
 // Template-matched type (redesign): Pixelify Sans display + Figtree body.
 const jersey = Pixelify_Sans({ subsets: ["latin"], weight: ["400", "500", "600", "700"], variable: "--font-pixelify", display: "swap" });
 const plex = Figtree({ subsets: ["latin"], weight: ["400", "500", "600", "700"], variable: "--font-plex", display: "swap" });
 const jetbrains = JetBrains_Mono({ subsets: ["latin"], weight: ["500"], variable: "--font-jetbrains", display: "swap" });
+const caveat = Caveat({ subsets: ["latin"], weight: ["600"], variable: "--font-hand", display: "swap" });
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://github.com/vishweshpenkar06/portfolio";
 
@@ -45,7 +46,7 @@ const personJsonLd = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${jersey.variable} ${plex.variable} ${jetbrains.variable}`}>
+    <html lang="en" className={`${jersey.variable} ${plex.variable} ${jetbrains.variable} ${caveat.variable}`}>
       <body>
         <a className="skip-link" href="#builds">Skip to projects</a>
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(personJsonLd) }} />

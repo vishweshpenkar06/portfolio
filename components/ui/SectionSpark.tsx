@@ -19,7 +19,7 @@ export default function SectionSparks({ sectionId }: { sectionId: string }) {
             aria-pressed={done}
             disabled={done}
             onClick={() => { collect(id); sfx.spark(soundOn); }}
-            className={`min-h-[44px] min-w-[44px] text-[20px] leading-none transition-transform duration-150 ${done ? "text-[#2f3670] scale-90" : "text-[#ffd166] hover:scale-125"}`}
+            className={`min-h-[44px] min-w-[44px] text-[20px] leading-none transition-all duration-150 ${done ? "text-[#2F3670] scale-90" : "text-[#FFD166] opacity-35 hover:scale-125 hover:opacity-100 focus-visible:opacity-100"}`}
           >
             ✦
           </button>
