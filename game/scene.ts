@@ -253,6 +253,13 @@ export function drawScene(ctx: CanvasRenderingContext2D, o: SceneOpts) {
     rect(ctx, tankX + 2, top - 12, 4, 12, C.nearShade); rect(ctx, tankX + 24, top - 12, 4, 12, C.nearShade);
     rect(ctx, tankX, top - 38, 34, 26, C.nearShade);
     rect(ctx, tankX - 3, top - 44, 40, 7, C.roofEdge);
+    // rooftop garden box with flower dots (some buildings)
+    if (b.seed % 2 === 0) {
+      const gx = x + b.w * 0.55;
+      rect(ctx, gx, top - 12, 52, 12, "#5A4A2F");
+      rect(ctx, gx - 3, top - 16, 58, 6, C.signal);
+      for (let fi = 0; fi < 5; fi++) rect(ctx, gx + 4 + fi * 11, top - 20, 5, 5, fi % 2 ? C.spark : C.alert);
+    }
     // dish antenna on some roofs
     if (b.seed % 3 === 0) {
       rect(ctx, x + b.w * 0.66, top - 26, 4, 26, C.nearShade);
@@ -331,6 +338,18 @@ export function drawScene(ctx: CanvasRenderingContext2D, o: SceneOpts) {
     ctx.textAlign = "center"; ctx.textBaseline = "middle";
     ctx.fillText(b.label, x + BILLBOARD_W / 2, signY + BILLBOARD_H / 2);
     ctx.globalAlpha = 1;
+    // wooden finger signpost under the board (diegetic doorway marker)
+    const spX = x + 76, spY = groundY - 96;
+    rect(ctx, spX + 34, spY + 24, 8, 72, C.wood);
+    rect(ctx, spX, spY, 86, 24, C.wood);
+    rect(ctx, spX, spY, 86, 4, "#A8824C");
+    // arrow head pointing forward (direction of travel)
+    rect(ctx, spX + 86, spY + 5, 12, 14, C.wood);
+    rect(ctx, spX + 98, spY + 9, 8, 6, C.wood);
+    const accCols = ["#74C48C", "#8ED2F2", "#F8CC47", "#F29B38", "#B9AEE6", "#E14B3B"];
+    const bIdx = BILLBOARDS.findIndex((bb) => bb.id === b.id);
+    rect(ctx, spX + 8, spY + 8, 22, 8, accCols[bIdx % accCols.length]);
+    rect(ctx, spX + 38, spY + 8, 30, 8, "#5A4A2F");
   }
 
   // Rooftops (1.0) — segments, gaps+planks, panel seams, cracks, puddles, string lights
