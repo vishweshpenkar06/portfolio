@@ -2,6 +2,7 @@ import { site } from "@/content/site";
 import DropTitle from "@/components/ui/DropTitle";
 import SectionSparks from "@/components/ui/SectionSpark";
 import CopyEmail from "@/components/ui/CopyEmail";
+import SunriseCanvas from "./SunriseCanvas";
 
 export default function Contact() {
   return (
@@ -22,7 +23,10 @@ export default function Contact() {
           <a className="btn-pixel secondary" href={site.resumeUrl} target="_blank" rel="noreferrer">Resume ↓</a>
           <CopyEmail />
         </div>
-        <footer className="mt-20 flex flex-wrap items-center justify-between gap-4 border-t-[3px] border-[#2f3670] pt-6 font-[family-name:var(--font-jetbrains)] text-[13px] uppercase tracking-[0.06em] text-[#b9b6d6]">
+        <div className="pixel-card mt-16 overflow-hidden">
+          <SunriseCanvas />
+        </div>
+        <footer className="mt-10 flex flex-wrap items-center justify-between gap-4 border-t-[3px] border-[#2F3670] pt-6 font-[family-name:var(--font-jetbrains)] text-[13px] uppercase tracking-[0.06em] text-[#B9B6D6]">
           <p>© 2026 Vishwesh Penkar</p>
           <a href="#top" className="min-h-[44px] inline-flex items-center text-[#5cc8ff]">Back to start ▲</a>
         </footer>

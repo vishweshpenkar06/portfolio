@@ -61,8 +61,8 @@ export default function ArcadeGrid() {
   return (
     <>
       <div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-4">
-        {featured.map((p) => (
-          <article key={p.slug} className="cabinet pixel-card flex flex-col" data-build-card={p.slug} data-reveal>
+        {featured.map((p, i) => (
+          <article key={p.slug} className="cabinet pixel-card flex flex-col" data-build-card={p.slug} data-reveal style={{ transitionDelay: `${i * 80}ms` }}>
             <h3 className="cabinet-marquee px-4 py-3 text-center font-[family-name:var(--font-jersey)] text-[20px] leading-tight text-[#ffd166] border-b-[3px] border-[#2f3670] bg-[#07091a]">
               {p.name}
             </h3>
@@ -90,7 +90,7 @@ export default function ArcadeGrid() {
       <dialog
         ref={dialogRef}
         aria-labelledby="build-dialog-title"
-        className="pixel-card m-auto w-[min(680px,92vw)] max-w-[680px] bg-[#1b2045] p-0 text-[#f2f0ff] backdrop:bg-black/70 max-md:h-[100dvh] max-md:w-full max-md:max-w-full"
+        className="crt-on pixel-card m-auto w-[min(680px,92vw)] max-w-[680px] bg-[#1b2045] p-0 text-[#f2f0ff] backdrop:bg-black/70 max-md:h-[100dvh] max-md:w-full max-md:max-w-full"
         onClick={(e) => { if (e.target === dialogRef.current) close(); }}
       >
         {current && (

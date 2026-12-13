@@ -81,7 +81,7 @@ html.reveal-armed [data-reveal].in { opacity: 1; transform: none; transition: op
 }
 .cabinet:hover .cabinet-marquee, .cabinet:focus-within .cabinet-marquee { animation: marquee-flicker 480ms steps(1) 1; }
 .cabinet { transition: transform 160ms cubic-bezier(.2,.8,.2,1); }
-.cabinet:hover, .cabinet:focus-within { transform: translateY(-4px); }
+.cabinet:hover, .cabinet:focus-within { transform: translateY(-4px) rotate(-2deg); }
 
 /* Touch game controls: coarse pointers only, bottom safe area, >=44px targets. */
 .touch-controls { display: none; }
@@ -136,6 +136,30 @@ html.reveal-armed [data-reveal].in { opacity: 1; transform: none; transition: op
 /* Spark counter bump when a spark is collected. */
 @keyframes counter-bump { 0% { transform: scale(1); } 40% { transform: scale(1.35); } 100% { transform: scale(1); } }
 .counter-bump { display: inline-block; animation: counter-bump 260ms cubic-bezier(.2,.8,.2,1); }
+
+/* Phase 3 motion pack */
+html.reveal-armed [data-slide-left] { opacity: 0; transform: translateX(-28px); }
+html.reveal-armed [data-slide-left].in { opacity: 1; transform: none; transition: opacity 300ms cubic-bezier(.2,.8,.2,1), transform 300ms cubic-bezier(.2,.8,.2,1); }
+.flip-in { perspective: 700px; }
+html.reveal-armed .flip-in [data-reveal] { transform: rotateY(72deg); }
+html.reveal-armed .flip-in [data-reveal].in { transform: none; transition: transform 650ms cubic-bezier(.2,.8,.2,1), opacity 650ms; }
+.toolbelt-slot:hover { animation: slot-shake 320ms steps(2) 2; }
+@keyframes slot-shake { 0%,100% { transform: translateX(0); } 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }
+.mini-bit { opacity: 0; transition: opacity 150ms; }
+.group:hover .mini-bit, .group:focus-within .mini-bit { opacity: 1; animation: bit-hop 420ms cubic-bezier(.2,.8,.2,1) infinite alternate; }
+@keyframes bit-hop { from { transform: translateY(0); } to { transform: translateY(-9px); } }
+dialog.crt-on { animation: crt-on 200ms steps(6) 1; }
+@keyframes crt-on { 0% { transform: scaleY(0.03); filter: brightness(3); } 60% { transform: scaleY(1.04); filter: brightness(1.6); } 100% { transform: none; filter: none; } }
+.conveyor-belt { position: relative; height: 54px; overflow: hidden; border: 3px solid var(--color-night-500); background: var(--color-night-700); margin-bottom: 24px; }
+.conveyor-stripes { position: absolute; inset: 0; background: repeating-linear-gradient(90deg, transparent 0 26px, var(--color-night-500) 26px 34px); animation: belt-move 1.1s linear infinite; }
+@keyframes belt-move { from { background-position-x: 0; } to { background-position-x: 34px; } }
+.conveyor-crate { position: absolute; bottom: 6px; left: 1%; width: 38px; height: 30px; border: 3px solid var(--color-spark); background: var(--color-night-500); animation: crate-move 8s linear infinite; }
+@keyframes crate-move { from { left: 1%; } to { left: calc(100% - 46px); } }
+.station-lamp { display: inline-block; width: 14px; height: 14px; border: 3px solid var(--color-night-500); background: transparent; animation: lamp-cycle 8s linear infinite; }
+li[data-process-station="1"] .station-lamp { animation-delay: -2s; }
+li[data-process-station="2"] .station-lamp { animation-delay: -4s; }
+li[data-process-station="3"] .station-lamp { animation-delay: -6s; }
+@keyframes lamp-cycle { 0%, 18% { background: var(--color-signal); border-color: var(--color-signal); } 30%, 100% { background: transparent; border-color: var(--color-night-500); } }
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }

@@ -3,12 +3,12 @@
 import { useSparks } from "./SparkContext";
 import { sfx } from "@/game/sound";
 
-/** Three collectible sparks beside each section title (spec §5): 6 hero + 18 here = 24. */
+/** Two collectible sparks beside each section title (FIX_SPEC Phase 3): 12 hero route + 12 here = 24. */
 export default function SectionSparks({ sectionId }: { sectionId: string }) {
   const { collect, collected, soundOn } = useSparks();
   return (
     <span className="inline-flex items-center gap-1" role="group" aria-label={`${sectionId} sparks`}>
-      {[0, 1, 2].map((i) => {
+      {[0, 1].map((i) => {
         const id = `${sectionId}-spark-${i}`;
         const done = collected.has(id);
         return (

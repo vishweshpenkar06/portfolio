@@ -20,35 +20,51 @@ function draw(slug: string, ctx: CanvasRenderingContext2D, W: number, H: number,
   r(ctx, 0, 0, W, H, C.bg);
   const ph = t % 4; // 4s cycle
   switch (slug) {
-    case "mcpilot": { // switchboard: packet routes to one socket
+    case "mcpilot": { // switchboard: packet routes to one of five sockets; every 4th loop none fits ("—")
       frame(ctx, 8, 44, 34, 32, C.beam); r(ctx, 14, 54, 22, 3, C.ink); r(ctx, 14, 62, 16, 3, C.dim);
-      const locked = Math.floor(t / 4) % 4;
-      for (let i = 0; i < 4; i++) {
-        const y = 16 + i * 26;
-        frame(ctx, 118, y, 34, 20, i === locked && ph > 2 ? C.signal : C.line);
-        r(ctx, 126, y + 8, 18, 4, i === locked && ph > 2 ? C.signal : C.haze);
+      const cycleIdx = Math.floor(t / 4) % 4;
+      const noneFits = cycleIdx === 3;
+      const locked = Math.floor(t / 4) % 5;
+      for (let i = 0; i < 5; i++) {
+        const y = 8 + i * 22;
+        const lit = !noneFits && i === locked && ph > 2;
+        frame(ctx, 118, y, 34, 16, lit ? C.signal : C.line);
+        r(ctx, 126, y + 6, 18, 4, lit ? C.signal : C.haze);
+      }
+      if (noneFits && ph > 1.6) {
+        ctx.fillStyle = C.alert;
+        ctx.font = "bold 20px monospace";
+        ctx.textAlign = "center"; ctx.textBaseline = "middle";
+        ctx.fillText("—", 82, 60);
+        break;
       }
       const p = Math.min(1, Math.max(0, ph / 2));
-      const targetY = 16 + locked * 26 + 10;
+      const targetY = 8 + locked * 22 + 8;
       const x = 42 + p * 76, y = 60 + (targetY - 60) * p;
       r(ctx, x, y - 2, 6, 5, C.spark);
       ctx.fillStyle = C.dim; ctx.fillRect(42, 60, 76, 2);
       break;
     }
-    case "hnswforge": { // layered dots, path hops to nearest neighbour
-      const layers = [18, 30, 44, 62, 84, 112, 136];
-      const rows = 5;
-      layers.forEach((x, li) => {
-        for (let i = 0; i < rows; i++) {
-          const y = 18 + i * ((H - 36) / (rows - 1)) + ((li * 7 + i * 3) % 5);
-          const isTarget = li === layers.length - 1 && i === 2;
-          r(ctx, x, y, 5, 5, isTarget && ph > 2.4 ? C.signal : C.beam);
+    case "hnswforge": { // three layers of dots; highlighted path hops down to the nearest
+      const layerY = [28, 62, 96];
+      const perLayer = 7;
+      layerY.forEach((y, li) => {
+        for (let i = 0; i < perLayer; i++) {
+          const spread = li === 0 ? 18 : li === 1 ? 22 : 26;
+          const x = 80 + (i - 3) * spread + ((li * 11 + i * 5) % 7) - 3;
+          const isTarget = li === 2 && i === 4;
+          r(ctx, x, y, 6, 6, isTarget && ph > 2.4 ? C.signal : C.beam);
         }
       });
-      const step = Math.min(layers.length - 1, Math.floor(ph * 1.6));
-      const x = layers[step];
-      const y = step === layers.length - 1 ? 18 + 2 * ((H - 36) / (rows - 1)) + 8 : 58;
-      r(ctx, x - 3, y - 3, 11, 11, C.spark);
+      const pathPts: [number, number][] = [[50, 28], [80, 62], [104, 96]];
+      const seg = Math.min(2, Math.floor(ph * 1.2));
+      ctx.strokeStyle = C.spark; ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(pathPts[0][0], pathPts[0][1]);
+      for (let sIdx = 1; sIdx <= seg; sIdx++) ctx.lineTo(pathPts[sIdx][0], pathPts[sIdx][1]);
+      ctx.stroke();
+      const cur = pathPts[seg];
+      r(ctx, cur[0] - 4, cur[1] - 4, 13, 13, C.spark);
       break;
     }
     case "repoprism": { // document -> prism -> numbered citations
@@ -59,8 +75,10 @@ function draw(slug: string, ctx: CanvasRenderingContext2D, W: number, H: number,
       ["1", "2", "3"].forEach((n, i) => {
         const x = 112 + i * 16, on = ph > 1 + i * 0.7;
         frame(ctx, x, 48, 14, 14, on ? C.signal : C.line);
-        r(ctx, x + 4, 53, 6, 4, on ? C.signal : C.haze);
-        void n;
+        ctx.fillStyle = on ? C.signal : C.haze;
+        ctx.font = "bold 9px monospace";
+        ctx.textAlign = "center"; ctx.textBaseline = "middle";
+        ctx.fillText(n, x + 7, 56);
       });
       break;
     }
@@ -95,9 +113,12 @@ function draw(slug: string, ctx: CanvasRenderingContext2D, W: number, H: number,
       ctx.globalAlpha = 1;
       break;
     }
-    case "tiny-search-engine": { // magnifier over index cards
+    case "tiny-search-engine": { // magnifier scans cards; the hit jumps to the top
+      const lift = Math.min(22, Math.max(0, ph - 2) * 26);
       for (let i = 0; i < 4; i++) {
-        const y = 22 + i * 22, hit = i === 1;
+        const hit = i === 1;
+        const baseY = 26 + i * 22;
+        const y = hit ? baseY - lift : baseY + (i > 1 && ph > 2 ? -4 : 0);
         frame(ctx, 14, y, 96, 16, hit && ph > 1 ? C.signal : C.line);
         r(ctx, 20, y + 6, 60 - i * 8, 4, hit && ph > 1 ? C.signal : C.dim);
       }
@@ -137,6 +158,15 @@ function draw(slug: string, ctx: CanvasRenderingContext2D, W: number, H: number,
       const shake = ringing ? Math.round(Math.sin(t * 30) * 2) : 0;
       r(ctx, 30 + shake, 44, 18, 10, C.signal); r(ctx, 36 + shake, 40, 6, 4, C.signal);
       r(ctx, 28 + shake, 54, 22, 3, C.signal);
+      // waiter arrives with tray after the bell
+      if (ph > 2.8) {
+        const wp = Math.min(1, (ph - 2.8) / 0.9);
+        const wx = 150 - wp * 58;
+        r(ctx, wx, 58, 10, 16, C.beam); // body
+        r(ctx, wx + 2, 50, 6, 8, C.ink); // head
+        r(ctx, wx - 10, 58, 12, 3, C.spark); // tray
+        r(ctx, wx - 4, 53, 5, 5, C.spark); // plate
+      }
       break;
     }
     default:
