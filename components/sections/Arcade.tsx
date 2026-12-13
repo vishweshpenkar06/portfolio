@@ -4,7 +4,7 @@ import SectionSparks from "@/components/ui/SectionSpark";
 
 export default function Arcade() {
   return (
-    <section id="builds" className="section-pad bg-[#2A2142] text-[#FFF7E6]" aria-labelledby="builds-title">
+    <section id="builds" className="section-pad bg-[#2A2142] text-[#FFF7E6]" style={{ paddingBottom: 120 }} aria-labelledby="builds-title">
       <div className="mx-auto max-w-[1200px] px-5">
         <p className="font-[family-name:var(--font-jetbrains)] uppercase tracking-[0.06em] text-[13px] text-[#F8CC47]">World 1 · Choose a level</p>
         <div className="mt-3 flex flex-wrap items-center gap-3">

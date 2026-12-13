@@ -26,7 +26,7 @@ export default function ToolbeltGrid() {
     <div>
       <div className="mt-10 grid gap-6 sm:grid-cols-2 xl:grid-cols-4">
         {skillGroups.map((g, gi) => (
-          <div key={g.title} className="toolbelt-slot px-box bg-[#F3DFBC] p-5" data-reveal style={{ transitionDelay: `${gi * 90}ms` }}>
+          <div key={g.title} className="toolbelt-slot px-box p-5" data-reveal style={{ transitionDelay: `${gi * 90}ms`, background: ["#F3DFBC", "#F6E7C8", "#EFD9AC", "#F9EFD2"][gi % 4] }}>
             <h3 className="font-[family-name:var(--font-jetbrains)] uppercase tracking-[0.06em] text-[13px] text-[#15111F]">{g.title}</h3>
             <ul className="mt-4 flex flex-wrap gap-2">
               {g.tools.map((t) => (
@@ -44,6 +44,7 @@ export default function ToolbeltGrid() {
                 </li>
               ))}
             </ul>
+            <div className="mt-5 h-3.5 border-[3px] border-[#15111F] bg-[#8A6D3B]" style={{ boxShadow: "inset 0 3px 0 #A8824C" }} aria-hidden="true" />
           </div>
         ))}
       </div>

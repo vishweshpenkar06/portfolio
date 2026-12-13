@@ -18,9 +18,9 @@ export default function SideQuests() {
         <p className="mt-4 max-w-[36rem] leading-[1.65] text-[#B9AEE6]">
           Smaller builds, same workshop. Every one of these is a real repository too — recruit a party member and open its code.
         </p>
-        <ul className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        <ul className="party-strip mt-10 flex snap-x snap-mandatory gap-5 overflow-x-auto pb-6">
           {sideQuests.map((p, i) => (
-            <li key={p.slug} className="group" data-slide-left style={{ transitionDelay: `${i * 70}ms` }}>
+            <li key={p.slug} className="group w-[300px] shrink-0 snap-start sm:w-[340px]" data-slide-left style={{ transitionDelay: `${i * 70}ms` }}>
               <div className="h-3 w-full" style={{ background: ACCENTS[i % ACCENTS.length] }} aria-hidden="true" />
               <div className="px-box bg-[#FFF7E6] p-4 text-[#15111F]">
                 <div className="flex items-start gap-3">

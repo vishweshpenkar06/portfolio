@@ -78,6 +78,10 @@ body {
 }
 
 .section-pad { padding: 160px 0; }
+.party-strip { scrollbar-width: thin; scrollbar-color: var(--color-dusk) transparent; }
+.party-strip::-webkit-scrollbar { height: 8px; }
+.party-strip::-webkit-scrollbar-thumb { background: var(--color-dusk); }
+.party-strip::-webkit-scrollbar-track { background: transparent; }
 /* Anchor jumps land below the fixed 64px top bar, never under it. */
 section[id] { scroll-margin-top: 76px; }
 @media (max-width: 767px) { .section-pad { padding: 80px 0; } }

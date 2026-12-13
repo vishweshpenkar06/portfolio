@@ -5,14 +5,14 @@ import StatCounters from "./StatCounters";
 
 export default function Operator() {
   return (
-    <section id="operator" className="section-pad bg-[#FFF7E6] text-[#15111F]" aria-labelledby="operator-title">
+    <section id="operator" className="section-pad bg-[#FFF7E6] text-[#15111F]" style={{ paddingTop: 120 }} aria-labelledby="operator-title">
       <div className="mx-auto max-w-[1200px] px-5">
         <div className="flex flex-wrap items-center gap-3">
           <DropTitle id="operator-title" className="font-[family-name:var(--font-pixelify)] text-[clamp(44px,5vw,96px)] leading-[0.95]">Operator File</DropTitle>
           <SectionSparks sectionId="operator" />
         </div>
         <div className="flip-in mt-10 grid gap-8 md:grid-cols-[320px_1fr]">
-          <aside className="px-box bg-[#F3DFBC] p-5 h-fit" aria-label="Operator identity card" data-reveal>
+          <aside className="px-box bg-[#F3DFBC] p-5 h-fit -rotate-1 transition-transform duration-300 hover:rotate-0" aria-label="Operator identity card" data-reveal>
             <div className="flex h-28 items-end justify-center overflow-hidden border-[3px] border-[#15111F] bg-[#2A2142]">
               <BitPortrait />
             </div>
@@ -26,7 +26,7 @@ export default function Operator() {
             </dl>
           </aside>
           <div className="space-y-5 text-[17px] leading-[1.65]">
-            <p data-reveal>I&apos;m a third-year B.E. student in Computer Science (AI &amp; ML) at Saraswati College of Engineering, Navi Mumbai. I like building things end to end: the model or algorithm, the API around it, and the interface people actually touch.</p>
+            <p data-reveal className="first-letter:float-left first-letter:mr-3 first-letter:font-[family-name:var(--font-pixelify)] first-letter:text-[64px] first-letter:leading-[0.8] first-letter:text-[#2A2142]">I&apos;m a third-year B.E. student in Computer Science (AI &amp; ML) at Saraswati College of Engineering, Navi Mumbai. I like building things end to end: the model or algorithm, the API around it, and the interface people actually touch.</p>
             <p data-reveal style={{ transitionDelay: "160ms" }}>My recent work includes fine-tuning a small model for tool routing, writing a vector search index from scratch in Java, and building a retrieval service that cites its sources.</p>
             <p className="font-[family-name:var(--font-jetbrains)] text-[13px] uppercase tracking-[0.06em] text-[#15111F]/60">Education: B.E. Computer Science (AI &amp; ML), Saraswati College of Engineering. Expected 2028.</p>
           </div>

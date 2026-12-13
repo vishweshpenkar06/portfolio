@@ -67,7 +67,7 @@ export default function ArcadeGrid() {
         {featured.map((p, i) => (
           <article
             key={p.slug}
-            className="cabinet group relative text-left"
+            className={`cabinet group relative text-left ${i === 0 || i === 7 ? "xl:col-span-2" : ""} ${i % 2 === 1 ? "xl:mt-10" : ""}`}
             data-build-card={p.slug}
             data-reveal
             style={{ transitionDelay: `${i * 80}ms` }}
@@ -125,6 +125,15 @@ export default function ArcadeGrid() {
             </div>
           </article>
         ))}
+          <a
+            href="https://github.com/vishweshpenkar06?tab=repositories"
+            target="_blank" rel="noreferrer"
+            className="group relative flex min-h-[280px] flex-col justify-between border-[3px] border-dashed border-[#FFF7E6]/50 p-6 text-[#FFF7E6] transition-colors hover:border-[#F8CC47] xl:col-span-2"
+            data-reveal
+          >
+            <span className="font-[family-name:var(--font-pixelify)] text-[26px] leading-tight">Every cabinet.<br />24 repositories.</span>
+            <span className="font-[family-name:var(--font-jetbrains)] text-[13px] uppercase tracking-[0.06em] text-[#B9AEE6]">The full arcade on GitHub ↗</span>
+          </a>
       </div>
 
       <dialog

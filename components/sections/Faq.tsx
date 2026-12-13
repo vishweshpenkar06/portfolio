@@ -26,7 +26,7 @@ const FAQS = [
 
 export default function Faq() {
   return (
-    <section id="faq" className="section-pad bg-[#FFF7E6] text-[#15111F]" aria-labelledby="faq-title">
+    <section id="faq" className="section-pad bg-[#FFF7E6] text-[#15111F]" style={{ paddingTop: 120, paddingBottom: 120 }} aria-labelledby="faq-title">
       <div className="mx-auto max-w-[1200px] px-5">
         <div className="flex flex-wrap items-center gap-3">
           <DropTitle id="faq-title" className="font-[family-name:var(--font-pixelify)] text-[clamp(44px,5vw,96px)] leading-[0.95]">Questions</DropTitle>
