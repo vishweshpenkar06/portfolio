@@ -237,7 +237,7 @@ export default function ArcadeGrid() {
                 <figure className="mt-5 max-w-[46rem]">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src={current.image} alt={`${current.name} — real screenshot from the repository`} className="aspect-video w-full border-[3px] border-[#15111F] object-cover" loading="lazy" />
-                  <figcaption className="mt-1.5 font-[family-name:var(--font-jetbrains)] text-[11px] uppercase tracking-[0.06em] text-[#15111F]/80">From the repo — {current.slug === "hnswforge" ? "recall vs QPS benchmark chart" : "local demo"} ↗</figcaption>
+                  <figcaption className="mt-1.5 font-[family-name:var(--font-jetbrains)] text-[11px] uppercase tracking-[0.06em] text-[#15111F]/80">{{ mcpilot: "From the repo — local demo", hnswforge: "From the repo — benchmark chart", repoprism: "From the repo — demo recording", campusscope: "From the repo — home screen", dinesense: "From the repo — admin dashboard" }[current.slug] ?? "Scene render — animated live on its cartridge"} ↗</figcaption>
                 </figure>
               )}
               <div role="tablist" aria-label={`${current.name} details`} className="mt-7 flex flex-wrap gap-2">

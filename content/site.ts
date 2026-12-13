@@ -91,6 +91,7 @@ export const projects: Project[] = [
     measured: "hit@6 of 92.9% hybrid against 87.5% vector-only (72 cases). Real-model answers: 100% citation validity, 100% refusal recall, 90% grounded; search 2,281 req/s at p95 4 ms after hot-path fixes.",
     tags: ["Java", "PostgreSQL", "RAG", "MCP"],
     repoUrl: `${GH}RepoPrism`,
+    image: "/projects/repoprism.png",
   },
   {
     slug: "appforge",
@@ -106,6 +107,7 @@ export const projects: Project[] = [
     ],
     tags: ["TypeScript", "Next.js", "Prisma", "Zod"],
     repoUrl: `${GH}AppForge`,
+    image: "/projects/appforge.png",
   },
   {
     slug: "campusscope",
@@ -121,6 +123,7 @@ export const projects: Project[] = [
     measured: "Built on 353k+ cutoff rows.",
     tags: ["TypeScript", "Next.js", "PostgreSQL", "Prisma"],
     repoUrl: `${GH}Campus-Scope`,
+    image: "/projects/campusscope.png",
   },
   {
     slug: "tiny-search-engine",
@@ -135,6 +138,7 @@ export const projects: Project[] = [
     // Sprint 0: previous demo URL returned 404, so no demoUrl until redeployed.
     tags: ["Python", "Next.js", "SQLite", "Docker"],
     repoUrl: `${GH}Tiny-Search-Engine`,
+    image: "/projects/tiny-search-engine.png",
   },
   {
     slug: "meetingmind",
@@ -149,6 +153,7 @@ export const projects: Project[] = [
     measured: "34 unit tests across 3 suites.",
     tags: ["TypeScript", "Supabase", "LLM APIs"],
     repoUrl: `${GH}Meeting-Mind`,
+    image: "/projects/meetingmind.png",
   },
   {
     slug: "dinesense",
@@ -163,6 +168,7 @@ export const projects: Project[] = [
     ],
     tags: ["TypeScript", "PostgreSQL", "Android", "Docker"],
     repoUrl: `${GH}DineSense`,
+    image: "/projects/dinesense.png",
   },
   {
     slug: "toy-scheduler",
