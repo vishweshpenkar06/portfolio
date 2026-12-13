@@ -36,7 +36,7 @@ export default function StatCounters() {
       {STATS.map((s, i) => (
         <div key={s.label} className="px-box bg-[#FFF7E6] p-4 text-center">
           <CountUp value={s.value} suffix={s.suffix} active={shown} />
-          <p className="mt-1 font-[family-name:var(--font-jetbrains)] text-[11px] uppercase tracking-[0.06em] text-[#15111F]/65">{s.label}</p>
+          <p className="mt-1 font-[family-name:var(--font-jetbrains)] text-[11px] uppercase tracking-[0.06em] text-[#15111F]/80">{s.label}</p>
         </div>
       ))}
     </div>

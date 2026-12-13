@@ -44,7 +44,7 @@ export default function LevelGame({ levelId = "1" }: { levelId?: "1" | "2" | "da
     if (!stage || !canvas) return;
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches || !animationsOn;
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches || window.matchMedia("(prefers-reduced-data: reduce)").matches || !animationsOn;
     const groundYOf = () => stage.clientHeight - 72;
     const platforms = () => platformsAt(data, groundYOf(), st.t);
 
@@ -407,8 +407,8 @@ export default function LevelGame({ levelId = "1" }: { levelId?: "1" | "2" | "da
               >
                 START ▸
               </button>
-              <p className="mt-3 font-[family-name:var(--font-jetbrains)] text-[11px] uppercase tracking-[0.06em] text-[#15111F]/60">← → run · Space jump · R restart</p>
-              {best && <p className="mt-1 font-[family-name:var(--font-jetbrains)] text-[12px] text-[#2F7A5B]">Best: {best}</p>}
+              <p className="mt-3 font-[family-name:var(--font-jetbrains)] text-[11px] uppercase tracking-[0.06em] text-[#15111F]/80">← → run · Space jump · R restart</p>
+              {best && <p className="mt-1 font-[family-name:var(--font-jetbrains)] text-[12px] text-[#1E5B3E]">Best: {best}</p>}
             </div>
           </div>
         )}

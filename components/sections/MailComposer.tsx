@@ -16,7 +16,7 @@ export default function MailComposer() {
   };
 
   const field = "w-full border-[3px] border-[#15111F] bg-[#FFF7E6] px-3 py-2.5 text-[16px] text-[#15111F] placeholder:text-[#15111F]/45";
-  const label = "block font-[family-name:var(--font-jetbrains)] text-[12px] uppercase tracking-[0.06em] text-[#15111F]/70 mb-1.5";
+  const label = "block font-[family-name:var(--font-jetbrains)] text-[12px] uppercase tracking-[0.06em] text-[#15111F]/80 mb-1.5";
 
   return (
     <form onSubmit={submit} className="px-box bg-[#F3DFBC] p-5 md:p-6">

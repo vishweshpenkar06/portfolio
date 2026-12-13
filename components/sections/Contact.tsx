@@ -29,10 +29,10 @@ export default function Contact() {
               <a className="px-box inline-flex min-h-[52px] items-center justify-center bg-[#FFF7E6] px-6 py-3 font-[family-name:var(--font-pixelify)] text-[18px] text-[#15111F]" href={site.linkedinUrl} target="_blank" rel="noreferrer">LinkedIn ↗</a>
               <a className="px-box inline-flex min-h-[52px] items-center justify-center bg-[#F8CC47] px-6 py-3 font-[family-name:var(--font-pixelify)] text-[18px] text-[#15111F]" href={site.resumeUrl} target="_blank" rel="noreferrer">Resume ↓</a>
               <CopyEmail />
-              <p className="font-[family-name:var(--font-jetbrains)] text-[13px] text-[#15111F]/60">{site.email}</p>
+              <p className="font-[family-name:var(--font-jetbrains)] text-[13px] text-[#15111F]/80">{site.email}</p>
             </div>
             <div>
-              <p className="mb-2 rotate-[-1.5deg] font-[family-name:var(--font-hand)] text-[24px] text-[#15111F]/70" aria-hidden="true">no backend, no tracking — it just opens your mail app ↓</p>
+              <p className="mb-2 rotate-[-1.5deg] font-[family-name:var(--font-hand)] text-[24px] text-[#15111F]/80" aria-hidden="true">no backend, no tracking — it just opens your mail app ↓</p>
               <MailComposer />
             </div>
           </div>

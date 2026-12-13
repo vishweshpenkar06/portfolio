@@ -32,7 +32,7 @@ export default function HeroGameInner({ children }: { children: ReactNode }) {
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
 
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches || !animationsOn;
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches || window.matchMedia("(prefers-reduced-data: reduce)").matches || !animationsOn;
     const st = {
       t: 0, bitX: 100, prevBitX: 100, camX: 0, face: 1 as 1 | -1,
       jumpY: 0, vy: 0, grounded: true, squashUntil: 0,

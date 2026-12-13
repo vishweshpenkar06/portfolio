@@ -218,3 +218,8 @@ li[data-process-station="3"] .station-lamp { animation-delay: -6s; }
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
 }
+
+/* Reduced data: decorative CSS motion off (canvas loops check this too in Hero/Level). */
+@media (prefers-reduced-data: reduce) {
+  .ticker-track, .conveyor-stripes, .conveyor-crate, .boot-caret { animation: none !important; }
+}

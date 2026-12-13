@@ -51,7 +51,7 @@ export default function ToolbeltGrid() {
         ))}
       </div>
       <SkillTree active={active} onHover={setActive} />
-      <p aria-live="polite" className="mt-6 min-h-[28px] font-[family-name:var(--font-jetbrains)] text-[13px] uppercase tracking-[0.06em] text-[#2F7A5B]">
+      <p aria-live="polite" className="mt-6 min-h-[28px] font-[family-name:var(--font-jetbrains)] text-[13px] uppercase tracking-[0.06em] text-[#1E5B3E]">
         {active
           ? names.length
             ? `${active} → used in ${names.join(" · ")}`

@@ -67,7 +67,7 @@ export default function Guestbook() {
         <form onSubmit={submit} className="px-box mt-10 bg-[#FFF7E6] p-5 text-[#15111F] md:p-6">
           <div className="grid gap-4 sm:grid-cols-[1fr_auto]">
             <div>
-              <label htmlFor="guest-name" className="mb-1.5 block font-[family-name:var(--font-jetbrains)] text-[12px] uppercase tracking-[0.06em] text-[#15111F]/70">Your name</label>
+              <label htmlFor="guest-name" className="mb-1.5 block font-[family-name:var(--font-jetbrains)] text-[12px] uppercase tracking-[0.06em] text-[#15111F]/80">Your name</label>
               <input
                 id="guest-name"
                 value={name}
@@ -78,7 +78,7 @@ export default function Guestbook() {
               />
             </div>
             <fieldset>
-              <legend className="mb-1.5 font-[family-name:var(--font-jetbrains)] text-[12px] uppercase tracking-[0.06em] text-[#15111F]/70">Avatar colour</legend>
+              <legend className="mb-1.5 font-[family-name:var(--font-jetbrains)] text-[12px] uppercase tracking-[0.06em] text-[#15111F]/80">Avatar colour</legend>
               <div className="flex gap-2">
                 {COLORS.map((c) => (
                   <button
@@ -94,7 +94,7 @@ export default function Guestbook() {
               </div>
             </fieldset>
           </div>
-          <label htmlFor="guest-msg" className="mb-1.5 mt-4 block font-[family-name:var(--font-jetbrains)] text-[12px] uppercase tracking-[0.06em] text-[#15111F]/70">Your note (max 180 characters)</label>
+          <label htmlFor="guest-msg" className="mb-1.5 mt-4 block font-[family-name:var(--font-jetbrains)] text-[12px] uppercase tracking-[0.06em] text-[#15111F]/80">Your note (max 180 characters)</label>
           <textarea
             id="guest-msg"
             value={msg}
@@ -105,7 +105,7 @@ export default function Guestbook() {
             placeholder="GG — measured twice, shipped once."
             className="w-full border-[3px] border-[#15111F] bg-white px-3 py-2.5 text-[16px] text-[#15111F] placeholder:text-[#15111F]/45"
           />
-          <p className="mt-1 text-right font-[family-name:var(--font-jetbrains)] text-[11px] text-[#15111F]/55">{msg.length}/180 · local only</p>
+          <p className="mt-1 text-right font-[family-name:var(--font-jetbrains)] text-[11px] text-[#15111F]/80">{msg.length}/180 · local only</p>
           <button type="submit" className="mt-3 border-[3px] border-[#15111F] bg-[#15111F] px-6 py-2.5 font-[family-name:var(--font-pixelify)] text-[17px] text-[#FFF7E6] shadow-[5px_5px_0_#15111F] transition-transform hover:-translate-y-0.5 active:translate-y-0.5">
             PIN IT ▸
           </button>
@@ -123,13 +123,13 @@ export default function Guestbook() {
                   </span>
                   <div className="min-w-0 flex-1">
                     <p className="font-[family-name:var(--font-pixelify)] text-[17px] leading-tight">{n.name}</p>
-                    <p className="font-[family-name:var(--font-jetbrains)] text-[11px] uppercase tracking-[0.06em] text-[#15111F]/55">{n.dateLabel}</p>
+                    <p className="font-[family-name:var(--font-jetbrains)] text-[11px] uppercase tracking-[0.06em] text-[#15111F]/80">{n.dateLabel}</p>
                   </div>
                   <button
                     type="button"
                     onClick={() => remove(n.id)}
                     aria-label={`Delete note by ${n.name}`}
-                    className="min-h-[36px] min-w-[36px] shrink-0 border-2 border-[#15111F]/50 text-[#15111F]/70 transition-colors hover:border-[#15111F] hover:bg-[#E14B3B] hover:text-white"
+                    className="min-h-[36px] min-w-[36px] shrink-0 border-2 border-[#15111F]/50 text-[#15111F]/80 transition-colors hover:border-[#15111F] hover:bg-[#E14B3B] hover:text-white"
                   >
                     ✕
                   </button>

@@ -10,7 +10,7 @@ export default function Toolbelt() {
           <DropTitle id="kit-title" className="font-[family-name:var(--font-pixelify)] text-[clamp(44px,5vw,96px)] leading-[0.95]">Toolbelt</DropTitle>
           <SectionSparks sectionId="kit" />
         </div>
-        <p className="mt-4 text-[#15111F]/70">Tools grouped the way I reach for them. No percentages — only the projects that used each tool count.</p>
+        <p className="mt-4 text-[#15111F]/80">Tools grouped the way I reach for them. No percentages — only the projects that used each tool count.</p>
         <ToolbeltGrid />
       </div>
     </section>

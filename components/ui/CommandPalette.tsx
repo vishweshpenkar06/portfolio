@@ -119,7 +119,7 @@ export default function CommandPalette() {
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center gap-3 border-b-[3px] border-[#15111F] px-4 py-3">
-          <span aria-hidden="true" className="font-[family-name:var(--font-pixelify)] text-[18px] text-[#2F7A5B]">⌘K</span>
+          <span aria-hidden="true" className="font-[family-name:var(--font-pixelify)] text-[18px] text-[#1E5B3E]">⌘K</span>
           <input
             ref={inputRef}
             value={query}
@@ -133,7 +133,7 @@ export default function CommandPalette() {
         </div>
         <ul className="max-h-[46dvh] overflow-y-auto p-2" role="listbox" aria-activedescendant={filtered[sel]?.id}>
           {filtered.length === 0 && (
-            <li className="px-3 py-6 text-center text-[#15111F]/60">No matches — try “mcpilot” or “signal”.</li>
+            <li className="px-3 py-6 text-center text-[#15111F]/80">No matches — try “mcpilot” or “signal”.</li>
           )}
           {filtered.map((it, i) => (
             <li key={it.id} id={it.id}>
@@ -146,12 +146,12 @@ export default function CommandPalette() {
                 className={`flex min-h-[44px] w-full items-center justify-between gap-3 px-3 py-2 text-left ${i === sel ? "bg-[#15111F] text-[#FFF7E6]" : "text-[#15111F]"}`}
               >
                 <span className="font-[family-name:var(--font-pixelify)] text-[16px]">{it.label}</span>
-                <span className={`font-[family-name:var(--font-jetbrains)] text-[11px] uppercase tracking-[0.05em] ${i === sel ? "text-[#F8CC47]" : "text-[#15111F]/55"}`}>{it.hint}</span>
+                <span className={`font-[family-name:var(--font-jetbrains)] text-[11px] uppercase tracking-[0.05em] ${i === sel ? "text-[#F8CC47]" : "text-[#15111F]/80"}`}>{it.hint}</span>
               </button>
             </li>
           ))}
         </ul>
-        <p className="border-t-[3px] border-[#15111F] bg-[#F3DFBC] px-4 py-2 font-[family-name:var(--font-jetbrains)] text-[11px] uppercase tracking-[0.06em] text-[#15111F]/65">
+        <p className="border-t-[3px] border-[#15111F] bg-[#F3DFBC] px-4 py-2 font-[family-name:var(--font-jetbrains)] text-[11px] uppercase tracking-[0.06em] text-[#15111F]/80">
           ↑↓ move · ↵ open · esc close
         </p>
       </div>
