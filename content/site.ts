@@ -42,6 +42,7 @@ export const projects: Project[] = [
       "On a locked 500-case synthetic test set, the QLoRA adapter scored 1.000 tool accuracy and 0.970 exact-call, against 0.046 and 0.044 for the base model. The demo GGUF Q5_K_M scored 1.000 and 0.964. Note: the v1 set is template-generated; on a realistic v2 draft set the adapter's exact-call drops by roughly 0.17–0.22 points, so treat v1 as a locked-set result, not real-world accuracy.",
     tags: ["Python", "QLoRA", "llama.cpp", "FastAPI"],
     repoUrl: `${GH}MCPILOT`,
+    image: "/projects/mcpilot.png",
   },
   {
     slug: "hnswforge",
@@ -52,11 +53,13 @@ export const projects: Project[] = [
     how: [
       "HNSW graph with flat memory layouts; concurrent inserts",
       "Versioned persistence and memory-mapped loading",
+      "375 tests; 91.7% line / 79.8% branch coverage in core",
     ],
     measured:
       "recall@10 of 0.99998 at 912 QPS on a 100k subset of SIFT1M. hnswlib is faster (4,944 QPS at recall 0.9985) — stated plainly in the dialog.",
     tags: ["Java", "Algorithms", "Benchmarking"],
     repoUrl: `${GH}HNSWForge`,
+    image: "/projects/hnswforge.png",
   },
   {
     slug: "repoprism",
@@ -69,7 +72,7 @@ export const projects: Project[] = [
       "Hybrid pgvector and full-text retrieval with rank fusion",
       "REST API and MCP server",
     ],
-    measured: "hit@6 of 92.9% hybrid against 87.5% vector-only (72 cases).",
+    measured: "hit@6 of 92.9% hybrid against 87.5% vector-only (72 cases). Real-model answers: 100% citation validity, 100% refusal recall, 90% grounded; search 2,281 req/s at p95 4 ms after hot-path fixes.",
     tags: ["Java", "PostgreSQL", "RAG", "MCP"],
     repoUrl: `${GH}RepoPrism`,
   },
@@ -83,6 +86,7 @@ export const projects: Project[] = [
       "Six-stage LLM pipeline",
       "Schema validation and cross-layer checks with auto-repair",
       "Exports a Next.js and Prisma project",
+      "Runnable zip: JWT auth, owner-scoped CRUD, seed data, smoke tests, OpenAPI + ERD",
     ],
     tags: ["TypeScript", "Next.js", "Prisma", "Zod"],
     repoUrl: `${GH}AppForge`,
@@ -96,6 +100,7 @@ export const projects: Project[] = [
     how: [
       "Percentile matching into safe, target and reach",
       "Round-wise allotment estimates; option-form simulator",
+      "Logistic allotment-probability model, backtested with Brier score + calibration",
     ],
     measured: "Built on 353k+ cutoff rows.",
     tags: ["TypeScript", "Next.js", "PostgreSQL", "Prisma"],
@@ -125,6 +130,7 @@ export const projects: Project[] = [
       "Upload, paste or record; Whisper transcription",
       "Six meeting modes with provider fallback",
     ],
+    measured: "34 unit tests across 3 suites.",
     tags: ["TypeScript", "Supabase", "LLM APIs"],
     repoUrl: `${GH}Meeting-Mind`,
   },
@@ -137,6 +143,7 @@ export const projects: Project[] = [
     how: [
       "Runs on a mini PC over restaurant Wi-Fi; 180-second order deadline",
       "Waiter, chef, reception and owner screens",
+      "120-item menu import: 235 variants, 470 floor prices, zero import errors",
     ],
     tags: ["TypeScript", "PostgreSQL", "Android", "Docker"],
     repoUrl: `${GH}DineSense`,

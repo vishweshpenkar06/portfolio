@@ -98,14 +98,9 @@ export default function ArcadeGrid() {
                 className="relative block aspect-[4/3] w-full overflow-hidden bg-[#15111F]"
                 aria-label={`Play ${p.name}: open project details`}
               >
-                {p.image ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img src={p.image} alt={`${p.name} screenshot`} className="pixelated size-full object-cover transition-transform duration-[900ms] group-hover:scale-105" loading="lazy" />
-                ) : (
-                  <span className="block h-full w-full transition-transform duration-[900ms] group-hover:scale-105">
-                    <Vignette slug={p.slug} title={p.name} />
-                  </span>
-                )}
+                <span className="block h-full w-full transition-transform duration-[900ms] group-hover:scale-105">
+                  <Vignette slug={p.slug} title={p.name} />
+                </span>
                 <span className="pointer-events-none absolute inset-0 opacity-60" style={{ background: "repeating-linear-gradient(0deg, transparent 0 3px, rgba(0,0,0,0.22) 3px 4px)" }} aria-hidden="true" />
                 <span className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-300 group-hover:opacity-100" style={{ background: "radial-gradient(220px circle at var(--mx, 50%) var(--my, 50%), rgba(255,255,255,0.16), transparent 65%)" }} aria-hidden="true" />
                 <span className="pointer-events-none absolute inset-0" style={{ background: "linear-gradient(115deg, transparent 30%, rgba(255,255,255,0.10) 45%, transparent 60%)" }} aria-hidden="true" />
@@ -166,6 +161,13 @@ export default function ArcadeGrid() {
             <div className="grain-paper relative p-6 md:p-10">
               <h3 id="build-dialog-title" className="font-[family-name:var(--font-pixelify)] text-[clamp(28px,4vw,44px)] leading-[0.95]">{current.name}</h3>
               <p className="mt-3 max-w-[46rem] text-[17px] leading-[1.65] text-[#15111F]/85">{current.pitch}</p>
+              {current.image && (
+                <figure className="mt-5 max-w-[46rem]">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={current.image} alt={`${current.name} — real screenshot from the repository`} className="aspect-video w-full border-[3px] border-[#15111F] object-cover" loading="lazy" />
+                  <figcaption className="mt-1.5 font-[family-name:var(--font-jetbrains)] text-[11px] uppercase tracking-[0.06em] text-[#15111F]/55">From the repo — {current.slug === "hnswforge" ? "recall vs QPS benchmark chart" : "local demo"} ↗</figcaption>
+                </figure>
+              )}
               <div role="tablist" aria-label={`${current.name} details`} className="mt-7 flex flex-wrap gap-2">
                 {current.problem && (
                   <button type="button" role="tab" aria-selected={tab === "problem"} onClick={() => setTab("problem")} className={`min-h-[40px] border-[3px] border-[#15111F] px-3 py-1.5 font-[family-name:var(--font-pixelify)] text-[15px] ${tab === "problem" ? "bg-[#15111F] text-[#FFF7E6]" : "bg-[#FFF7E6] text-[#15111F]"}`}>The problem</button>
