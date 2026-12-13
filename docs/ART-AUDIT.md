@@ -92,3 +92,20 @@ Remaining gap to a fully hand-drawn template: hero/vignette art is still
 code-rendered from authored grids (not painted sprite sheets on disk), and the
 glossy template's photographic pixel imagery has no equivalent here by design
 (all art original, drawn in code, per spec).
+
+## v3 (P16–P24) final scores, 2026-12-13
+
+| Category | v2 | v3 | Evidence |
+|---|---|---|---|
+| Hero scene craft | 8 | 8 | Sprite-sheet props + signposts integrated |
+| Vignette scenes | 8 | 8 | Sprite actors with jobs in all 8 dioramas |
+| Layout composition | 8 | 8 | Filmstrip party, shelves, feature cartridge hold up |
+| Typography | 8 | 8 | Quiet sparks, Caveat marginalia in 3 sections |
+| Motion | 8 | 9 | Boot intro, tabbed dialog, stamp pop, sheen tracking, rain/flashlight |
+| Texture/material | 8 | 8 | Film grain + chrome name landed |
+| Interactivity | — | 9 | Playable level, ⌘K, walkie-talkie, guestbook, Konami, achievements |
+| Sound | 7 | 8 | Steps/CRT/quest/fanfare/ambient pad wired to interactions |
+| **Overall** | **~7.9** | **~8.4** | Acceptance 20/20 · Lighthouse 90/100/100/100 · 50fps @4× CPU (hero) |
+
+Gaps remaining: exact-template gloss (photographic pixel imagery) not pursued by
+design — all art stays original drawn in code; level is one course, not a campaign.

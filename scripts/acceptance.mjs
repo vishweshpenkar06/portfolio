@@ -174,6 +174,115 @@ check("reduced motion: titles visible", rmTitle === "1", `opacity ${rmTitle}`);
 await rmPage.screenshot({ path: `${OUT}/reduced-hero.png` });
 await rmContext.close();
 
+
+// 8. Boot intro card: visible on fresh session, PRESS START skips it
+{
+  const bootCtx = await browser.newContext({ viewport: { width: 1280, height: 720 } });
+  const bootPage = await bootCtx.newPage();
+  bootPage.on("console", (m) => { if (m.type() === "error") errors.push(`boot: ${m.text()}`); });
+  await bootPage.goto(BASE).catch(() => {});
+  await bootPage.waitForTimeout(650);
+  const introSeen = await bootPage.evaluate(() => [...document.querySelectorAll("button")].some((b) => b.innerText.includes("PRESS START")));
+  await bootPage.evaluate(() => [...document.querySelectorAll("button")].find((b) => b.innerText.includes("PRESS START"))?.click());
+  await bootPage.waitForTimeout(400);
+  const introGone = await bootPage.evaluate(() => ![...document.querySelectorAll("button")].some((b) => b.innerText.includes("PRESS START")));
+  check("boot intro shows + PRESS START skips", introSeen && introGone, `seen=${introSeen} gone=${introGone}`);
+  await bootCtx.close();
+}
+
+// 9. Konami code fires the achievement toast
+{
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await page.waitForTimeout(500);
+  const seq = ["ArrowUp", "ArrowUp", "ArrowDown", "ArrowDown", "ArrowLeft", "ArrowRight", "ArrowLeft", "ArrowRight", "b", "a"];
+  for (const k of seq) {
+    await page.evaluate((key) => window.dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true })), k);
+    await page.waitForTimeout(50);
+  }
+  await page.waitForTimeout(700);
+  const konami = await page.evaluate(() => document.body.innerText.toUpperCase().includes("KONAMI RECRUITED"));
+  check("Konami code unlocks achievement", konami);
+}
+
+// 10. Level: start + run right collects the first spark
+{
+  await page.evaluate(() => document.getElementById("play").scrollIntoView({ behavior: "instant", block: "center" }));
+  await page.waitForTimeout(1500);
+  const res = await page.evaluate(async () => {
+    const stage = document.querySelector('section#play [role="application"]');
+    if (!stage) return { err: "no stage" };
+    stage.focus();
+    const kd = (k) => stage.dispatchEvent(new KeyboardEvent("keydown", { key: k, bubbles: true, cancelable: true }));
+    const ku = (k) => stage.dispatchEvent(new KeyboardEvent("keyup", { key: k, bubbles: true, cancelable: true }));
+    kd(" ");
+    await new Promise((r) => setTimeout(r, 160));
+    ku(" ");
+    kd("ArrowRight");
+    await new Promise((r) => setTimeout(r, 1600));
+    ku("ArrowRight");
+    return { sparks: stage.dataset.sparks, bitx: stage.dataset.bitx };
+  });
+  check("level: running collects first spark", Number(res.sparks) >= 1, `sparks=${res.sparks} bitx=${res.bitx}`);
+}
+
+// 11. Guestbook: add + delete a note (localStorage round-trip)
+{
+  await page.evaluate(() => document.getElementById("notes").scrollIntoView({ behavior: "instant", block: "center" }));
+  await page.waitForTimeout(1200);
+  const added = await page.evaluate(async () => {
+    const setVal = (el, v) => {
+      if (!el) return;
+      const proto = el.tagName === "TEXTAREA" ? window.HTMLTextAreaElement.prototype : window.HTMLInputElement.prototype;
+      Object.getOwnPropertyDescriptor(proto, "value")?.set?.call(el, v);
+      el.dispatchEvent(new Event("input", { bubbles: true }));
+    };
+    setVal(document.getElementById("guest-name"), "Acceptance");
+    setVal(document.getElementById("guest-msg"), "QA note — please delete me.");
+    await new Promise((r) => setTimeout(r, 250));
+    document.querySelector("#notes form")?.requestSubmit();
+    await new Promise((r) => setTimeout(r, 600));
+    return document.querySelectorAll("#notes li").length;
+  });
+  const del = await page.evaluate(async () => {
+    const btn = [...document.querySelectorAll("#notes li button")].find((b) => b.getAttribute("aria-label")?.includes("Acceptance"));
+    btn?.click();
+    await new Promise((r) => setTimeout(r, 500));
+    return document.querySelectorAll("#notes li").length;
+  });
+  check("guestbook add + delete round-trip", added >= 3 && del === added - 1, `after add=${added} after delete=${del}`);
+}
+
+// 12. ⌘K palette: opens, filters, closes on Escape
+{
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await page.waitForTimeout(600);
+  await page.keyboard.press("Control+k");
+  await page.waitForTimeout(500);
+  const opened = await page.evaluate(() => !!document.querySelector('input[aria-label="Search commands"]'));
+  await page.keyboard.type("hnsw");
+  await page.waitForTimeout(450);
+  const firstHit = await page.evaluate(() => document.querySelector('[role="listbox"] li button')?.innerText || "");
+  await page.keyboard.press("Escape");
+  await page.waitForTimeout(400);
+  const closed = await page.evaluate(() => !document.querySelector('input[aria-label="Search commands"]'));
+  check("⌘K palette opens, filters HNSWForge, Esc closes", opened && /HNSWFORGE/i.test(firstHit) && closed, `first=${firstHit.split("\n")[0]}`);
+}
+
+// 13. Rain toggle flips state
+{
+  const res = await page.evaluate(async () => {
+    const btn = [...document.querySelectorAll("button")].find((b) => b.innerText.toUpperCase().includes("RAIN:"));
+    if (!btn) return { found: false };
+    const before = btn.getAttribute("aria-pressed");
+    btn.click();
+    await new Promise((r) => setTimeout(r, 500));
+    const after = btn.getAttribute("aria-pressed");
+    btn.click();
+    return { found: true, before, after };
+  });
+  check("rain toggle flips aria-pressed", res.found && res.before !== res.after, JSON.stringify(res));
+}
+
 // 1. Console errors anywhere
 check("no console errors", errors.length === 0, errors.slice(0, 3).join(" | ") || "0 errors");
 
