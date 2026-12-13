@@ -17,6 +17,10 @@ type SparkState = {
   showToast: (msg: string) => void;
   achievements: Set<string>;
   unlock: (id: string, label: string) => void;
+  rainOn: boolean;
+  toggleRain: () => void;
+  ambientOn: boolean;
+  toggleAmbient: () => void;
 };
 
 const Ctx = createContext<SparkState | null>(null);
@@ -33,6 +37,10 @@ export function SparkProvider({ children }: { children: ReactNode }) {
   // so SSR HTML and the first client tree always match.
   const [animPref, setAnimPref] = useState<boolean | null>(null);
   const [achievements, setAchievements] = useState<Set<string>>(new Set());
+  const [rainOn, setRainOn] = useState(false);
+  const [ambientOn, setAmbientOn] = useState(false);
+  const toggleRain = useCallback(() => setRainOn((v) => !v), []);
+  const toggleAmbient = useCallback(() => setAmbientOn((v) => !v), []);
   const [systemReduced, setSystemReduced] = useState(false);
   const animationsOn = animPref ?? !systemReduced;
   const toggleAnimations = useCallback(() => setAnimPref((p) => !(p ?? !systemReduced)), [systemReduced]);
@@ -103,9 +111,19 @@ export function SparkProvider({ children }: { children: ReactNode }) {
   );
 
 
+  useEffect(() => {
+    let cancelled = false;
+    import("@/game/sound").then((m) => {
+      if (cancelled) return;
+      if (ambientOn && soundOn) m.sfx.startAmbient(true);
+      else m.sfx.stopAmbient();
+    });
+    return () => { cancelled = true; };
+  }, [ambientOn, soundOn]);
+
   const value = useMemo<SparkState>(
-    () => ({ count: collected.size, collected, collect, soundOn, setSoundOn, animationsOn, toggleAnimations, toast, showToast, achievements, unlock }),
-    [collected, collect, soundOn, animationsOn, toggleAnimations, toast, showToast, achievements, unlock],
+    () => ({ count: collected.size, collected, collect, soundOn, setSoundOn, animationsOn, toggleAnimations, toast, showToast, achievements, unlock, rainOn, toggleRain, ambientOn, toggleAmbient }),
+    [collected, collect, soundOn, animationsOn, toggleAnimations, toast, showToast, achievements, unlock, rainOn, toggleRain, ambientOn, toggleAmbient],
   );
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;

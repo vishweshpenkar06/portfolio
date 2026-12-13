@@ -15,11 +15,14 @@ export default function HeroGameInner({ children }: { children: ReactNode }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const offsetRef = useRef(0);
   const textRef = useRef<HTMLDivElement>(null);
-  const { collect, collected, soundOn, animationsOn } = useSparks();
+  const { collect, collected, soundOn, animationsOn, rainOn, toggleRain, ambientOn, toggleAmbient } = useSparks();
   const [focused, setFocused] = useState(false);
   const jumpRef = useRef<() => void>(() => {});
   const soundRef = useRef(soundOn);
   soundRef.current = soundOn;
+  const rainRef = useRef(rainOn);
+  rainRef.current = rainOn;
+  const flashRef = useRef<{ x: number; y: number } | null>(null);
   const collectedRef = useRef(collected);
   collectedRef.current = collected;
 
@@ -117,6 +120,7 @@ export default function HeroGameInner({ children }: { children: ReactNode }) {
       drawScene(ctx, {
         W, H, camX: st.camX, t: st.t, progress, groundY,
         bitX: st.bitX, density: W < 768 ? 0.5 : 1, collected: st.collectedSet,
+        rain: rainRef.current, flash: flashRef.current,
       });
 
       // Bit shadow (shrinks as he rises)
@@ -264,12 +268,35 @@ export default function HeroGameInner({ children }: { children: ReactNode }) {
         aria-label="Night rooftop walk. Scroll, or use arrow keys while this stage is focused, to walk Bit across the city. Space, click, or tap to jump. Neon billboards jump to each portfolio section; use Skip the walk to go straight to the projects."
         className="hero-stage focus:outline-none"
         onKeyDown={onStageKeyDown}
+        onPointerMove={(e) => {
+          const rect = e.currentTarget.getBoundingClientRect();
+          flashRef.current = { x: e.clientX - rect.left, y: e.clientY - rect.top };
+        }}
+        onPointerLeave={() => { flashRef.current = null; }}
         onFocus={() => setFocused(true)}
         onBlur={() => setFocused(false)}
       >
         <canvas ref={canvasRef} className="absolute inset-0 h-full w-full [image-rendering:pixelated]" onPointerDown={onCanvasPointerDown} />
         <div ref={textRef} className="hero-scrim pointer-events-none absolute inset-0 z-10 w-full">
           <div className="mx-auto max-w-[1200px] px-5 pt-28 md:pt-36">{children}</div>
+        </div>
+        <div className="absolute right-4 top-20 z-20 flex gap-2">
+          <button
+            type="button"
+            aria-pressed={rainOn}
+            onClick={() => toggleRain()}
+            className={`min-h-[40px] border-[3px] border-[#15111F] px-3 font-[family-name:var(--font-jetbrains)] text-[12px] uppercase tracking-[0.06em] shadow-[4px_4px_0_#15111F] transition-transform hover:-translate-y-0.5 active:translate-y-0.5 ${rainOn ? "bg-[#8ED2F2] text-[#15111F]" : "bg-[#2A2142]/85 text-[#FFF7E6]"}`}
+          >
+            Rain: {rainOn ? "on" : "off"}
+          </button>
+          <button
+            type="button"
+            aria-pressed={ambientOn}
+            onClick={() => toggleAmbient()}
+            className={`min-h-[40px] border-[3px] border-[#15111F] px-3 font-[family-name:var(--font-jetbrains)] text-[12px] uppercase tracking-[0.06em] shadow-[4px_4px_0_#15111F] transition-transform hover:-translate-y-0.5 active:translate-y-0.5 ${ambientOn ? "bg-[#F8CC47] text-[#15111F]" : "bg-[#2A2142]/85 text-[#FFF7E6]"}`}
+          >
+            Pad: {ambientOn ? "on" : "off"}
+          </button>
         </div>
         <nav aria-label="Rooftop doorways" className="absolute bottom-3 left-4 right-48 z-10 flex flex-wrap gap-x-4 gap-y-1 font-[family-name:var(--font-jetbrains)] text-[11px] uppercase tracking-[0.06em] [text-shadow:0_1px_0_#0F1226,0_0_6px_#0F1226]">
           <a className="text-[#5CC8FF] underline-offset-4 hover:underline min-h-[32px] inline-flex items-center" href="#builds">The Arcade</a>

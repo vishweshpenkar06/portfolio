@@ -91,6 +91,8 @@ export type SceneOpts = {
   W: number; H: number; camX: number; t: number; progress: number;
   groundY: number; bitX: number; density: 1 | 0.5;
   collected: Set<string>;
+  rain?: boolean;
+  flash?: { x: number; y: number } | null;
 };
 
 export function drawScene(ctx: CanvasRenderingContext2D, o: SceneOpts) {
@@ -483,6 +485,32 @@ export function drawScene(ctx: CanvasRenderingContext2D, o: SceneOpts) {
     rect(ctx, x - 3, y - 3, 6, 6, C.ink);
   }
 
+  // Rain (P21): slanted streaks + splash rings on the rooftop line
+  if (o.rain) {
+    ctx.strokeStyle = "rgba(174,194,224,0.55)";
+    ctx.lineWidth = 1.6;
+    const drops = o.density === 1 ? 90 : 45;
+    ctx.beginPath();
+    for (let i = 0; i < drops; i++) {
+      const rx = hash1(i * 7.7 + Math.floor(t * 9) * 13.1) * (W + 120) - 60;
+      const ry = hash1(i * 11.3 + Math.floor(t * 13) * 7.7) * groundY;
+      ctx.moveTo(rx, ry);
+      ctx.lineTo(rx - 5, ry + 17);
+    }
+    ctx.stroke();
+    for (let i = 0; i < 16; i++) {
+      const sx = hash1(i * 19.7 + Math.floor(t * 2.4) * 31) * W;
+      const ph2 = (t * 1.8 + i * 0.37) % 1;
+      ctx.globalAlpha = 0.4 * (1 - ph2);
+      ctx.strokeStyle = "#8ED2F2";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.ellipse(sx, groundY + 6, 4 + ph2 * 12, 2.5 + ph2 * 4, 0, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+    ctx.globalAlpha = 1;
+  }
+
   // Foreground silhouettes (1.3) — dark rooftop corners framing the walkway + sagging cable
   ctx.fillStyle = "#07091A";
   const fgL = mod(-camX * 1.3, 900);
@@ -505,6 +533,16 @@ export function drawScene(ctx: CanvasRenderingContext2D, o: SceneOpts) {
     const lx = mod(i * 420 + t * (14 + i * 2) - camX * 1.3, W + 60) - 30;
     const ly = groundY - 60 - ((i * 67) % 150) + Math.sin(t * 1.6 + i * 2) * 7;
     rect(ctx, lx, ly, 8, 5, i % 2 ? C.signal : C.haze);
+  }
+
+  // Cursor flashlight (P21): darkness closes in beyond the pointer radius
+  if (o.flash) {
+    const r = 300;
+    const fg = ctx.createRadialGradient(o.flash.x, o.flash.y, r * 0.35, o.flash.x, o.flash.y, r);
+    fg.addColorStop(0, "rgba(3,5,12,0)");
+    fg.addColorStop(1, "rgba(3,5,12,0.52)");
+    ctx.fillStyle = fg;
+    ctx.fillRect(0, 0, W, H);
   }
 
   // Animated film grain — sparse flickering specks, bucketed by time (P14 texture)

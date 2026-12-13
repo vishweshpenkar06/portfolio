@@ -29,6 +29,8 @@ function tone(freqA: number, freqB: number, dur = 0.09, type: OscillatorType = "
   osc.stop(t0 + dur + 0.02);
 }
 
+let ambNodes: { osc: OscillatorNode[]; gain: GainNode } | null = null;
+
 export const sfx = {
   spark(enabled: boolean) {
     if (!enabled) return;
@@ -67,6 +69,33 @@ export const sfx = {
     } else {
       tone(520, 330, 0.12, "triangle");
     }
+  },
+  /** Ambient synth pad (P21): two detuned triangles + slow breathing LFO. Idempotent. */
+  startAmbient(enabled: boolean) {
+    if (!enabled || ambNodes) return;
+    const a = ac();
+    if (!a) return;
+    const gain = a.createGain();
+    gain.gain.value = 0;
+    gain.gain.linearRampToValueAtTime(0.035, a.currentTime + 1.2);
+    const o1 = a.createOscillator(); o1.type = "triangle"; o1.frequency.value = 110;
+    const o2 = a.createOscillator(); o2.type = "triangle"; o2.frequency.value = 164.81;
+    const lfo = a.createOscillator(); lfo.frequency.value = 0.11;
+    const lfoGain = a.createGain(); lfoGain.gain.value = 0.012;
+    lfo.connect(lfoGain).connect(gain.gain);
+    o1.connect(gain); o2.connect(gain);
+    gain.connect(a.destination);
+    o1.start(); o2.start(); lfo.start();
+    ambNodes = { osc: [o1, o2, lfo], gain };
+  },
+  stopAmbient() {
+    if (!ambNodes) return;
+    const { osc, gain } = ambNodes;
+    ambNodes = null;
+    try {
+      gain.gain.linearRampToValueAtTime(0, (ac()?.currentTime ?? 0) + 0.4);
+      window.setTimeout(() => osc.forEach((o) => { try { o.stop(); } catch { /* noop */ } }), 500);
+    } catch { /* noop */ }
   },
   /** All-quests-complete fanfare arpeggio. */
   fanfare(enabled: boolean) {
