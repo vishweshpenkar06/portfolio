@@ -68,9 +68,9 @@ export default function ArcadeGrid() {
           <article
             key={p.slug}
             className={`cabinet group relative text-left ${i === 0 || i === 7 ? "xl:col-span-2" : ""} ${i % 2 === 1 ? "xl:mt-10" : ""}`}
+            style={{ clipPath: ["polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 0 100%)", "polygon(14px 0, 100% 0, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0 100%, 0 14px)", "polygon(0 0, 100% 0, 100% 100%, 14px 100%, 0 calc(100% - 14px))", "polygon(0 14px, 14px 0, 100% 0, 100% 100%, 0 100%)"][i % 4], transitionDelay: `${i * 80}ms` }}
             data-build-card={p.slug}
             data-reveal
-            style={{ transitionDelay: `${i * 80}ms` }}
           >
             {/* cartridge grip band */}
             <div className="relative h-11" style={{ background: accentFor(p.slug) }} aria-hidden="true">
