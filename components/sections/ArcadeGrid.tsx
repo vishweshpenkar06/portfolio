@@ -163,7 +163,7 @@ export default function ArcadeGrid() {
               </span>
               <button type="button" onClick={close} aria-label={`Close ${current.name} details`} className="absolute right-3 top-1.5 min-h-[40px] min-w-[40px] border-[3px] border-[#15111F] bg-[#FFF7E6] text-lg leading-none text-[#15111F]">✕</button>
             </div>
-            <div className="p-6 md:p-10">
+            <div className="grain-paper relative p-6 md:p-10">
               <h3 id="build-dialog-title" className="font-[family-name:var(--font-pixelify)] text-[clamp(28px,4vw,44px)] leading-[0.95]">{current.name}</h3>
               <p className="mt-3 max-w-[46rem] text-[17px] leading-[1.65] text-[#15111F]/85">{current.pitch}</p>
               <div role="tablist" aria-label={`${current.name} details`} className="mt-7 flex flex-wrap gap-2">

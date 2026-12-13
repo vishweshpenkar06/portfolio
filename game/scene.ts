@@ -506,6 +506,16 @@ export function drawScene(ctx: CanvasRenderingContext2D, o: SceneOpts) {
     const ly = groundY - 60 - ((i * 67) % 150) + Math.sin(t * 1.6 + i * 2) * 7;
     rect(ctx, lx, ly, 8, 5, i % 2 ? C.signal : C.haze);
   }
+
+  // Animated film grain — sparse flickering specks, bucketed by time (P14 texture)
+  const bucket = Math.floor(t * 8);
+  for (let i = 0; i < 42; i++) {
+    const gx = hash1(i * 17.3 + bucket * 131.7) * W;
+    const gy = hash1(i * 29.1 + bucket * 57.3) * H * 0.75;
+    ctx.globalAlpha = 0.05;
+    rect(ctx, gx, gy, 3, 3, i % 2 ? "#F2F0FF" : "#000000");
+  }
+  ctx.globalAlpha = 1;
 }
 
 function mix(a: string, b: string, t: number) {
