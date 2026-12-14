@@ -223,7 +223,7 @@ export default function LevelGame({ levelId = "1" }: { levelId?: "1" | "2" | "3"
                 } else if (item === "star") {
                   st.starUntil = st.t + 6;
                   burst(b.x + BLOCK_SIZE / 2, groundYOf() - b.topDy - 18, ["#FFD166", "#FFF7E6"], 16, 110);
-                  sfx.powerup(soundRef.current);
+                  sfx.starJingle(soundRef.current);
                   showToast("Star route — invincible for 6s!");
                 } else {
                   st.collected.add(`block-${key}`);
@@ -234,7 +234,7 @@ export default function LevelGame({ levelId = "1" }: { levelId?: "1" | "2" | "3"
                 cur.type = "broken";
                 st.blockStates.set(key, cur);
                 burst(b.x + BLOCK_SIZE / 2, groundYOf() - b.topDy + 20, ["#B85C2E", "#8A6D3B", "#15111F"], 18, 130);
-                sfx.land(soundRef.current);
+                sfx.brickBreak(soundRef.current);
               } else {
                 st.blockStates.set(key, cur);
                 sfx.land(soundRef.current);
@@ -361,7 +361,7 @@ export default function LevelGame({ levelId = "1" }: { levelId?: "1" | "2" | "3"
           st.won = true;
           st.winAt = st.t;
           burst(data.gateX, gy - 120, ["#FFD166", "#4ADE9A", "#5CC8FF", "#FF6B8B", "#FFF7E6"], 46, 170);
-          sfx.fanfare(soundRef.current);
+          sfx.flagpole(soundRef.current);
           showToast(`Level clear in ${Math.max(0, st.t - st.startClock).toFixed(1)}s — sunrise reached!`);
           try {
             const key = ghostKey;

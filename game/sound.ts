@@ -119,6 +119,44 @@ export const sfx = {
     tone(988, 988, 0.07, "sine");
     tone(1319, 1319, 0.16, "sine", 0.07);
   },
+  /** Coin/spark ding alias with a brighter top ping (P39). */
+  coin(enabled: boolean) {
+    if (!enabled) return;
+    tone(988, 988, 0.07, "sine");
+    tone(1319, 1319, 0.18, "sine", 0.07);
+    tone(2637, 2637, 0.3, "sine", 0.14);
+  },
+  /** Brick-break noise burst (P39). */
+  brickBreak(enabled: boolean) {
+    if (!enabled) return;
+    const a = ac();
+    if (!a) return;
+    const len = Math.floor(a.sampleRate * 0.16);
+    const buf = a.createBuffer(1, len, a.sampleRate);
+    const data = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / len);
+    const src = a.createBufferSource();
+    src.buffer = buf;
+    const gain = a.createGain();
+    gain.gain.value = 0.12;
+    const filt = a.createBiquadFilter();
+    filt.type = "bandpass";
+    filt.frequency.value = 900;
+    src.connect(filt).connect(gain).connect(a.destination);
+    src.start();
+  },
+  /** Star pickup jingle (P39): glitter arpeggio. */
+  starJingle(enabled: boolean) {
+    if (!enabled) return;
+    [1319, 1568, 2093, 1568, 2093, 2637].forEach((f, i) => tone(f, f, 0.12, "sine", i * 0.07));
+  },
+  /** Flagpole slide + original fanfare (P39): whistle down, then arpeggio + chord. */
+  flagpole(enabled: boolean) {
+    if (!enabled) return;
+    tone(1600, 420, 0.5, "sine");
+    [523, 659, 784, 1046].forEach((f, i) => tone(f, f, 0.16, "square", 0.52 + i * 0.09));
+    [523, 659, 784, 1046].forEach((f) => tone(f, f, 0.45, "triangle", 0.95));
+  },
   /** All-quests-complete fanfare arpeggio. */
   fanfare(enabled: boolean) {
     if (!enabled) return;
