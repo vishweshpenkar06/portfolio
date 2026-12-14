@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { createPlayer, step, type Player } from "@/game/physics";
 import { drawLevel, type LevelParticle } from "@/game/level-render";
 import {
-  LEVEL_WIDTH, LEVELS, platformsAt, platformTopAt, steamActive, seededLevel, daySeed, dayKey, type LevelData,
+  LEVEL_WIDTH, LEVELS, platformsAt, platformTopAt, steamActive, seededLevel, daySeed, dayKey, BLOCK_SIZE, type LevelData, type LivePlatform,
 } from "@/game/level";
 import { poseFor, BIT_FRAMES } from "@/game/sprites";
 import { attachKeyboard, createKeyInput } from "@/game/input";
@@ -14,7 +14,7 @@ import { useSparks } from "@/components/ui/SparkContext";
 
 type Hud = { sparks: number; time: number; won: boolean; started: boolean };
 
-export default function LevelGame({ levelId = "1" }: { levelId?: "1" | "2" | "daily" }) {
+export default function LevelGame({ levelId = "1" }: { levelId?: "1" | "2" | "3" | "daily" }) {
   const data: LevelData = levelId === "daily" ? seededLevel(LEVELS["1"], daySeed()) : LEVELS[levelId];
   const ghostKey = levelId === "daily" ? `nb-ghost-daily-${dayKey()}` : `nb-ghost-${levelId}`;
   const bestKey = levelId === "daily" ? `nb-best-daily-${dayKey()}` : `nb-best-${levelId}`;
@@ -29,7 +29,7 @@ export default function LevelGame({ levelId = "1" }: { levelId?: "1" | "2" | "da
       }
     } catch { /* private mode */ }
   }, [bestKey]);
-  const totalSparks = data.sparks.length + data.pigeons.length;
+  const totalSparks = data.sparks.length + data.pigeons.length + (data.blocks?.filter((b) => b.type === "question").length ?? 0);
   const stageRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const { soundOn, showToast, animationsOn, unlock } = useSparks();
@@ -47,7 +47,10 @@ export default function LevelGame({ levelId = "1" }: { levelId?: "1" | "2" | "da
     if (!ctx) return;
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches || window.matchMedia("(prefers-reduced-data: reduce)").matches || !animationsOn;
     const groundYOf = () => stage.clientHeight - 72;
-    const platforms = () => platformsAt(data, groundYOf(), st.t);
+    const platforms = (): LivePlatform[] => [
+      ...platformsAt(data, groundYOf(), st.t),
+      ...(data.blocks ?? []).map((b) => ({ x1: b.x, x2: b.x + BLOCK_SIZE, top: groundYOf() - b.topDy })),
+    ];
 
     const st = {
       t: 0, started: false, won: false, startClock: 0,
@@ -55,7 +58,7 @@ export default function LevelGame({ levelId = "1" }: { levelId?: "1" | "2" | "da
       camX: 0, collected: new Set<string>(), bonkedAt: new Map<string, number>(),
       checkpointIdx: 0, particles: [] as LevelParticle[], invulnUntil: 0,
       stepAcc: 0, stepAlt: false, squashUntil: 0, lastStarted: false, prevMoving: new Map<number, { x1: number; top: number }>(), lastHud: { sparks: -1, sec: -1, won: false },
-      bossBonks: 0, bossFlyStart: null as number | null, bossWarnAt: 0,
+      bossBonks: 0, bossFlyStart: null as number | null, bossWarnAt: 0, winAt: 0, blockStates: new Map<string, { type: string; bumpT: number }>(),
       splits: [] as number[], record: [] as { t: number; x: number; y: number; pose: string }[], recAcc: 0,
       ghost: null as { t: number; x: number; y: number; pose: string }[] | null, ghostIdx: 0, lastPose: "idle0" as string,
     };
@@ -107,6 +110,8 @@ export default function LevelGame({ levelId = "1" }: { levelId?: "1" | "2" | "da
       st.camX = 0;
       st.bossBonks = 0;
       st.bossFlyStart = null;
+      st.winAt = 0;
+      st.blockStates.clear();
       st.splits = [];
       st.record = [];
       st.ghostIdx = 0;
@@ -142,6 +147,14 @@ export default function LevelGame({ levelId = "1" }: { levelId?: "1" | "2" | "da
         checkpointIdx: st.checkpointIdx, won: st.won, particles: st.particles,
         level: data, movingRects: platforms().filter((pl) => pl.movingIdx !== undefined),
         bossBonks: st.bossBonks, bossFlyStart: st.bossFlyStart,
+        flagDrop: st.won ? Math.min(1, (st.t - st.winAt) / 0.8) : 0,
+        blocks: (data.blocks ?? []).map((b) => {
+          const key = `${b.x}:${b.topDy}`;
+          const bs = st.blockStates.get(key);
+          const age = st.t - (bs?.bumpT ?? -9);
+          const bump = age < 0.6 ? -Math.sin(age * 18) * 6 * (1 - age / 0.6) : 0;
+          return { x: b.x, top: groundYOf() - b.topDy, type: bs?.type ?? b.type, bump };
+        }),
         ghost: (() => {
           if (!st.ghost || !st.started || st.won) return null;
           const runT = st.t - st.startClock;
@@ -184,7 +197,32 @@ export default function LevelGame({ levelId = "1" }: { levelId?: "1" | "2" | "da
           }
         }
         const prevGrounded = st.player.grounded;
+        const prevHead = st.player.y - 42;
         st.player = step(st.player, { left: input.left, right: input.right, jumpPressed: jp }, dt, groundYOf(), platforms(), LEVEL_WIDTH);
+        // Head-bump blocks (P35): rising into a block bottom triggers it
+        if (st.player.vy < 0) {
+          for (const b of data.blocks ?? []) {
+            const key = `${b.x}:${b.topDy}`;
+            const bottom = groundYOf() - b.topDy + BLOCK_SIZE;
+            const overlapX = st.player.x >= b.x - 8 && st.player.x <= b.x + BLOCK_SIZE + 8;
+            if (overlapX && prevHead >= bottom - 2 && st.player.y - 42 <= bottom) {
+              const cur = st.blockStates.get(key) ?? { type: b.type, bumpT: 0 };
+              st.player = { ...st.player, vy: 130 };
+              cur.bumpT = st.t;
+              if (cur.type === "question") {
+                cur.type = "used";
+                st.blockStates.set(key, cur);
+                st.collected.add(`block-${key}`);
+                burst(b.x + BLOCK_SIZE / 2, groundYOf() - b.topDy - 18, ["#FFD166", "#FFF7E6"], 12, 90);
+                sfx.spark(soundRef.current);
+              } else {
+                st.blockStates.set(key, cur);
+                sfx.land(soundRef.current);
+              }
+              break;
+            }
+          }
+        }
         if (prevGrounded && !st.player.grounded && st.player.vy < 0) sfx.jump(soundRef.current);
         if (!prevGrounded && st.player.grounded && st.player.justLanded) {
           st.squashUntil = st.t + 0.1;
@@ -291,6 +329,7 @@ export default function LevelGame({ levelId = "1" }: { levelId?: "1" | "2" | "da
         // win at the gate
         if (p.x >= data.gateX && !st.won && (!data.boss || st.bossBonks >= data.boss.bonksNeeded)) {
           st.won = true;
+          st.winAt = st.t;
           burst(data.gateX, gy - 120, ["#FFD166", "#4ADE9A", "#5CC8FF", "#FF6B8B", "#FFF7E6"], 46, 170);
           sfx.fanfare(soundRef.current);
           showToast(`Level clear in ${Math.max(0, st.t - st.startClock).toFixed(1)}s — sunrise reached!`);

@@ -5,7 +5,7 @@ import DropTitle from "@/components/ui/DropTitle";
 import LevelMount from "@/components/game/LevelMount";
 
 export default function LevelSection() {
-  const [level, setLevel] = useState<"1" | "2" | "daily">("1");
+  const [level, setLevel] = useState<"1" | "2" | "3" | "daily">("1");
   return (
     <section id="play" className="dither-dark relative bg-[#2A2142] py-[120px] text-[#FFF7E6]" aria-labelledby="play-title">
       <div className="mx-auto max-w-[1200px] px-5">
@@ -21,7 +21,7 @@ export default function LevelSection() {
           </p>
         </div>
         <div className="mt-8 flex flex-wrap gap-2" role="group" aria-label="Choose level">
-          {([["1", "World 1 · Sparks Run"], ["2", "World 2 · Neon District"], ["daily", "Daily Run · today"]] as const).map(([id, label]) => (
+          {([["1", "World 1 · Sparks Run"], ["2", "World 2 · Neon District"], ["3", "World 3 · Block Party"], ["daily", "Daily Run · today"]] as const).map(([id, label]) => (
             <button
               key={id}
               type="button"

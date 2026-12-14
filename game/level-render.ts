@@ -27,6 +27,8 @@ export type LevelRenderOpts = {
   level: LevelData; movingRects: LivePlatform[];
   bossBonks?: number; bossFlyStart?: number | null;
   ghost?: { x: number; y: number; pose: BitPose } | null;
+  blocks?: { x: number; top: number; type: string; bump: number }[];
+  flagDrop?: number;
 };
 
 export function drawLevel(ctx: CanvasRenderingContext2D, o: LevelRenderOpts) {
@@ -75,6 +77,46 @@ export function drawLevel(ctx: CanvasRenderingContext2D, o: LevelRenderOpts) {
     if (hash1(i * 3 + Math.floor(t / 3)) > 0.45) rect(ctx, wx, wy, 7, 9, C.spark);
   }
 
+  // Bumpable blocks (P35): bricks / ?-blocks / used, with bump shake offsets
+  for (const b of o.blocks ?? []) {
+    const bx = b.x - camX;
+    if (bx < -60 || bx > W + 60) continue;
+    const by = b.top + b.bump;
+    const BS = 44;
+    if (b.type === "brick") {
+      rect(ctx, bx, by, BS, BS, "#B85C2E");
+      rect(ctx, bx, by, BS, 5, "#D97E4A");
+      rect(ctx, bx, by + BS - 5, BS, 5, "#8A3E1E");
+      ctx.fillStyle = "#7A3416";
+      ctx.fillRect(Math.round(bx), Math.round(by + 14), BS, 3);
+      ctx.fillRect(Math.round(bx), Math.round(by + 29), BS, 3);
+      ctx.fillRect(Math.round(bx + 21), Math.round(by), 3, 14);
+      ctx.fillRect(Math.round(bx + 10), Math.round(by + 17), 3, 12);
+      ctx.fillRect(Math.round(bx + 32), Math.round(by + 17), 3, 12);
+      ctx.fillRect(Math.round(bx + 21), Math.round(by + 32), 3, 12);
+    } else if (b.type === "question") {
+      const shimmer = 0.85 + 0.15 * Math.sin(t * 5 + b.x);
+      ctx.globalAlpha = shimmer;
+      rect(ctx, bx, by, BS, BS, "#F8CC47");
+      ctx.globalAlpha = 1;
+      rect(ctx, bx, by, BS, 5, "#FFE38A");
+      rect(ctx, bx, by + BS - 5, BS, 5, "#D9A416");
+      rect(ctx, bx, by, 5, BS, "#FFE38A");
+      rect(ctx, bx + BS - 5, by, 5, BS, "#D9A416");
+      ctx.fillStyle = "#15111F";
+      ctx.font = "bold 30px monospace";
+      ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.fillText("?", bx + BS / 2, by + BS / 2 + 2);
+      rect(ctx, bx + 5, by + 5, 4, 4, "#15111F"); rect(ctx, bx + BS - 9, by + 5, 4, 4, "#15111F");
+      rect(ctx, bx + 5, by + BS - 9, 4, 4, "#15111F"); rect(ctx, bx + BS - 9, by + BS - 9, 4, 4, "#15111F");
+    } else {
+      rect(ctx, bx, by, BS, BS, "#9A6A48");
+      rect(ctx, bx, by, BS, 5, "#B0825A");
+      rect(ctx, bx + 5, by + 5, 4, 4, "#5A3E26"); rect(ctx, bx + BS - 9, by + 5, 4, 4, "#5A3E26");
+      rect(ctx, bx + 5, by + BS - 9, 4, 4, "#5A3E26"); rect(ctx, bx + BS - 9, by + BS - 9, 4, 4, "#5A3E26");
+    }
+  }
+
   // Sunrise gate (end of course)
   {
     const gx = o.level.gateX - camX;
@@ -90,7 +132,22 @@ export function drawLevel(ctx: CanvasRenderingContext2D, o: LevelRenderOpts) {
       ctx.fillStyle = "#FFF7E6";
       ctx.font = "bold 17px monospace";
       ctx.textAlign = "center"; ctx.textBaseline = "middle";
-      ctx.fillText("SUNRISE GATE", gx + 45, groundY - 178);
+      ctx.fillText(o.level.id === "3" ? "BLOCK PARTY" : "SUNRISE GATE", gx + 45, groundY - 178);
+      if (o.level.id === "3") {
+        // flagpole beside the arch: ball top, waving flag slides down on win
+        const poleX = gx + 128;
+        rect(ctx, poleX, groundY - 210, 6, 210, "#B9B6D6");
+        rect(ctx, poleX - 5, groundY - 224, 16, 16, "#F8CC47");
+        const drop = (o.flagDrop ?? 0) * 150;
+        const wave = Math.sin(t * 6) * 3;
+        ctx.fillStyle = "#4ADE9A";
+        ctx.beginPath();
+        ctx.moveTo(poleX + 6, groundY - 208 + drop);
+        ctx.lineTo(poleX + 52, groundY - 196 + drop + wave);
+        ctx.lineTo(poleX + 6, groundY - 182 + drop);
+        ctx.closePath(); ctx.fill();
+        rect(ctx, poleX - 14, groundY - 8, 34, 8, "#2F3670");
+      }
       // sun disc behind gate
       ctx.fillStyle = C.spark;
       ctx.beginPath(); ctx.arc(gx + 45, groundY - 60, 30, 0, Math.PI * 2); ctx.fill();

@@ -14,8 +14,10 @@ export type MovingPlatform = {
   x?: number; // fixed x1 for vertical movers
 };
 export type LevelSpark = { id: string; x: number; rise: number; secret?: boolean };
+export type LevelBlock = { x: number; topDy: number; type: "brick" | "question" | "used" };
+export const BLOCK_SIZE = 44;
 export type LevelData = {
-  id: "1" | "2";
+  id: "1" | "2" | "3";
   name: string;
   gateX: number;
   segments: Segment[];
@@ -27,6 +29,8 @@ export type LevelData = {
   wind?: { x1: number; x2: number; force: number };
   /** Gate-keeper boss pigeon (P28): bonk it N times to open the gate. */
   boss?: { x: number; bonksNeeded: number };
+  /** Bumpable tiles (P35): top edge sits `topDy` px above the ground line. */
+  blocks?: LevelBlock[];
 };
 
 export const LEVEL1: LevelData = {
@@ -65,9 +69,9 @@ export const LEVEL2: LevelData = {
     { x1: 0, x2: 620, dy: 0 },
     { x1: 880, x2: 1450, dy: 0 },
     { x1: 1560, x2: 2050, dy: 120 },
-    { x1: 2180, x2: 2750, dy: 0 },
+    { x1: 2160, x2: 2750, dy: 0 },
     { x1: 2680, x2: 2760, dy: 85 },
-    { x1: 2820, x2: 3200, dy: 0 },
+    { x1: 2800, x2: 3200, dy: 0 },
   ],
   moving: [
     // horizontal shuttle across the first gap (ride it, or jump the 260px gap)
@@ -89,10 +93,54 @@ export const LEVEL2: LevelData = {
     { id: "l2-pigeon-1", x: 1800 },
     { id: "l2-pigeon-2", x: 2920 },
   ],
-  wind: { x1: 2050, x2: 2180, force: -150 },
+  wind: { x1: 2050, x2: 2160, force: -150 },
 };
 
-export const LEVELS: Record<"1" | "2", LevelData> = { "1": LEVEL1, "2": LEVEL2 };
+export const LEVEL3: LevelData = {
+  id: "3",
+  name: "Block Party",
+  gateX: 3050,
+  segments: [
+    { x1: 0, x2: 620, dy: 0 },
+    { x1: 720, x2: 1300, dy: 0 },
+    { x1: 1300, x2: 1480, dy: 0 },
+    { x1: 1320, x2: 1400, dy: 45 },
+    { x1: 1400, x2: 1480, dy: 90 },
+    { x1: 1480, x2: 2050, dy: 110 },
+    { x1: 2160, x2: 2750, dy: 0 },
+    { x1: 2850, x2: 3200, dy: 0 },
+    { x1: 2960, x2: 3040, dy: 45 },
+    { x1: 3040, x2: 3120, dy: 90 },
+  ],
+  moving: [],
+  sparks: [250, 560, 950, 1250, 1700, 1950, 2350, 2550, 2950].map((x, i) => ({ id: `l3-${i}`, x, rise: 60 + (i % 3) * 35 })),
+  checkpoints: [180, 1200, 2400],
+  vents: [
+    { x: 1150, phase: 0.8 },
+    { x: 2650, phase: 2 },
+  ],
+  pigeons: [
+    { id: "l3-pigeon-0", x: 850 },
+    { id: "l3-pigeon-1", x: 1700 },
+    { id: "l3-pigeon-2", x: 2900 },
+  ],
+  wind: { x1: 2050, x2: 2180, force: -120 },
+  blocks: [
+    { x: 300, topDy: 100, type: "question" },
+    { x: 760, topDy: 100, type: "question" },
+    { x: 900, topDy: 100, type: "brick" },
+    { x: 944, topDy: 100, type: "brick" },
+    { x: 988, topDy: 100, type: "brick" },
+    { x: 1000, topDy: 100, type: "question" },
+    { x: 1600, topDy: 210, type: "brick" },
+    { x: 1644, topDy: 210, type: "brick" },
+    { x: 1688, topDy: 210, type: "brick" },
+    { x: 2400, topDy: 100, type: "question" },
+    { x: 2600, topDy: 100, type: "used" },
+  ],
+};
+
+export const LEVELS: Record<"1" | "2" | "3", LevelData> = { "1": LEVEL1, "2": LEVEL2, "3": LEVEL3 };
 
 /** Deterministic daily remix of Level 1 (P30): same date → same layout everywhere. */
 export function seededLevel(base: LevelData, seed: number): LevelData {
