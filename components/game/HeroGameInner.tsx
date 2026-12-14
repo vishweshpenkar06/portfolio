@@ -267,7 +267,19 @@ export default function HeroGameInner({ children }: { children: ReactNode }) {
       const top = groundYAt - 60 - BILLBOARD_H;
       if (worldX >= b.x - 20 && worldX <= b.x + BILLBOARD_W + 20 && y >= top - 16 && y <= groundYAt - 40) {
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-        document.getElementById(b.id)?.scrollIntoView({ behavior: reduced ? "auto" : "smooth" });
+        if (reduced) {
+          document.getElementById(b.id)?.scrollIntoView({ behavior: "auto" });
+        } else {
+          // Warp travel (P40): shrink into the pipe, jump to the section, pop back out.
+          stage.style.transition = "transform 240ms cubic-bezier(.2,.8,.2,1)";
+          stage.style.transformOrigin = "50% 100%";
+          stage.style.transform = "scaleY(0.06)";
+          window.setTimeout(() => {
+            document.getElementById(b.id)?.scrollIntoView({ behavior: "auto", block: "start" });
+            stage.style.transform = "scaleY(1)";
+            window.setTimeout(() => { stage.style.transition = ""; stage.style.transform = ""; }, 300);
+          }, 260);
+        }
         sfx.open(soundRef.current);
         return;
       }

@@ -7,6 +7,7 @@ const ROWS: [string, string][] = [
   ["⌘K / Ctrl+K", "Command palette — search everything"],
   ["` (backtick)", "Open the terminal"],
   ["?", "This shortcuts card"],
+  ["1–8", "Warp to sections (Start → Signal)"],
   ["← → / A D", "Walk Bit (hero pin & level)"],
   ["Space", "Jump (hero & level) · start run"],
   ["E / Enter", "Enter billboard doorway (hero)"],

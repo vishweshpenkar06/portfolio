@@ -74,6 +74,23 @@ export function SparkProvider({ children }: { children: ReactNode }) {
     });
   }, [showToast]);
 
+  // Number-key warps (P40): 1–8 jump to sections (ignored while typing or with modifiers).
+  useEffect(() => {
+    const IDS = ["top", "builds", "side", "operator", "kit", "process", "faq", "contact"];
+    const onKey = (e: KeyboardEvent) => {
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      const target = e.target as HTMLElement | null;
+      if (target && (target.tagName === "INPUT" || target.tagName === "TEXTAREA")) return;
+      if (!/^[1-8]$/.test(e.key)) return;
+      const id = IDS[Number(e.key) - 1];
+      if (!id) return;
+      const reducedNow = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      document.getElementById(id)?.scrollIntoView({ behavior: reducedNow ? "auto" : "smooth", block: "start" });
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
+
   // Konami code: ↑↑↓↓←→←→BA — fireworks + Bit victory flip (hero listens for nb-bitflip).
   useEffect(() => {
     const SEQ = ["ArrowUp", "ArrowUp", "ArrowDown", "ArrowDown", "ArrowLeft", "ArrowRight", "ArrowLeft", "ArrowRight", "b", "a"];
