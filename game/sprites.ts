@@ -229,3 +229,79 @@ export function drawBit(
 
 export const BIT_W = 20;
 export const BIT_H = 24;
+
+/* ── Operator avatar (P34): original plumber-inspired worker portrait, 24×28 ── */
+export const OPERATOR_PALETTE: Record<string, string> = {
+  K: "#15111F", O: "#F29B38", o: "#D97E26", S: "#F2C29B", s: "#D9A066",
+  H: "#6B402F", T: "#2F7A5B", t: "#256A4C", B: "#8A5A3B", W: "#FFF7E6", Y: "#FFD166",
+};
+
+const OP_BASE = [
+  ".......OOOOOOOO.........",
+  ".......OOOOOOOOOO.......",
+  "......OOOOOOOOOOOO......",
+  ".....OOOOOOOOOOOOOO.....",
+  "......HHHHHHHHHHHH......",
+  ".....HHSSSSSSSSHH.....",
+  ".....HSSSSSSSSSSH.....",
+  ".....HSSKKSSSSKKSH......",
+  ".....HSSSSSSSSSSH.....",
+  ".....HSSSssssSSSSH.....",
+  "......SSSSSSSSSSSS......",
+  ".......SSSSSSSS........",
+  "....TTTTTTTTTTTTTT....",
+  "...TTTTTTTTTTTTTTTT...",
+  "...TTBBBBTTTTBBBBTT...",
+  "..SSTTBBBBBBBBBBTTSS..",
+  "..SSTBBBBBBBBBBBBTSS..",
+  ".....BBBBBBBBBBBBBB.....",
+  ".....BBBBBBBBBBBBBB.....",
+  ".....BBBBB.KK.BBBBB.....",
+  ".....BBBBB.KK.BBBBB.....",
+  "....BBBBBB..K.BBBBBB....",
+  "....KKKKKK..K.KKKKKKK...",
+  "....KKKKKK..K.KKKKKKK...",
+  "........................",
+  "........................",
+  "........................",
+  "........................",
+];
+
+export type OperatorPose = "idle" | "blink" | "wave";
+
+function opFrame(pose: OperatorPose): string[][] {
+  const g = OP_BASE.map((r) => r.split(""));
+  const set = (x: number, y: number, ch: string) => { if (g[y] && x >= 0 && x < 24) g[y][x] = ch; };
+  if (pose === "blink") {
+    for (let x = 6; x <= 17; x++) { if (g[7][x] === "K") set(x, 7, "S"); }
+    for (let x = 8; x <= 9; x++) set(x, 7, "K");
+    for (let x = 14; x <= 15; x++) set(x, 7, "K");
+  }
+  if (pose === "wave") {
+    // right arm raised with open hand + spark
+    set(20, 9, "Y"); set(20, 10, "S"); set(19, 11, "S"); set(19, 12, "T"); set(18, 13, "T"); set(18, 14, "T");
+    set(17, 15, "S"); set(18, 15, "S");
+  }
+  return g;
+}
+
+export const OPERATOR_FRAMES: Record<OperatorPose, string[][]> = {
+  idle: opFrame("idle"),
+  blink: opFrame("blink"),
+  wave: opFrame("wave"),
+};
+
+export function drawOperator(ctx: CanvasRenderingContext2D, pose: OperatorPose, xCenter: number, yFeet: number, px: number) {
+  const frame = OPERATOR_FRAMES[pose] ?? OPERATOR_FRAMES.idle;
+  const x0 = Math.round((xCenter - 12 * px) / px) * px;
+  const y0 = Math.round((yFeet - 28 * px) / px) * px;
+  for (let ry = 0; ry < 28; ry++) {
+    const row = frame[ry];
+    for (let rx = 0; rx < 24; rx++) {
+      const col = OPERATOR_PALETTE[row[rx] ?? "."];
+      if (!col) continue;
+      ctx.fillStyle = col;
+      ctx.fillRect(x0 + rx * px, y0 + ry * px, px, px);
+    }
+  }
+}
