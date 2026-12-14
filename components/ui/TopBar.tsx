@@ -88,7 +88,7 @@ export default function TopBar() {
               type="button"
               onClick={() => setSoundOn(!soundOn)}
               aria-pressed={soundOn}
-              aria-label={soundOn ? "Turn sound off" : "Turn sound on"}
+              aria-label={`♪ ${soundOn ? "ON" : "OFF"} — toggle sound effects`}
               className="inline-flex min-h-[44px] items-center whitespace-nowrap border-[3px] border-[#2f3670] bg-[#1b2045] px-3 font-[family-name:var(--font-jetbrains)] text-[13px] text-[#5cc8ff] transition-all hover:border-[#ffd166] hover:bg-[#232a5e] active:translate-y-[2px]" title="Sound effects"
             >
               {soundOn ? "♪ ON" : "♪ OFF"}
@@ -97,7 +97,7 @@ export default function TopBar() {
               type="button"
               onClick={toggleAnimations}
               aria-pressed={animationsOn}
-              aria-label={`Animations: ${animationsOn ? "on" : "off"}`}
+              aria-label={`Anim: ${animationsOn ? "on" : "off"} — toggle animations`}
               className="hidden lg:inline-flex min-h-[44px] items-center whitespace-nowrap border-[3px] border-[#2F3670] bg-[#1B2045] px-3 font-[family-name:var(--font-jetbrains)] text-[12px] uppercase tracking-[0.06em] text-[#5CC8FF] transition-all hover:border-[#ffd166] hover:bg-[#232a5e] active:translate-y-[2px]"
             >
               Anim: {animationsOn ? "on" : "off"}

@@ -9,6 +9,22 @@ Navi Mumbai collecting sparks that power each section, and the page ends at sunr
 Built with Next.js (App Router, static export), Tailwind CSS v4, and a hand-written
 `<canvas>` game layer — no game engine, no CMS, no backend.
 
+## What's inside
+
+- **Scroll-walk hero** — Bit crosses a full-res night skyline; click billboards to warp to
+  sections, jump with Space/tap, grab spinning route coins, bonk ?-blocks. Recruiter CTAs
+  (builds / résumé / email) sit right in the scene.
+- **4 playable worlds** — World 1 *Sparks Run* (dusk + embers), World 2 *Neon District*
+  (neon signs, lifts, wind), World 3 *Block Party* (daytime ?-blocks & brick smash),
+  World 4 *Daily Run* (seeded daily remix, race the ghost).
+- **The Arcade** — 8 featured builds as game cartridges with screenshots, architecture
+  diagrams and measured numbers; **Side Quests** — 10 more projects (one private repo is
+  shown without a link).
+- **Operator File, Toolbelt, Process, FAQ accordion, Notes guestbook, Send a Signal** —
+  plus ⌘K palette, backtick terminal, achievements, rain/ambient-pad toggles and a
+  chiptune SFX engine. Full audit + polish history: [`docs/MEGA-POLISH-PLAN.md`](docs/MEGA-POLISH-PLAN.md);
+  sprite asset specs: [`bits-sprites/ASSET-PROMPT.md`](bits-sprites/ASSET-PROMPT.md).
+
 Every project, metric, and link lives in **one file**: [`content/site.ts`](content/site.ts).
 To add or edit a project, edit that file only. Numbers there are verified against each
 repository's README (see [`docs/SPRINT0-RECONCILIATION.md`](docs/SPRINT0-RECONCILIATION.md)).
