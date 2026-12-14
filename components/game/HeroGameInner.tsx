@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { drawScene, WORLD_WIDTH, BILLBOARDS, BILLBOARD_W, BILLBOARD_H, ROUTE_SPARKS } from "@/game/scene";
+import { drawScene, WORLD_WIDTH, BILLBOARDS, BILLBOARD_W, BILLBOARD_H, ROUTE_SPARKS, HERO_BLOCKS } from "@/game/scene";
 import { drawBit, poseFor } from "@/game/sprites";
 import { sfx } from "@/game/sound";
 import { useSparks } from "@/components/ui/SparkContext";
@@ -37,7 +37,7 @@ export default function HeroGameInner({ children }: { children: ReactNode }) {
       t: 0, bitX: 100, prevBitX: 100, camX: 0, face: 1 as 1 | -1,
       jumpY: 0, vy: 0, grounded: true, squashUntil: 0,
       lastChange: performance.now() / 1000, particles: [] as Particle[], stepAcc: 0, stepAlt: false, flipUntil: 0,
-      collectedSet: new Set<string>(collectedRef.current),
+      collectedSet: new Set<string>(collectedRef.current), usedBlocks: new Set<string>(),
     };
 
     const resize = () => {
@@ -120,7 +120,7 @@ export default function HeroGameInner({ children }: { children: ReactNode }) {
       drawScene(ctx, {
         W, H, camX: st.camX, t: st.t, progress, groundY,
         bitX: st.bitX, density: W < 768 ? 0.5 : 1, collected: st.collectedSet,
-        rain: rainRef.current, flash: flashRef.current,
+        rain: rainRef.current, flash: flashRef.current, usedBlocks: st.usedBlocks,
       });
 
       // Bit shadow (shrinks as he rises)
@@ -158,6 +158,22 @@ export default function HeroGameInner({ children }: { children: ReactNode }) {
           collect(s.id);
           sfx.spark(soundRef.current);
           spawnBurst(s.x - st.camX, sy);
+        }
+      }
+
+      // ?-block bonks (P38): rising head crosses a block bottom → spark + counter
+      if (st.jumpY > 24) {
+        for (const hb of HERO_BLOCKS) {
+          if (st.usedBlocks.has(hb.id)) continue;
+          const bTop = groundY - hb.topDy;
+          const bBottom = bTop + 44;
+          const headY = feetY - 96;
+          if (Math.abs(st.bitX - (hb.x + 22)) < 36 && headY <= bBottom) {
+            st.usedBlocks.add(hb.id);
+            collect(`hero-q-${hb.id}`);
+            spawnBurst(hb.x + 22 - st.camX, bTop - 8);
+            sfx.ding(soundRef.current);
+          }
         }
       }
 

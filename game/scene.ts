@@ -87,12 +87,19 @@ function getBanner(): HTMLCanvasElement {
   return c;
 }
 
+export const HERO_BLOCKS = [
+  { id: "hero-q-0", x: 600, topDy: 170 },
+  { id: "hero-q-1", x: 1500, topDy: 170 },
+  { id: "hero-q-2", x: 2400, topDy: 170 },
+];
+
 export type SceneOpts = {
   W: number; H: number; camX: number; t: number; progress: number;
   groundY: number; bitX: number; density: 1 | 0.5;
   collected: Set<string>;
   rain?: boolean;
   flash?: { x: number; y: number } | null;
+  usedBlocks?: Set<string>;
 };
 
 export function drawScene(ctx: CanvasRenderingContext2D, o: SceneOpts) {
@@ -315,15 +322,12 @@ export function drawScene(ctx: CanvasRenderingContext2D, o: SceneOpts) {
     const x = b.x - camX * 0.8;
     if (x < -340 || x > W + 80) continue;
     const signY = groundY - 150;
-    // twin posts + concrete feet
-    rect(ctx, x + 26, signY + BILLBOARD_H, 10, 150 - BILLBOARD_H, C.roofEdge);
-    rect(ctx, x + BILLBOARD_W - 36, signY + BILLBOARD_H, 10, 150 - BILLBOARD_H, C.roofEdge);
-    rect(ctx, x + 14, groundY - 16, 34, 16, C.nearShade);
-    rect(ctx, x + BILLBOARD_W - 48, groundY - 16, 34, 16, C.nearShade);
-    // cross braces
-    ctx.strokeStyle = C.roofEdge; ctx.lineWidth = 3;
-    ctx.beginPath(); ctx.moveTo(x + 26, groundY - 22); ctx.lineTo(x + 62, signY + BILLBOARD_H + 18); ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(x + BILLBOARD_W - 26, groundY - 22); ctx.lineTo(x + BILLBOARD_W - 62, signY + BILLBOARD_H + 18); ctx.stroke();
+    // warp pipe support: green pipe with rim under the sign
+    const pipeX = x + BILLBOARD_W / 2 - 21, pipeTop = signY + BILLBOARD_H;
+    rect(ctx, pipeX + 4, pipeTop + 16, 34, groundY - pipeTop - 16, "#256A4C");
+    rect(ctx, pipeX - 4, pipeTop, 50, 18, "#3FA34D");
+    rect(ctx, pipeX - 4, pipeTop, 50, 5, "#7BC96F");
+    rect(ctx, pipeX + 6, pipeTop + 20, 8, groundY - pipeTop - 20, "#1E5B3E");
     const nearBit = Math.abs(o.bitX - (b.x + BILLBOARD_W / 2)) < 420;
     const flick = nearBit ? (Math.sin(t * 17 + b.x) > -0.85 ? 1 : 0.35) : 0.55;
     ctx.globalAlpha = flick;
@@ -469,12 +473,49 @@ export function drawScene(ctx: CanvasRenderingContext2D, o: SceneOpts) {
     if (fly < 0.05) { rect(ctx, pxp + 6, pyp + 12, 3, 7, C.spark); rect(ctx, pxp + 14, pyp + 12, 3, 7, C.spark); }
   }
 
-  // Route sparks — layered diamond sparkle, bob with sine
-  for (const s of ROUTE_SPARKS) {
+  // Hero ?-blocks (P38): bonkable from below during the pinned walk
+  for (const hb of HERO_BLOCKS) {
+    const bx = hb.x - camX;
+    if (bx < -80 || bx > W + 80) continue;
+    const by = groundY - hb.topDy;
+    const used = o.usedBlocks?.has(hb.id);
+    if (used) {
+      rect(ctx, bx, by, 44, 44, "#9A6A48");
+      rect(ctx, bx, by, 44, 5, "#B0825A");
+      rect(ctx, bx + 5, by + 5, 4, 4, "#5A3E26"); rect(ctx, bx + 35, by + 5, 4, 4, "#5A3E26");
+      rect(ctx, bx + 5, by + 35, 4, 4, "#5A3E26"); rect(ctx, bx + 35, by + 35, 4, 4, "#5A3E26");
+    } else {
+      const shim = 0.85 + 0.15 * Math.sin(t * 5 + hb.x);
+      ctx.globalAlpha = shim;
+      rect(ctx, bx, by, 44, 44, "#F8CC47");
+      ctx.globalAlpha = 1;
+      rect(ctx, bx, by, 44, 5, "#FFE38A");
+      rect(ctx, bx, by + 39, 44, 5, "#D9A416");
+      rect(ctx, bx, by, 5, 44, "#FFE38A");
+      rect(ctx, bx + 39, by, 5, 44, "#D9A416");
+      ctx.fillStyle = "#15111F";
+      ctx.font = "bold 30px monospace";
+      ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.fillText("?", bx + 22, by + 24);
+    }
+  }
+
+  // Route sparks — layered diamond sparkle, bob with sine (every 4th is a spinning coin)
+  for (let sparkIdx = 0; sparkIdx < ROUTE_SPARKS.length; sparkIdx++) {
+    const s = ROUTE_SPARKS[sparkIdx];
     if (o.collected.has(s.id)) continue;
     const x = s.x - camX;
     if (x < -40 || x > W + 40) continue;
     const y = groundY - s.yOff + Math.sin(t * 2.2 + s.x * 0.01) * 6;
+    if (sparkIdx % 4 === 3) {
+      // spinning coin (P38): width oscillates with the spin
+      const cw = 6 + Math.abs(Math.sin(t * 4 + s.x)) * 14;
+      rect(ctx, x - cw / 2, y - 12, cw, 24, C.spark);
+      rect(ctx, x - cw / 2, y - 12, cw, 4, "#FFE38A");
+      rect(ctx, x - cw / 2, y + 8, cw, 4, "#D9A416");
+      if (cw > 12) rect(ctx, x - 2, y - 5, 4, 10, "#B57E0A");
+      continue;
+    }
     const pulse = 1 + Math.sin(t * 3 + s.x) * 0.18;
     ctx.fillStyle = C.spark;
     ctx.beginPath();
