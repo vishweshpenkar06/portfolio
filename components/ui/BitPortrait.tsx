@@ -30,7 +30,7 @@ export default function BitPortrait() {
     <canvas
       ref={ref}
       width={24 * 8}
-      height={24 * 8}
+      height={28 * 8}
       aria-label="Pixel portrait of Vishwesh's operator avatar: orange cap, teal work shirt and brown overalls"
       role="img"
       className="h-[210px] w-auto [image-rendering:pixelated]"

@@ -24,7 +24,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "Vishwesh Penkar · AI/ML and Full-Stack Projects",
     description:
-      "A playable night-skyline portfolio: walk Bit across Navi Mumbai rooftops and open eight measured builds.",
+      "A playable night-skyline portfolio: walk Pip the plumber across Navi Mumbai rooftops and open eight measured builds.",
     type: "website",
     images: [{ url: "/og.png", width: 1200, height: 632, alt: "Pixel night skyline over Navi Mumbai with the name Vishwesh Penkar" }],
   },

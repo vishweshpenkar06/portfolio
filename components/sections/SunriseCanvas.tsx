@@ -249,5 +249,5 @@ export default function SunriseCanvas() {
     return () => { unsubscribe(); ro.disconnect(); };
   }, [animationsOn]);
 
-  return <canvas ref={ref} className="h-[380px] w-full [image-rendering:pixelated] md:h-[460px]" role="img" aria-label="Pixel sunrise over a city skyline. Bit sits on a rooftop ledge watching the sun rise." />;
+  return <canvas ref={ref} className="h-[380px] w-full [image-rendering:pixelated] md:h-[460px]" role="img" aria-label="Pixel sunrise over a city skyline. Pip sits on a rooftop ledge watching the sun rise." />;
 }

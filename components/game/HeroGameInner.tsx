@@ -293,7 +293,7 @@ export default function HeroGameInner({ children }: { children: ReactNode }) {
         ref={stageRef}
         tabIndex={0}
         role="application"
-        aria-label="Night rooftop walk. Scroll, or use arrow keys while this stage is focused, to walk Bit across the city. Space, click, or tap to jump. Neon billboards jump to each portfolio section; use Skip the walk to go straight to the projects."
+        aria-label="Night rooftop walk. Scroll, or use arrow keys while this stage is focused, to walk Pip across the city. Space, click, or tap to jump. Neon billboards jump to each portfolio section; use Skip the walk to go straight to the projects."
         className="hero-stage focus:outline-none"
         onKeyDown={onStageKeyDown}
         onPointerMove={(e) => {
@@ -342,7 +342,7 @@ export default function HeroGameInner({ children }: { children: ReactNode }) {
         </a>
         {!focused && (
           <p className="pointer-events-none absolute bottom-16 left-4 z-10 hidden sm:block font-[family-name:var(--font-jetbrains)] text-[11px] uppercase tracking-[0.06em] text-[#B9B6D6] [text-shadow:0_1px_0_#0F1226,0_0_6px_#0F1226]" aria-hidden="true">
-            Click / tap the scene to make Bit jump
+            Click / tap the scene to make Pip jump
           </p>
         )}
       </div>
