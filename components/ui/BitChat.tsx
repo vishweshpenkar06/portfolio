@@ -27,7 +27,7 @@ function answer(raw: string): string {
   if (/(skill|tool|stack|language|tech)/.test(q))
     return `My kit: ${skillGroups.map((g) => `${g.title} (${g.tools.slice(0, 3).join(", ")}…)`).join(" · ")}. The Toolbelt section maps each tool to the projects that used it.`;
   if (/(who|about|vishwesh|study|college)/.test(q))
-    return `I'm Pip, the plumber who keeps this portfolio running. The operator is ${site.name}: third-year B.E. Computer Science (AI & ML) at Saraswati College of Engineering, Navi Mumbai, expected 2028.`;
+    return `I'm Bit, maintenance robot of this portfolio. The operator is ${site.name}: third-year B.E. Computer Science (AI & ML) at Saraswati College of Engineering, Navi Mumbai, expected 2028.`;
   if (/(contact|email|reach|talk|signal)/.test(q))
     return `Send a signal at the bottom of the page — email is ${site.email}. There's a copy button, and a little form that opens your mail app.`;
   if (/(spark|game|level|play|run)/.test(q))
@@ -99,7 +99,7 @@ export default function BitChat() {
         type="button"
         onClick={() => setOpen((o) => !o)}
         aria-expanded={open}
-        aria-label="Chat with Pip, the plumber"
+        aria-label="Chat with Bit, the rooftop robot"
         className="fixed bottom-4 right-4 z-[70] grid h-14 w-14 place-items-center border-[3px] border-[#15111F] bg-[#2A2142] shadow-[4px_4px_0_#15111F] transition-transform hover:-translate-y-0.5 active:translate-y-0.5"
       >
         <MiniBit className="[image-rendering:pixelated]" />
@@ -110,7 +110,7 @@ export default function BitChat() {
         <div
           role="dialog"
           aria-modal="false"
-          aria-label="Pip walkie-talkie chat"
+          aria-label="Bit walkie-talkie chat"
           className="px-box fixed bottom-[84px] right-4 z-[70] flex max-h-[70dvh] w-[min(360px,92vw)] flex-col bg-[#FFF7E6] text-[#15111F]"
         >
           <div className="flex items-center justify-between border-b-[3px] border-[#15111F] bg-[#2A2142] px-4 py-2.5">
@@ -151,13 +151,13 @@ export default function BitChat() {
             className="flex gap-2 border-t-[3px] border-[#15111F] p-3"
             onSubmit={(e) => { e.preventDefault(); send(draft); }}
           >
-            <label htmlFor="bit-chat-input" className="sr-only">Ask Pip a question</label>
+            <label htmlFor="bit-chat-input" className="sr-only">Ask Bit a question</label>
             <input
               id="bit-chat-input"
               ref={inputRef}
               value={draft}
               onChange={(e) => setDraft(e.target.value)}
-              placeholder="Ask Pip anything…"
+              placeholder="Ask Bit anything…"
               className="min-w-0 flex-1 border-[3px] border-[#15111F] bg-white px-3 py-2 text-[15px] text-[#15111F] placeholder:text-[#15111F]/45"
               maxLength={140}
             />

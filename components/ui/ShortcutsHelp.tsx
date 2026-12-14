@@ -8,7 +8,7 @@ const ROWS: [string, string][] = [
   ["` (backtick)", "Open the terminal"],
   ["?", "This shortcuts card"],
   ["1–8", "Warp to sections (Start → Signal)"],
-  ["← → / A D", "Walk Pip (hero pin & level)"],
+  ["← → / A D", "Walk Bit (hero pin & level)"],
   ["Space", "Jump (hero & level) · start run"],
   ["E / Enter", "Enter billboard doorway (hero)"],
   ["R", "Restart level run"],

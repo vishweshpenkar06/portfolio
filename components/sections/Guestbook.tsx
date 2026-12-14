@@ -11,7 +11,7 @@ const COLORS = ["#74C48C", "#8ED2F2", "#F8CC47", "#F29B38", "#B9AEE6", "#E14B3B"
 const KEY = "nb-guestbook-v1";
 const SEEDS: Note[] = [
   { id: 1, name: "Vishwesh", msg: "Built Bit. He walks the divider now — try not to chase him.", color: COLORS[0], dateLabel: "Dec 2026" },
-  { id: 2, name: "Pip", msg: "Measured twice, plumbed once.", color: COLORS[2], dateLabel: "Dec 2026" },
+  { id: 2, name: "Bit", msg: "Beep. Measured twice, shipped once.", color: COLORS[2], dateLabel: "Dec 2026" },
 ];
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 const fmtDate = (ts: number) => {
