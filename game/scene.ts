@@ -54,6 +54,13 @@ export const ROUTE_SPARKS = Array.from({ length: 12 }, (_, i) => ({
   yOff: 110 + (i % 3) * 45,
 }));
 
+/** Recruiter-run coins: spinning gold coins floating along the rooftop route; collecting awards a spark. */
+export const HERO_COINS = Array.from({ length: 14 }, (_, i) => ({
+  id: `coin-${i}`,
+  x: 430 + i * 200,
+  yOff: 95 + (i % 3) * 42,
+}));
+
 const VENTS = [520, 1180, 1740, 2320, 2860];
 const CAT_X = 1180;
 const PIGEONS = [760, 1660, 2240];
@@ -100,6 +107,7 @@ export type SceneOpts = {
   rain?: boolean;
   flash?: { x: number; y: number } | null;
   usedBlocks?: Set<string>;
+  hoverId?: string | null;
 };
 
 export function drawScene(ctx: CanvasRenderingContext2D, o: SceneOpts) {
@@ -344,6 +352,15 @@ export function drawScene(ctx: CanvasRenderingContext2D, o: SceneOpts) {
     ctx.textAlign = "center"; ctx.textBaseline = "middle";
     ctx.fillText(b.label, x + BILLBOARD_W / 2, signY + BILLBOARD_H / 2);
     ctx.globalAlpha = 1;
+    if (o.hoverId === b.id) {
+      // hover glow: pulsing gold frame + corner brackets (recruiter affordance)
+      ctx.globalAlpha = 0.55 + 0.35 * Math.sin(t * 6);
+      ctx.strokeStyle = C.spark; ctx.lineWidth = 6;
+      ctx.strokeRect(x - 8, signY - 8, BILLBOARD_W + 16, BILLBOARD_H + 16);
+      ctx.globalAlpha = 1;
+      const bY = signY + BILLBOARD_H + 26;
+      rect(ctx, x + BILLBOARD_W / 2 - 34, bY, 68, 6, C.spark);
+    }
     // wooden finger signpost under the board (diegetic doorway marker)
     const spX = x + 76, spY = groundY - 96;
     rect(ctx, spX + 34, spY + 24, 8, 72, C.wood);
@@ -356,6 +373,23 @@ export function drawScene(ctx: CanvasRenderingContext2D, o: SceneOpts) {
     const bIdx = BILLBOARDS.findIndex((bb) => bb.id === b.id);
     rect(ctx, spX + 8, spY + 8, 22, 8, accCols[bIdx % accCols.length]);
     rect(ctx, spX + 38, spY + 8, 30, 8, "#5A4A2F");
+  }
+
+  // Route coins (spinning, collectible) — drawn in front of billboards, behind Bit
+  for (let ci = 0; ci < HERO_COINS.length; ci++) {
+    const coin = HERO_COINS[ci];
+    if (o.collected.has(coin.id)) continue;
+    const cx = coin.x - camX;
+    if (cx < -30 || cx > W + 30) continue;
+    const cy = groundY - coin.yOff + Math.sin(t * 3 + ci * 1.3) * 5;
+    const squish = Math.abs(Math.sin(t * 4 + ci * 0.9));
+    const rw = 4 + 7 * squish, rh = 11;
+    ctx.beginPath(); ctx.ellipse(cx, cy, rw, rh, 0, 0, Math.PI * 2);
+    ctx.fillStyle = "#F8CC47"; ctx.fill();
+    ctx.strokeStyle = "#B7791F"; ctx.lineWidth = 2; ctx.stroke();
+    ctx.beginPath(); ctx.ellipse(cx, cy, Math.max(1.5, rw * 0.55), rh * 0.58, 0, 0, Math.PI * 2);
+    ctx.fillStyle = "#FFE08A"; ctx.fill();
+    if (squish > 0.72) rect(ctx, cx + rw - 2, cy - rh - 4, 3, 3, C.ink);
   }
 
   // Rooftops (1.0) — segments, gaps+planks, panel seams, cracks, puddles, string lights

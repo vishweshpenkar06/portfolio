@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { drawScene, WORLD_WIDTH, BILLBOARDS, BILLBOARD_W, BILLBOARD_H, ROUTE_SPARKS, HERO_BLOCKS } from "@/game/scene";
+import { drawScene, WORLD_WIDTH, BILLBOARDS, BILLBOARD_W, BILLBOARD_H, ROUTE_SPARKS, HERO_BLOCKS, HERO_COINS } from "@/game/scene";
+import { site } from "@/content/site";
 import { drawBit, poseFor } from "@/game/sprites";
 import { sfx } from "@/game/sound";
 import { useSparks } from "@/components/ui/SparkContext";
@@ -23,6 +24,7 @@ export default function HeroGameInner({ children }: { children: ReactNode }) {
   const rainRef = useRef(rainOn);
   rainRef.current = rainOn;
   const flashRef = useRef<{ x: number; y: number } | null>(null);
+  const hoverRef = useRef<string | null>(null);
   const collectedRef = useRef(collected);
   collectedRef.current = collected;
 
@@ -41,11 +43,11 @@ export default function HeroGameInner({ children }: { children: ReactNode }) {
     };
 
     const resize = () => {
-      // Template-style chunky backing: render at 1/4 resolution (1/3 mobile), CSS-stretch pixelated.
-      const divisor = stage.clientWidth < 768 ? 3 : 4;
+      // Crisp backing store: full CSS resolution (capped HiDPI) — no upscale blur on wide screens.
       const w = stage.clientWidth, h = stage.clientHeight;
-      canvas.width = Math.max(1, Math.round(w / divisor));
-      canvas.height = Math.max(1, Math.round(h / divisor));
+      const scale = w < 768 ? 1 : Math.min(window.devicePixelRatio || 1, 1.5);
+      canvas.width = Math.max(1, Math.round(w * scale));
+      canvas.height = Math.max(1, Math.round(h * scale));
       ctx.setTransform(canvas.width / Math.max(1, w), 0, 0, canvas.height / Math.max(1, h), 0, 0);
       ctx.imageSmoothingEnabled = false;
     };
@@ -120,7 +122,7 @@ export default function HeroGameInner({ children }: { children: ReactNode }) {
       drawScene(ctx, {
         W, H, camX: st.camX, t: st.t, progress, groundY,
         bitX: st.bitX, density: W < 768 ? 0.5 : 1, collected: st.collectedSet,
-        rain: rainRef.current, flash: flashRef.current, usedBlocks: st.usedBlocks,
+        rain: rainRef.current, flash: flashRef.current, usedBlocks: st.usedBlocks, hoverId: hoverRef.current,
       });
 
       // Bit shadow (shrinks as he rises)
@@ -161,6 +163,18 @@ export default function HeroGameInner({ children }: { children: ReactNode }) {
         }
       }
 
+      // Route coins: touch a spinning coin (walking or jumping) to collect it
+      for (const c of HERO_COINS) {
+        if (st.collectedSet.has(c.id)) continue;
+        const cy = groundY - c.yOff + Math.sin(st.t * 3 + c.x * 0.013) * 5;
+        if (Math.abs(st.bitX - c.x) < 46 && Math.abs(bitCenterY - cy) < 62) {
+          st.collectedSet.add(c.id);
+          collect(c.id);
+          sfx.coin(soundRef.current);
+          spawnBurst(c.x - st.camX, cy);
+        }
+      }
+
       // ?-block bonks (P38): rising head crosses a block bottom → spark + counter
       if (st.jumpY > 24) {
         for (const hb of HERO_BLOCKS) {
@@ -185,6 +199,7 @@ export default function HeroGameInner({ children }: { children: ReactNode }) {
         textRef.current.style.pointerEvents = fade < 0.05 ? "none" : "none";
       }
       stage.dataset.bitx = String(Math.round(st.bitX));
+      stage.dataset.camx = String(Math.round(st.camX));
       stage.dataset.progress = progress.toFixed(3);
     };
 
@@ -299,6 +314,18 @@ export default function HeroGameInner({ children }: { children: ReactNode }) {
         onPointerMove={(e) => {
           const rect = e.currentTarget.getBoundingClientRect();
           flashRef.current = { x: e.clientX - rect.left, y: e.clientY - rect.top };
+          // Billboard hover (parallax 0.8 space, same mapping as click handler) → glow + pointer cursor
+          const camX = parseFloat(e.currentTarget.dataset.camx ?? "0");
+          const groundYAt = rect.height - 72;
+          const relX = e.clientX - rect.left;
+          const relY = e.clientY - rect.top;
+          let hit: string | null = null;
+          for (const b of BILLBOARDS) {
+            const bx = b.x - camX * 0.8;
+            if (relX >= bx - 12 && relX <= bx + BILLBOARD_W + 12 && relY >= groundYAt - 150 - 18 && relY <= groundYAt - 40) { hit = b.id; break; }
+          }
+          hoverRef.current = hit;
+          e.currentTarget.style.cursor = hit ? "pointer" : "";
         }}
         onPointerLeave={() => { flashRef.current = null; }}
         onFocus={() => setFocused(true)}
@@ -340,11 +367,16 @@ export default function HeroGameInner({ children }: { children: ReactNode }) {
         >
           Skip the walk ▾
         </a>
-        {!focused && (
-          <p className="pointer-events-none absolute bottom-16 left-4 z-10 hidden sm:block font-[family-name:var(--font-jetbrains)] text-[11px] uppercase tracking-[0.06em] text-[#B9B6D6] [text-shadow:0_1px_0_#0F1226,0_0_6px_#0F1226]" aria-hidden="true">
-            Click / tap the scene to make Bit jump
-          </p>
-        )}
+        <div className="absolute bottom-14 left-4 z-20 flex max-w-[calc(100vw-2rem)] flex-wrap items-center gap-2">
+          <a href="#builds" className="btn-pixel !min-h-[40px] text-[12px]">▶ View the builds</a>
+          <a href={site.resumeUrl} className="inline-flex min-h-[40px] items-center border-[3px] border-[#15111F] bg-[#2A2142]/90 px-3 font-[family-name:var(--font-jetbrains)] text-[12px] uppercase tracking-[0.06em] text-[#FFF7E6] shadow-[4px_4px_0_#15111F] transition-transform hover:-translate-y-0.5 active:translate-y-0.5">Résumé ↓</a>
+          <a href={`mailto:${site.email}`} className="inline-flex min-h-[40px] items-center border-[3px] border-[#15111F] bg-[#2A2142]/90 px-3 font-[family-name:var(--font-jetbrains)] text-[12px] uppercase tracking-[0.06em] text-[#FFF7E6] shadow-[4px_4px_0_#15111F] transition-transform hover:-translate-y-0.5 active:translate-y-0.5">✉ Email me</a>
+          {!focused && (
+            <span className="pointer-events-none hidden font-[family-name:var(--font-jetbrains)] text-[11px] uppercase tracking-[0.06em] text-[#B9B6D6] [text-shadow:0_1px_0_#0F1226,0_0_6px_#0F1226] md:inline" aria-hidden="true">
+              Scroll to walk · click a sign to warp · Space / tap to jump · grab the coins
+            </span>
+          )}
+        </div>
       </div>
     </div>
   );
