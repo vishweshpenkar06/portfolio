@@ -476,7 +476,7 @@ export default function LevelGame({ levelId = "1" }: { levelId?: "1" | "2" | "3"
             <div className="px-box bg-[#FFF7E6] p-6 text-center text-[#15111F]">
               <p className="font-[family-name:var(--font-pixelify)] text-[28px] leading-none">SPARKS RUN</p>
               <p className="mx-auto mt-2 max-w-[320px] text-[15px] leading-[1.55] text-[#15111F]/75">
-                Sprint the rooftops, grab {totalSparks} sparks, bonk pigeons, reach the sunrise gate.
+                {data.tagline}
               </p>
               <button
                 type="button"

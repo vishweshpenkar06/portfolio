@@ -16,9 +16,22 @@ export type MovingPlatform = {
 export type LevelSpark = { id: string; x: number; rise: number; secret?: boolean };
 export type LevelBlock = { x: number; topDy: number; type: "brick" | "question" | "used"; item?: "spark" | "shroom" | "star" };
 export const BLOCK_SIZE = 44;
+export type LevelTheme = {
+  skyTop: string; skyBottom: string;
+  celestial: "duskSun" | "haloMoon" | "sun" | "dawnSun";
+  celestialCol: string;
+  far: string; roof: string; roofEdge: string; side: string;
+  accent: string;
+  stars: number;
+  windows: "warm" | "neon" | "none";
+  ambient: "embers" | "neonDust" | "clouds" | "fireflies";
+};
+
 export type LevelData = {
   id: "1" | "2" | "3";
   name: string;
+  tagline: string;
+  theme: LevelTheme;
   gateX: number;
   segments: Segment[];
   moving: MovingPlatform[];
@@ -33,9 +46,33 @@ export type LevelData = {
   blocks?: LevelBlock[];
 };
 
+
+export const THEME_W1: LevelTheme = {
+  skyTop: "#2B1B4D", skyBottom: "#E8734A", celestial: "duskSun", celestialCol: "#FFB36B",
+  far: "#4A2C5A", roof: "#33204D", roofEdge: "#E8A06A", side: "#241537",
+  accent: "#FF9E7A", stars: 26, windows: "warm", ambient: "embers",
+};
+export const THEME_W2: LevelTheme = {
+  skyTop: "#050510", skyBottom: "#101B3C", celestial: "haloMoon", celestialCol: "#CFE8FF",
+  far: "#0B1030", roof: "#0A0E26", roofEdge: "#00E5FF", side: "#06091E",
+  accent: "#FF2E88", stars: 70, windows: "neon", ambient: "neonDust",
+};
+export const THEME_W3: LevelTheme = {
+  skyTop: "#3E9BE9", skyBottom: "#BFE9FA", celestial: "sun", celestialCol: "#FFD93D",
+  far: "#6FBF73", roof: "#8A5A2B", roofEdge: "#57B24A", side: "#6E4520",
+  accent: "#E1402E", stars: 0, windows: "none", ambient: "clouds",
+};
+export const THEME_W4: LevelTheme = {
+  skyTop: "#0E2A3A", skyBottom: "#FFC46B", celestial: "dawnSun", celestialCol: "#FFE29A",
+  far: "#14505C", roof: "#0C3542", roofEdge: "#7AD3C3", side: "#082A36",
+  accent: "#FFD166", stars: 18, windows: "warm", ambient: "fireflies",
+};
+
 export const LEVEL1: LevelData = {
   id: "1",
   name: "Sparks Run",
+  tagline: "Dusk rooftops — learn the ropes, bonk pigeons, beat the gatekeeper (3 bonks).",
+  theme: THEME_W1,
   gateX: 3020,
   segments: [
     { x1: 0, x2: 700, dy: 0 },
@@ -64,6 +101,8 @@ export const LEVEL1: LevelData = {
 export const LEVEL2: LevelData = {
   id: "2",
   name: "Neon District",
+  tagline: "Neon night — ride the lifts, fight the wind gusts, hunt the secret spark.",
+  theme: THEME_W2,
   gateX: 3050,
   segments: [
     { x1: 0, x2: 620, dy: 0 },
@@ -75,9 +114,9 @@ export const LEVEL2: LevelData = {
   ],
   moving: [
     // horizontal shuttle across the first gap (ride it, or jump the 260px gap)
-    { w: 110, axis: "x", base: 685, range: 65, speed: 1.1, phase: 0, dy: 0 },
+    { w: 110, axis: "x", base: 685, range: 65, speed: 1.35, phase: 0, dy: 0 },
     // vertical lift from ground to the raised Neon ledge
-    { w: 110, axis: "y", base: 60, range: 60, speed: 0.9, phase: 1.2, x: 1460 },
+    { w: 110, axis: "y", base: 60, range: 60, speed: 1.15, phase: 1.2, x: 1460 },
   ],
   sparks: [
     ...[240, 520, 1000, 1300, 1700, 1950, 2400, 2620].map((x, i) => ({ id: `l2-${i}`, x, rise: 60 + (i % 3) * 35 })),
@@ -93,13 +132,15 @@ export const LEVEL2: LevelData = {
     { id: "l2-pigeon-1", x: 1800 },
     { id: "l2-pigeon-2", x: 2920 },
   ],
-  wind: { x1: 2050, x2: 2160, force: -150 },
+  wind: { x1: 2050, x2: 2160, force: -230 },
   boss: { x: 2980, bonksNeeded: 1 },
 };
 
 export const LEVEL3: LevelData = {
   id: "3",
   name: "Block Party",
+  tagline: "Daytime Block Party — bonk ?-blocks, smash bricks, finish at the flagpole.",
+  theme: THEME_W3,
   gateX: 3050,
   segments: [
     { x1: 0, x2: 620, dy: 0 },
@@ -153,6 +194,8 @@ export function seededLevel(base: LevelData, seed: number): LevelData {
   return {
     ...base,
     name: `${base.name} — Daily`,
+    tagline: "Today's remix — new layout every day, same for everyone. Race the ghost!",
+    theme: THEME_W4,
     sparks: base.sparks.map((sp) => ({ ...sp, rise: 55 + Math.floor(rnd() * 80) })),
     vents: base.vents.map((v) => ({ ...v, phase: rnd() * 3 })),
     pigeons: base.pigeons.map((pg) => ({ ...pg, x: Math.round(pg.x + (rnd() - 0.5) * 90) })),

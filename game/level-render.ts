@@ -34,11 +34,12 @@ export type LevelRenderOpts = {
 
 export function drawLevel(ctx: CanvasRenderingContext2D, o: LevelRenderOpts) {
   const { W, H, camX, t, groundY } = o;
+  const th = o.level.theme;
 
   // Sky gradient + dither bands
   const grad = ctx.createLinearGradient(0, 0, 0, groundY);
-  grad.addColorStop(0, C.skyTop);
-  grad.addColorStop(1, C.skyBottom);
+  grad.addColorStop(0, th.skyTop);
+  grad.addColorStop(1, th.skyBottom);
   ctx.fillStyle = grad;
   ctx.fillRect(0, 0, W, H);
   ctx.fillStyle = "#FFFFFF";
@@ -49,25 +50,54 @@ export function drawLevel(ctx: CanvasRenderingContext2D, o: LevelRenderOpts) {
   ctx.globalAlpha = 1;
 
   // Stars (hash-placed, twinkle)
-  for (let i = 0; i < 70; i++) {
+  for (let i = 0; i < th.stars; i++) {
     const sx = ((hash1(i * 3.7) * 3400 - camX * 0.1) % (W + 20) + W + 20) % (W + 20) - 10;
     ctx.globalAlpha = 0.35 + 0.6 * Math.abs(Math.sin(t * 1.4 + i));
     rect(ctx, sx, hash1(i * 9.1) * groundY * 0.5, 3, 3, C.star);
   }
   ctx.globalAlpha = 1;
 
-  // Moon (top-right of each screen position, slow parallax)
-  const mx = W - 110 - (camX * 0.04) % 60, my = 40;
-  rect(ctx, mx, my, 44, 10, C.moon); rect(ctx, mx - 6, my + 10, 56, 22, C.moon); rect(ctx, mx, my + 32, 44, 10, C.moon);
+  // Celestial body per world theme
+  if (th.celestial === "sun") {
+    const sx = 84, sy = 46;
+    ctx.globalAlpha = 0.28; rect(ctx, sx - 16, sy - 16, 86, 86, th.celestialCol); ctx.globalAlpha = 1;
+    rect(ctx, sx, sy, 54, 12, th.celestialCol); rect(ctx, sx - 8, sy + 12, 70, 30, th.celestialCol); rect(ctx, sx, sy + 42, 54, 12, th.celestialCol);
+  } else if (th.celestial === "duskSun") {
+    const cx0 = W - 210 - (camX * 0.03) % 80, cy0 = groundY - 118;
+    const rowsD: [number, number][] = [[36, 14], [10, 18], [0, 26], [0, 26], [10, 18]];
+    let yy = cy0;
+    for (const [off, hh] of rowsD) { rect(ctx, cx0 + off, yy, 124 - off * 2, hh, th.celestialCol); yy += hh; }
+  } else if (th.celestial === "dawnSun") {
+    const cx0 = W - 260 - (camX * 0.03) % 70;
+    const rowsD: [number, number][] = [[44, 12], [16, 16], [0, 18], [0, 20]];
+    let yy = groundY - 66;
+    ctx.globalAlpha = 0.35; rect(ctx, cx0 - 24, groundY - 92, 168, 92, th.celestialCol); ctx.globalAlpha = 1;
+    for (const [off, hh] of rowsD) { rect(ctx, cx0 + off, yy, 120 - off * 2, hh, th.celestialCol); yy += hh; }
+  } else {
+    // haloMoon: pale disc + pulsing diamond halo (Neon District)
+    const mx = W - 110 - (camX * 0.04) % 60, my = 40;
+    ctx.globalAlpha = 0.16 + 0.08 * Math.sin(t * 2);
+    rect(ctx, mx - 14, my - 14, 72, 70, th.celestialCol); ctx.globalAlpha = 1;
+    rect(ctx, mx, my, 44, 10, th.celestialCol); rect(ctx, mx - 6, my + 10, 56, 22, th.celestialCol); rect(ctx, mx, my + 32, 44, 10, th.celestialCol);
+  }
 
   // Far skyline silhouette band (0.3)
-  ctx.fillStyle = C.far;
+  ctx.fillStyle = th.far;
   let fx = -(camX * 0.3 % 220);
   let fi = Math.floor(camX * 0.3 / 220);
   while (fx < W + 100) {
     const bw = 110 + hash1(fi * 7) * 90;
     const bh = 120 + hash1(fi * 13) * 150;
     ctx.fillRect(Math.round(fx), Math.round(groundY - bh), Math.round(bw), Math.round(bh));
+    if (th.windows === "neon" && hash1(fi * 3.3) > 0.55) {
+      // glowing neon sign on the building face
+      const signCol = fi % 2 === 0 ? th.accent : "#00E5FF";
+      const sgnX = fx + 12, sgnY = groundY - bh + 20;
+      ctx.strokeStyle = signCol; ctx.lineWidth = 3;
+      ctx.strokeRect(Math.round(sgnX), Math.round(sgnY), 36, 20);
+      rect(ctx, sgnX + 6, sgnY + 6, 20, 3, signCol);
+      rect(ctx, sgnX + 6, sgnY + 12, 13, 3, signCol);
+    }
     fx += bw + 14;
     fi++;
   }
@@ -75,7 +105,50 @@ export function drawLevel(ctx: CanvasRenderingContext2D, o: LevelRenderOpts) {
   for (let i = 0; i < 40; i++) {
     const wx = ((hash1(i * 5.3) * 3200 - camX * 0.3) % (W + 40) + W + 40) % (W + 40) - 20;
     const wy = groundY - 40 - hash1(i * 8.9) * 180;
-    if (hash1(i * 3 + Math.floor(t / 3)) > 0.45) rect(ctx, wx, wy, 7, 9, C.spark);
+    if (th.windows !== "none" && hash1(i * 3 + Math.floor(t / 3)) > 0.45) {
+      const wcol = th.windows === "neon" ? [th.accent, "#00E5FF", "#F8CC47"][i % 3] : C.spark;
+      rect(ctx, wx, wy, 7, 9, wcol);
+    }
+  }
+
+  // Themed ambient atmosphere
+  if (th.ambient === "embers") {
+    for (let i = 0; i < 24; i++) {
+      const speed = 16 + hash1(i * 1.7) * 26;
+      const ex = ((hash1(i * 4.1) * 3200 - camX * 0.6) % (W + 30) + W + 30) % (W + 30) - 15;
+      const ey = groundY - ((hash1(i * 6.3) * 320 + t * speed) % Math.max(80, groundY * 0.8));
+      ctx.globalAlpha = 0.35 + 0.65 * Math.abs(Math.sin(t * 3 + i * 1.9));
+      rect(ctx, ex, ey, 3, 3, i % 2 === 0 ? "#FF9E7A" : "#FFD166");
+    }
+    ctx.globalAlpha = 1;
+  } else if (th.ambient === "neonDust") {
+    for (let i = 0; i < 30; i++) {
+      const dx = ((hash1(i * 2.9) * 3200 - camX * 0.5 - t * 9) % (W + 24) + W + 24) % (W + 24) - 12;
+      const dy = hash1(i * 5.1) * groundY * 0.62 + Math.sin(t * 1.6 + i * 1.4) * 7;
+      ctx.globalAlpha = 0.3 + 0.7 * Math.abs(Math.sin(t * 2.2 + i));
+      rect(ctx, dx, dy, 3, 3, [th.accent, "#00E5FF", "#F2F0FF"][i % 3]);
+    }
+    ctx.globalAlpha = 1;
+  } else if (th.ambient === "fireflies") {
+    for (let i = 0; i < 20; i++) {
+      const fx2 = (hash1(i * 7.7) * W + Math.sin(t * 0.6 + i * 2.1) * 28) % (W + 16);
+      const fy2 = groundY * 0.32 + hash1(i * 3.9) * groundY * 0.34 + Math.cos(t * 0.8 + i * 1.7) * 13;
+      const blink = Math.max(0, Math.sin(t * 2 + i * 1.7));
+      ctx.globalAlpha = blink * 0.9;
+      rect(ctx, fx2, fy2, 4, 4, i % 2 === 0 ? "#B8FF9E" : "#FFD166");
+    }
+    ctx.globalAlpha = 1;
+  } else if (th.ambient === "clouds") {
+    for (let i = 0; i < 6; i++) {
+      const cxp = ((hash1(i * 4.7) * 2800 - camX * 0.22 - t * 5) % (W + 320) + W + 320) % (W + 320) - 160;
+      const cyy = 34 + hash1(i * 8.3) * 104;
+      const cw = 86 + hash1(i * 2.2) * 70;
+      ctx.globalAlpha = 0.92;
+      rect(ctx, cxp, cyy + 12, cw, 18, "#FFFFFF");
+      rect(ctx, cxp + 14, cyy, cw * 0.5, 16, "#FFFFFF");
+      rect(ctx, cxp + 8, cyy + 30, cw - 16, 6, "#DCEFFB");
+    }
+    ctx.globalAlpha = 1;
   }
 
   // Bumpable blocks (P35): bricks / ?-blocks / used, with bump shake offsets
@@ -186,8 +259,8 @@ export function drawLevel(ctx: CanvasRenderingContext2D, o: LevelRenderOpts) {
     ctx.setLineDash([]);
     rect(ctx, x1, mp.top, mp.x2 - mp.x1, 12, C.wood);
     rect(ctx, x1, mp.top, mp.x2 - mp.x1, 4, "#A8824C");
-    rect(ctx, x1 + 6, mp.top + 12, 8, 18, C.side);
-    rect(ctx, x1 + (mp.x2 - mp.x1) - 14, mp.top + 12, 8, 18, C.side);
+    rect(ctx, x1 + 6, mp.top + 12, 8, 18, th.side);
+    rect(ctx, x1 + (mp.x2 - mp.x1) - 14, mp.top + 12, 8, 18, th.side);
   }
 
   // Platforms (segments) with top surface, side shade, support struts
@@ -195,17 +268,17 @@ export function drawLevel(ctx: CanvasRenderingContext2D, o: LevelRenderOpts) {
     const x1 = seg.x1 - camX, x2 = seg.x2 - camX;
     if (x2 < -40 || x1 > W + 40) continue;
     const top = groundY - seg.dy;
-    rect(ctx, x1, top, x2 - x1, H - top, C.roof);
-    rect(ctx, x1, top, x2 - x1, 7, C.roofEdge);
-    rect(ctx, x1, top + 7, x2 - x1, 10, C.side);
+    rect(ctx, x1, top, x2 - x1, H - top, th.roof);
+    rect(ctx, x1, top, x2 - x1, 7, th.roofEdge);
+    rect(ctx, x1, top + 7, x2 - x1, 10, th.side);
     // struts below raised segments
     if (seg.dy > 0) {
       for (let sxp = x1 + 30; sxp < x2 - 20; sxp += 90) {
-        rect(ctx, sxp, top + 16, 8, H - top - 16, C.side);
+        rect(ctx, sxp, top + 16, 8, H - top - 16, th.side);
       }
     }
     // panel seams + parapet ticks
-    for (let pxp = x1 + 48; pxp < x2 - 8; pxp += 64) rect(ctx, pxp, top + 14, 3, 16, "#0D1029");
+    for (let pxp = x1 + 48; pxp < x2 - 8; pxp += 64) rect(ctx, pxp, top + 14, 3, 16, th.side);
   }
   // gaps: darkness + creek glint below; plank bridges across
   const gapList = [

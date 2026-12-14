@@ -21,18 +21,30 @@ export default function LevelSection() {
           </p>
         </div>
         <div className="mt-8 flex flex-wrap gap-2" role="group" aria-label="Choose level">
-          {([["1", "World 1 · Sparks Run"], ["2", "World 2 · Neon District"], ["3", "World 3 · Block Party"], ["daily", "Daily Run · today"]] as const).map(([id, label]) => (
+          {([
+            { id: "1", label: "World 1 · Sparks Run", color: "#FF9E7A", dark: true, blurb: "Dusk rooftops — learn the ropes, bonk pigeons, beat the gatekeeper (3 bonks)." },
+            { id: "2", label: "World 2 · Neon District", color: "#FF2E88", dark: false, blurb: "Neon night — ride the lifts, fight the wind gusts, hunt the secret spark." },
+            { id: "3", label: "World 3 · Block Party", color: "#57B24A", dark: true, blurb: "Daytime — bonk ?-blocks, smash bricks, finish at the flagpole." },
+            { id: "daily", label: "World 4 · Daily Run", color: "#7AD3C3", dark: true, blurb: "Today's remix — new layout every day, same for everyone. Race the ghost!" },
+          ] as const).map((t) => (
             <button
-              key={id}
+              key={t.id}
               type="button"
-              aria-pressed={level === id}
-              onClick={() => setLevel(id)}
-              className={`min-h-[44px] border-[3px] px-4 py-2 font-[family-name:var(--font-pixelify)] text-[16px] transition-colors ${level === id ? "border-[#15111F] bg-[#F8CC47] text-[#15111F] shadow-[4px_4px_0_#15111F]" : "border-[#FFF7E6]/60 bg-transparent text-[#FFF7E6] hover:border-[#FFF7E6]"}`}
+              aria-pressed={level === t.id}
+              onClick={() => setLevel(t.id)}
+              style={level === t.id ? { background: t.color } : undefined}
+              className={`min-h-[44px] border-[3px] px-4 py-2 font-[family-name:var(--font-pixelify)] text-[16px] transition-all hover:-translate-y-0.5 ${level === t.id ? `border-[#15111F] shadow-[4px_4px_0_#15111F] ${t.dark ? "text-[#15111F]" : "text-white"}` : "border-[#FFF7E6]/60 bg-transparent text-[#FFF7E6] hover:border-[#FFF7E6]"}`}
             >
-              {label}
+              {t.label}
             </button>
           ))}
         </div>
+        <p className="mt-3 font-[family-name:var(--font-jetbrains)] text-[12px] uppercase tracking-[0.06em] text-[#B9AEE6]" aria-live="polite">
+          {level === "1" && "World 1 · Dusk rooftops — learn the ropes, bonk pigeons, beat the gatekeeper (3 bonks)."}
+          {level === "2" && "World 2 · Neon night — ride the lifts, fight the wind gusts, hunt the secret spark."}
+          {level === "3" && "World 3 · Daytime — bonk ?-blocks, smash bricks, finish at the flagpole."}
+          {level === "daily" && "World 4 · Today's remix — new layout every day, same for everyone. Race the ghost!"}
+        </p>
         <div className="mt-6">
           <LevelMount levelId={level} />
         </div>
