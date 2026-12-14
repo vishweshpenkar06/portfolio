@@ -29,6 +29,7 @@ export type LevelRenderOpts = {
   ghost?: { x: number; y: number; pose: BitPose } | null;
   blocks?: { x: number; top: number; type: string; bump: number }[];
   flagDrop?: number;
+  grown?: boolean; starActive?: boolean;
 };
 
 export function drawLevel(ctx: CanvasRenderingContext2D, o: LevelRenderOpts) {
@@ -79,6 +80,7 @@ export function drawLevel(ctx: CanvasRenderingContext2D, o: LevelRenderOpts) {
 
   // Bumpable blocks (P35): bricks / ?-blocks / used, with bump shake offsets
   for (const b of o.blocks ?? []) {
+    if (b.type === "broken") continue;
     const bx = b.x - camX;
     if (bx < -60 || bx > W + 60) continue;
     const by = b.top + b.bump;
@@ -347,8 +349,16 @@ export function drawLevel(ctx: CanvasRenderingContext2D, o: LevelRenderOpts) {
   ctx.fill();
   ctx.globalAlpha = 1;
 
-  const px = W < 520 ? 3 : 4;
-  drawBit(ctx, o.pose, o.bitX - camX, o.bitFeetY, px, o.face, o.squash);
+  const px = (W < 520 ? 3 : 4) * (o.grown ? 1.3 : 1);
+  if (o.starActive) {
+    ctx.globalAlpha = 0.35;
+    ctx.fillStyle = "#FFD166";
+    ctx.beginPath();
+    ctx.arc(o.bitX - camX, o.bitFeetY - 40, 58, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.globalAlpha = 1;
+  }
+  drawBit(ctx, o.pose, o.bitX - camX, o.bitFeetY, Math.round(px), o.face, o.squash);
 
   // particles (world space)
   for (const p of o.particles) {

@@ -12,7 +12,7 @@ import { subscribe } from "@/game/scheduler";
 import { sfx } from "@/game/sound";
 import { useSparks } from "@/components/ui/SparkContext";
 
-type Hud = { sparks: number; time: number; won: boolean; started: boolean };
+type Hud = { sparks: number; time: number; won: boolean; started: boolean; starSec: number };
 
 export default function LevelGame({ levelId = "1" }: { levelId?: "1" | "2" | "3" | "daily" }) {
   const data: LevelData = levelId === "daily" ? seededLevel(LEVELS["1"], daySeed()) : LEVELS[levelId];
@@ -29,11 +29,11 @@ export default function LevelGame({ levelId = "1" }: { levelId?: "1" | "2" | "3"
       }
     } catch { /* private mode */ }
   }, [bestKey]);
-  const totalSparks = data.sparks.length + data.pigeons.length + (data.blocks?.filter((b) => b.type === "question").length ?? 0);
+  const totalSparks = data.sparks.length + data.pigeons.length + (data.blocks?.filter((b) => b.type === "question" && (b.item ?? "spark") === "spark").length ?? 0);
   const stageRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const { soundOn, showToast, animationsOn, unlock } = useSparks();
-  const [hud, setHud] = useState<Hud>({ sparks: 0, time: 0, won: false, started: false });
+  const [hud, setHud] = useState<Hud>({ sparks: 0, time: 0, won: false, started: false, starSec: 0 });
   const soundRef = useRef(soundOn);
   soundRef.current = soundOn;
   const inputRef = useRef(createKeyInput());
@@ -57,7 +57,7 @@ export default function LevelGame({ levelId = "1" }: { levelId?: "1" | "2" | "3"
       player: createPlayer(120, groundYOf()),
       camX: 0, collected: new Set<string>(), bonkedAt: new Map<string, number>(),
       checkpointIdx: 0, particles: [] as LevelParticle[], invulnUntil: 0,
-      stepAcc: 0, stepAlt: false, squashUntil: 0, lastStarted: false, prevMoving: new Map<number, { x1: number; top: number }>(), lastHud: { sparks: -1, sec: -1, won: false },
+      stepAcc: 0, stepAlt: false, squashUntil: 0, lastStarted: false, prevMoving: new Map<number, { x1: number; top: number }>(), lastHud: { sparks: -1, sec: -1, won: false, starSec: -1 }, grown: false, starUntil: 0,
       bossBonks: 0, bossFlyStart: null as number | null, bossWarnAt: 0, winAt: 0, blockStates: new Map<string, { type: string; bumpT: number }>(),
       splits: [] as number[], record: [] as { t: number; x: number; y: number; pose: string }[], recAcc: 0,
       ghost: null as { t: number; x: number; y: number; pose: string }[] | null, ghostIdx: 0, lastPose: "idle0" as string,
@@ -110,12 +110,14 @@ export default function LevelGame({ levelId = "1" }: { levelId?: "1" | "2" | "3"
       st.camX = 0;
       st.bossBonks = 0;
       st.bossFlyStart = null;
+      st.grown = false;
+      st.starUntil = 0;
       st.winAt = 0;
       st.blockStates.clear();
       st.splits = [];
       st.record = [];
       st.ghostIdx = 0;
-      setHud({ sparks: 0, time: 0, won: false, started: false });
+      setHud({ sparks: 0, time: 0, won: false, started: false, starSec: 0 });
     };
     restartRef.current = restart;
 
@@ -146,7 +148,7 @@ export default function LevelGame({ levelId = "1" }: { levelId?: "1" | "2" | "3"
         collected: st.collected, bonkedAt: st.bonkedAt,
         checkpointIdx: st.checkpointIdx, won: st.won, particles: st.particles,
         level: data, movingRects: platforms().filter((pl) => pl.movingIdx !== undefined),
-        bossBonks: st.bossBonks, bossFlyStart: st.bossFlyStart,
+        bossBonks: st.bossBonks, bossFlyStart: st.bossFlyStart, grown: st.grown, starActive: st.t < st.starUntil,
         flagDrop: st.won ? Math.min(1, (st.t - st.winAt) / 0.8) : 0,
         blocks: (data.blocks ?? []).map((b) => {
           const key = `${b.x}:${b.topDy}`;
@@ -212,9 +214,27 @@ export default function LevelGame({ levelId = "1" }: { levelId?: "1" | "2" | "3"
               if (cur.type === "question") {
                 cur.type = "used";
                 st.blockStates.set(key, cur);
-                st.collected.add(`block-${key}`);
-                burst(b.x + BLOCK_SIZE / 2, groundYOf() - b.topDy - 18, ["#FFD166", "#FFF7E6"], 12, 90);
-                sfx.spark(soundRef.current);
+                const item = b.item ?? "spark";
+                if (item === "shroom") {
+                  st.grown = true;
+                  burst(b.x + BLOCK_SIZE / 2, groundYOf() - b.topDy - 18, ["#FFD166", "#4ADE9A"], 16, 110);
+                  sfx.powerup(soundRef.current);
+                  showToast("Spark Shroom — BIGGER BIT! Smash bricks from below");
+                } else if (item === "star") {
+                  st.starUntil = st.t + 6;
+                  burst(b.x + BLOCK_SIZE / 2, groundYOf() - b.topDy - 18, ["#FFD166", "#FFF7E6"], 16, 110);
+                  sfx.powerup(soundRef.current);
+                  showToast("Star route — invincible for 6s!");
+                } else {
+                  st.collected.add(`block-${key}`);
+                  burst(b.x + BLOCK_SIZE / 2, groundYOf() - b.topDy - 18, ["#FFD166", "#FFF7E6"], 12, 90);
+                  sfx.ding(soundRef.current);
+                }
+              } else if (cur.type === "brick" && st.grown) {
+                cur.type = "broken";
+                st.blockStates.set(key, cur);
+                burst(b.x + BLOCK_SIZE / 2, groundYOf() - b.topDy + 20, ["#B85C2E", "#8A6D3B", "#15111F"], 18, 130);
+                sfx.land(soundRef.current);
               } else {
                 st.blockStates.set(key, cur);
                 sfx.land(soundRef.current);
@@ -253,11 +273,12 @@ export default function LevelGame({ levelId = "1" }: { levelId?: "1" | "2" | "3"
           const cpx = data.checkpoints[st.checkpointIdx];
           const top = platformTopAt(data, cpx, gy, st.t) ?? gy;
           st.player = { ...createPlayer(cpx, top), face: 1 };
+          st.grown = false;
           burst(cpx, top - 20, ["#B9B6D6"], 8, 50);
           sfx.land(soundRef.current);
         }
         // steam hazards (knockback, brief invulnerability)
-        if (st.t > st.invulnUntil) {
+        if (st.t > st.invulnUntil && st.t >= st.starUntil) {
           for (const v of data.vents) {
             if (steamActive(st.t, v.phase) && Math.abs(p.x - v.x) < 24 && p.y > gy - 110 && p.y <= gy + 4) {
               const away = p.x >= v.x ? 1 : -1;
@@ -281,11 +302,20 @@ export default function LevelGame({ levelId = "1" }: { levelId?: "1" | "2" | "3"
             sfx.spark(soundRef.current);
           }
         }
+        // Star trail sparkles while invincible
+        if (st.t < st.starUntil) {
+          for (let ti = 0; ti < 2; ti++) {
+            st.particles.push({
+              x: p.x + Math.sin(st.t * 9 + ti * 2) * 26, y: p.y - 20 - ti * 16,
+              vx: -p.face * 30, vy: -10, life: 0.5, col: ti ? "#FFF7E6" : "#FFD166", size: 5,
+            });
+          }
+        }
         // pigeon bonks (falling onto one)
         for (const pg of data.pigeons) {
           if (st.bonkedAt.has(pg.id)) continue;
           const top = platformTopAt(data, pg.x, gy, st.t) ?? gy;
-          if (Math.abs(p.x - pg.x) < 30 && p.vy > 40 && Math.abs(p.y - (top - 8)) < 40) {
+          if (Math.abs(p.x - pg.x) < 30 && (p.vy > 40 || st.t < st.starUntil) && Math.abs(p.y - (top - 8)) < 44) {
             st.bonkedAt.set(pg.id, st.t);
             burst(pg.x, top - 16, ["#F2F0FF", "#B9AEE6"], 12, 110);
             sfx.spark(soundRef.current);
@@ -376,10 +406,11 @@ export default function LevelGame({ levelId = "1" }: { levelId?: "1" | "2" | "3"
       // HUD sync (throttled by change)
       const secs = st.started ? Math.floor(st.t - st.startClock) : 0;
       const sparkCount = st.collected.size + st.bonkedAt.size;
-      if (sparkCount !== st.lastHud.sparks || secs !== st.lastHud.sec || st.won !== st.lastHud.won || st.started !== st.lastStarted) {
-        st.lastHud = { sparks: sparkCount, sec: secs, won: st.won };
+      const starSec = Math.max(0, Math.ceil(st.starUntil - st.t));
+      if (sparkCount !== st.lastHud.sparks || secs !== st.lastHud.sec || st.won !== st.lastHud.won || st.started !== st.lastStarted || starSec !== st.lastHud.starSec) {
+        st.lastHud = { ...st.lastHud, sparks: sparkCount, sec: secs, won: st.won, starSec };
         st.lastStarted = st.started;
-        setHud({ sparks: sparkCount, time: secs, won: st.won, started: st.started });
+        setHud({ sparks: sparkCount, time: secs, won: st.won, started: st.started, starSec });
       }
     });
 
@@ -436,6 +467,9 @@ export default function LevelGame({ levelId = "1" }: { levelId?: "1" | "2" | "3"
             <div className="h-full bg-[#74C48C] transition-[width] duration-200" style={{ width: `${Math.min(100, (hud.sparks / totalSparks) * 100)}%` }} />
           </div>
           <p className="border-[3px] border-[#15111F] bg-[#FFF7E6] px-2.5 py-1 font-[family-name:var(--font-jetbrains)] text-[13px] text-[#15111F]">⏱ {hudTime}</p>
+          {hud.starSec > 0 && (
+            <p className="absolute left-1/2 top-14 -translate-x-1/2 border-[3px] border-[#15111F] bg-[#F8CC47] px-2.5 py-1 font-[family-name:var(--font-pixelify)] text-[14px] text-[#15111F]">★ STAR {hud.starSec}s</p>
+          )}
         </div>
         {!hud.started && !hud.won && (
           <div className="absolute inset-0 z-20 grid place-items-center bg-[#0F1226]/55 p-4">

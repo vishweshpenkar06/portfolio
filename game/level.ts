@@ -14,7 +14,7 @@ export type MovingPlatform = {
   x?: number; // fixed x1 for vertical movers
 };
 export type LevelSpark = { id: string; x: number; rise: number; secret?: boolean };
-export type LevelBlock = { x: number; topDy: number; type: "brick" | "question" | "used" };
+export type LevelBlock = { x: number; topDy: number; type: "brick" | "question" | "used"; item?: "spark" | "shroom" | "star" };
 export const BLOCK_SIZE = 44;
 export type LevelData = {
   id: "1" | "2" | "3";
@@ -126,16 +126,16 @@ export const LEVEL3: LevelData = {
   ],
   wind: { x1: 2050, x2: 2180, force: -120 },
   blocks: [
-    { x: 300, topDy: 100, type: "question" },
-    { x: 760, topDy: 100, type: "question" },
+    { x: 300, topDy: 100, type: "question", item: "shroom" },
+    { x: 760, topDy: 100, type: "question", item: "spark" },
     { x: 900, topDy: 100, type: "brick" },
     { x: 944, topDy: 100, type: "brick" },
     { x: 988, topDy: 100, type: "brick" },
-    { x: 1000, topDy: 100, type: "question" },
+    { x: 1000, topDy: 100, type: "question", item: "star" },
     { x: 1600, topDy: 210, type: "brick" },
     { x: 1644, topDy: 210, type: "brick" },
     { x: 1688, topDy: 210, type: "brick" },
-    { x: 2400, topDy: 100, type: "question" },
+    { x: 2400, topDy: 100, type: "question", item: "spark" },
     { x: 2600, topDy: 100, type: "used" },
   ],
 };

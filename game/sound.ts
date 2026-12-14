@@ -108,6 +108,17 @@ export const sfx = {
       window.setTimeout(() => osc.forEach((o) => { try { o.stop(); } catch { /* noop */ } }), 500);
     } catch { /* noop */ }
   },
+  /** Power-up rise (P37): quick square-wave arpeggio up. */
+  powerup(enabled: boolean) {
+    if (!enabled) return;
+    [392, 523, 659, 784].forEach((f, i) => tone(f, f, 0.1, "square", i * 0.06));
+  },
+  /** Coin/spark ding (P37): bright two-tone. */
+  ding(enabled: boolean) {
+    if (!enabled) return;
+    tone(988, 988, 0.07, "sine");
+    tone(1319, 1319, 0.16, "sine", 0.07);
+  },
   /** All-quests-complete fanfare arpeggio. */
   fanfare(enabled: boolean) {
     if (!enabled) return;
