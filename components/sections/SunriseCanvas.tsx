@@ -171,6 +171,28 @@ export default function SunriseCanvas() {
       layer(groundY, "#4B3D6E", "#3A2F5C", 11, 90, 210, 0.78);
       layer(groundY + 6, "#2A2142", "#1E1836", 47, 60, 160, 0.62);
 
+      // Castle silhouette (P41): towers + battlements + waving flag, right horizon
+      {
+        const cx0 = W * 0.78, cbase = groundY;
+        R(cx0, cbase - 92, 150, 92, "#141836");
+        R(cx0 - 12, cbase - 140, 36, 140, "#141836");
+        R(cx0 + 126, cbase - 122, 36, 122, "#141836");
+        for (let mi = 0; mi < 6; mi++) R(cx0 + 8 + mi * 24, cbase - 104, 12, 12, "#141836");
+        R(cx0 - 18, cbase - 152, 48, 12, "#141836");
+        R(cx0 + 120, cbase - 134, 48, 12, "#141836");
+        R(cx0 + 70, cbase - 168, 5, 30, "#141836");
+        ctx.fillStyle = "#E14B3B";
+        ctx.beginPath();
+        ctx.moveTo(cx0 + 75, cbase - 168);
+        ctx.lineTo(cx0 + 118 + Math.sin(t * 5) * 4, cbase - 160);
+        ctx.lineTo(cx0 + 75, cbase - 152);
+        ctx.closePath(); ctx.fill();
+        R(cx0 + 60, cbase - 64, 10, 14, "#FFD166");
+        R(cx0 + 92, cbase - 44, 10, 14, "#FFD166");
+        R(cx0 + 2, cbase - 110, 9, 12, "#5CC8FF");
+        R(cx0 + 140, cbase - 92, 9, 12, "#FFD166");
+      }
+
       // Ground rooftop band
       R(0, groundY, W, H - groundY, "#141836");
       R(0, groundY, W, 4, "#3D477E");

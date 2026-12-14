@@ -32,11 +32,16 @@ export default function DividerBit() {
       const W = c.clientWidth, H = c.clientHeight;
       if (!W) return;
       ctx.clearRect(0, 0, W, H);
-      // ground line + pebble dashes scrolling with his position
-      ctx.fillStyle = "#2F3670";
-      ctx.fillRect(0, H - 6, W, 3);
-      ctx.fillStyle = "#4B3D6E";
-      for (let dx = -(prog * W * 0.9 % 90); dx < W; dx += 90) ctx.fillRect(Math.round(dx), H - 3, 22, 3);
+      // Block-tile ground strip (P41): alternating dirt tiles with mortar seams
+      const tileW = 44;
+      for (let tx = 0, ti = Math.floor(prog * 4); tx < W; tx += tileW, ti++) {
+        ctx.fillStyle = ti % 2 ? "#6B4A2F" : "#59391F";
+        ctx.fillRect(tx, H - 14, tileW, 14);
+        ctx.fillStyle = "#A8824C";
+        ctx.fillRect(tx, H - 14, tileW, 3);
+        ctx.fillStyle = "#3A2817";
+        ctx.fillRect(tx + tileW - 2, H - 14, 2, 14);
+      }
       const px = 3;
       const x = 16 + prog * (W - 32);
       const pose = walking
@@ -49,7 +54,7 @@ export default function DividerBit() {
         ctx.fillRect(Math.round(p.x), Math.round(p.y), 5, 5);
       }
       ctx.globalAlpha = 1;
-      drawBit(ctx, pose, x, H - 6, px, face);
+      drawBit(ctx, pose, x, H - 14, px, face);
       lastX = x;
       lastFace = face;
     };
@@ -83,7 +88,7 @@ export default function DividerBit() {
           const W = c.clientWidth, H = c.clientHeight;
           particles.push({
             x: lastX - face * 16 + (Math.sin(t * 40) * 6),
-            y: H - 9,
+            y: H - 17,
             vx: -face * (24 + Math.abs(Math.sin(t * 13)) * 20),
             vy: -14 - Math.abs(Math.sin(t * 7)) * 12,
             life: 0.55,

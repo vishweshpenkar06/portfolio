@@ -8,7 +8,7 @@ import { sfx } from "@/game/sound";
 import MiniBit from "@/components/ui/MiniBit";
 
 const ACCENTS = ["#74C48C", "#8ED2F2", "#F8CC47", "#F29B38", "#B9AEE6", "#E14B3B", "#4ADE9A", "#5CC8FF"];
-const accentFor = (slug: string) => ACCENTS[Math.abs([...slug].reduce((a, c) => a + c.charCodeAt(0), 0)) % ACCENTS.length];
+const accentFor = (slug: string) => (slug === "dinesense" ? "#3FA34D" : ACCENTS[Math.abs([...slug].reduce((a, c) => a + c.charCodeAt(0), 0)) % ACCENTS.length]);
 
 function setBuildParam(slug: string | null) {
   const url = new URL(window.location.href);
