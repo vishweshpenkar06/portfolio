@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="https://raw.githubusercontent.com/vishweshpenkar06/portfolio/main/readme-assets/night-header.svg" width="100%" alt="Vishwesh Penkar — AI/ML engineer in training. Night skyline with Bit the robot. Measured builds, end to end."/>
+<img src="https://raw.githubusercontent.com/vishweshpenkar06/portfolio/main/readme-assets/night-header.svg" width="100%" alt="Vishwesh Penkar — AI/ML engineer in training. Night skyline with Bit the robot bobbing under a shooting star. Measured builds, end to end."/>
 
 <br/>
 
@@ -39,9 +39,17 @@
 
 <br/>
 
-<img src="https://raw.githubusercontent.com/vishweshpenkar06/portfolio/main/readme-assets/divider.svg" width="100%" alt=""/>
+<img src="https://raw.githubusercontent.com/vishweshpenkar06/portfolio/main/readme-assets/proof-strip.svg" width="100%" alt="Proof numbers: 500 MCPilot eval cases, 0.99998 HNSW recall at 10, 92.9% RepoPrism hit at 6, 353K+ cutoff rows"/>
 
-## 🚀 Flagship builds
+<br/>
+
+<img src="https://raw.githubusercontent.com/vishweshpenkar06/portfolio/main/readme-assets/bit-walk-divider.svg" width="100%" alt="Bit the robot walking across the rooftops"/>
+
+## 🚀 Flagship builds — measured, not claimed
+
+<a href="https://portfolio-vishweshpenkar25-5385s-projects.vercel.app/#builds">
+  <img src="https://raw.githubusercontent.com/vishweshpenkar06/portfolio/main/readme-assets/project-cards.svg" width="100%" alt="Flagship project cards: MCPilot 1.000 tool accuracy, HNSWForge 0.99998 recall, RepoPrism 92.9% hit@6, CampusScope 353K+ rows"/>
+</a>
 
 | Build | What it does | Measured proof | Code |
 |---|---|---|---|
@@ -54,14 +62,18 @@
 | **DineSense** | Local-first restaurant ops: ordering, kitchen tickets, billing | 120-item import: 235 variants, 470 prices, 0 errors | [Code ↗](https://github.com/vishweshpenkar06/DineSense) |
 | **Tiny Search Engine** | Full-stack search without Elasticsearch — TF-IDF/BM25 + hybrid | Python index + Next.js UI, Docker Compose | [Code ↗](https://github.com/vishweshpenkar06/Tiny-Search-Engine) |
 
-**Also built:** [AI Interviewer](https://github.com/vishweshpenkar06/AI-Interviewer) ([live demo ↗](https://ai-interviewer-67mj.vercel.app)) ·
-[AdaptIQ](https://github.com/vishweshpenkar06/AdaptIQ) ·
-[Toy Scheduler](https://github.com/vishweshpenkar06/Toy-Scheduler) ·
-[ReviewIQ](https://github.com/vishweshpenkar06/AI-Customer-Review-Analyzer-AG) ·
-[AI Smart Exam Manager](https://github.com/vishweshpenkar06/AI-Smart-Exam-Manager) ·
-[FinTrack](https://github.com/vishweshpenkar06/Fin-Track) ·
-[NicheAI](https://github.com/vishweshpenkar06/AI-SAAS-APP) ·
-[RPS Arena](https://github.com/vishweshpenkar06/rps-arena)
+<details>
+<summary><b>Side quests &amp; experiments (open me)</b></summary>
+
+<br/>
+
+- 🤖 **[AI Interviewer](https://github.com/vishweshpenkar06/AI-Interviewer)** — mock-interview practice with AI feedback · **[live demo ↗](https://ai-interviewer-67mj.vercel.app)**
+- 🧠 **[AdaptIQ](https://github.com/vishweshpenkar06/AdaptIQ)** — adaptive learning experiment
+- 🗓️ **[Toy Scheduler](https://github.com/vishweshpenkar06/Toy-Scheduler)** · ⭐ **[ReviewIQ](https://github.com/vishweshpenkar06/AI-Customer-Review-Analyzer-AG)**
+- 📝 **[AI Smart Exam Manager](https://github.com/vishweshpenkar06/AI-Smart-Exam-Manager)** — constraint-solved timetabling
+- 💰 **[FinTrack](https://github.com/vishweshpenkar06/Fin-Track)** · 🎯 **[NicheAI](https://github.com/vishweshpenkar06/AI-SAAS-APP)** · 🎮 **[RPS Arena](https://github.com/vishweshpenkar06/rps-arena)** · 🏦 **[Finance Solutions](https://github.com/vishweshpenkar06/Finance-Solution)**
+
+</details>
 
 <img src="https://raw.githubusercontent.com/vishweshpenkar06/portfolio/main/readme-assets/divider.svg" width="100%" alt=""/>
 
@@ -98,7 +110,7 @@
 
 </div>
 
-<img src="https://raw.githubusercontent.com/vishweshpenkar06/portfolio/main/readme-assets/divider.svg" width="100%" alt=""/>
+<img src="https://raw.githubusercontent.com/vishweshpenkar06/portfolio/main/readme-assets/bit-walk-divider.svg" width="100%" alt="Bit the robot walking across the rooftops"/>
 
 <div align="center">
 

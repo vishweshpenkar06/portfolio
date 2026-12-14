@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="288" viewBox="0 0 1200 288" role="img" aria-label="Flagship project cards: MCPilot, HNSWForge, RepoPrism, CampusScope">
+  <style>
+    @keyframes rise { from { opacity:0; transform: translateY(26px); } to { opacity:1; transform: translateY(0); } }
+    .card { animation: rise .7s ease-out both; transform-box: fill-box; }
+    .c1 { animation-delay:.08s; } .c2 { animation-delay:.22s; } .c3 { animation-delay:.36s; } .c4 { animation-delay:.5s; }
+  </style>
+  <rect width="1200" height="288" fill="#0D0A1A"/>
+  
+  <g class="card c1">
+    <rect x="16" y="18" width="284" height="252" fill="#15111F"/>
+    <rect x="16" y="18" width="284" height="252" fill="none" stroke="#5CC8FF" stroke-width="3"/>
+    <rect x="16" y="18" width="284" height="8" fill="#5CC8FF"/>
+    <rect x="34" y="44" width="58" height="58" fill="#1B1233"/>
+    <rect x="34" y="44" width="58" height="58" fill="none" stroke="#5CC8FF" stroke-width="2"/>
+    <rect x="47" y="51" width="6" height="6" fill="#5CC8FF"/><rect x="71" y="51" width="6" height="6" fill="#5CC8FF"/><rect x="47" y="57" width="6" height="6" fill="#5CC8FF"/><rect x="71" y="57" width="6" height="6" fill="#5CC8FF"/><rect x="47" y="63" width="6" height="6" fill="#5CC8FF"/><rect x="53" y="63" width="6" height="6" fill="#5CC8FF"/><rect x="59" y="63" width="6" height="6" fill="#5CC8FF"/><rect x="65" y="63" width="6" height="6" fill="#5CC8FF"/><rect x="71" y="63" width="6" height="6" fill="#5CC8FF"/><rect x="41" y="69" width="6" height="6" fill="#5CC8FF"/><rect x="47" y="69" width="6" height="6" fill="#5CC8FF"/><rect x="53" y="69" width="6" height="6" fill="#5CC8FF"/><rect x="59" y="69" width="6" height="6" fill="#5CC8FF"/><rect x="65" y="69" width="6" height="6" fill="#5CC8FF"/><rect x="71" y="69" width="6" height="6" fill="#5CC8FF"/><rect x="77" y="69" width="6" height="6" fill="#5CC8FF"/><rect x="47" y="75" width="6" height="6" fill="#5CC8FF"/><rect x="53" y="75" width="6" height="6" fill="#5CC8FF"/><rect x="59" y="75" width="6" height="6" fill="#5CC8FF"/><rect x="65" y="75" width="6" height="6" fill="#5CC8FF"/><rect x="71" y="75" width="6" height="6" fill="#5CC8FF"/><rect x="53" y="81" width="6" height="6" fill="#5CC8FF"/><rect x="59" y="81" width="6" height="6" fill="#5CC8FF"/><rect x="65" y="81" width="6" height="6" fill="#5CC8FF"/><rect x="53" y="87" width="6" height="6" fill="#5CC8FF"/><rect x="59" y="87" width="6" height="6" fill="#5CC8FF"/><rect x="65" y="87" width="6" height="6" fill="#5CC8FF"/>
+    <text x="34" y="140" font-family="Consolas,'Courier New',monospace" font-size="21" font-weight="bold" fill="#FFF7E6" letter-spacing="1">MCPILOT</text>
+    <text x="34" y="192" font-family="Consolas,'Courier New',monospace" font-size="34" font-weight="bold" fill="#5CC8FF">1.000 / 0.970</text>
+    <text x="34" y="216" font-family="Consolas,'Courier New',monospace" font-size="14" fill="#B9AEE6">tool accuracy / exact-call</text>
+    <text x="34" y="246" font-family="Consolas,'Courier New',monospace" font-size="13" fill="#5CC8FF">500-case locked eval · QLoRA GGUF</text>
+  </g>
+  <g class="card c2">
+    <rect x="316" y="18" width="284" height="252" fill="#15111F"/>
+    <rect x="316" y="18" width="284" height="252" fill="none" stroke="#F8CC47" stroke-width="3"/>
+    <rect x="316" y="18" width="284" height="8" fill="#F8CC47"/>
+    <rect x="334" y="44" width="58" height="58" fill="#1B1233"/>
+    <rect x="334" y="44" width="58" height="58" fill="none" stroke="#F8CC47" stroke-width="2"/>
+    <rect x="341" y="51" width="6" height="6" fill="#F8CC47"/><rect x="377" y="51" width="6" height="6" fill="#F8CC47"/><rect x="347" y="57" width="6" height="6" fill="#F8CC47"/><rect x="371" y="57" width="6" height="6" fill="#F8CC47"/><rect x="353" y="63" width="6" height="6" fill="#F8CC47"/><rect x="359" y="63" width="6" height="6" fill="#F8CC47"/><rect x="365" y="63" width="6" height="6" fill="#F8CC47"/><rect x="341" y="69" width="6" height="6" fill="#F8CC47"/><rect x="347" y="69" width="6" height="6" fill="#F8CC47"/><rect x="353" y="69" width="6" height="6" fill="#F8CC47"/><rect x="359" y="69" width="6" height="6" fill="#F8CC47"/><rect x="365" y="69" width="6" height="6" fill="#F8CC47"/><rect x="371" y="69" width="6" height="6" fill="#F8CC47"/><rect x="377" y="69" width="6" height="6" fill="#F8CC47"/><rect x="353" y="75" width="6" height="6" fill="#F8CC47"/><rect x="359" y="75" width="6" height="6" fill="#F8CC47"/><rect x="365" y="75" width="6" height="6" fill="#F8CC47"/><rect x="347" y="81" width="6" height="6" fill="#F8CC47"/><rect x="371" y="81" width="6" height="6" fill="#F8CC47"/><rect x="341" y="87" width="6" height="6" fill="#F8CC47"/><rect x="377" y="87" width="6" height="6" fill="#F8CC47"/>
+    <text x="334" y="140" font-family="Consolas,'Courier New',monospace" font-size="21" font-weight="bold" fill="#FFF7E6" letter-spacing="1">HNSWFORGE</text>
+    <text x="334" y="192" font-family="Consolas,'Courier New',monospace" font-size="34" font-weight="bold" fill="#F8CC47">0.99998</text>
+    <text x="334" y="216" font-family="Consolas,'Courier New',monospace" font-size="14" fill="#B9AEE6">recall@10 @ 912 QPS</text>
+    <text x="334" y="246" font-family="Consolas,'Courier New',monospace" font-size="13" fill="#5CC8FF">Java 25 · 375 tests · zero deps</text>
+  </g>
+  <g class="card c3">
+    <rect x="616" y="18" width="284" height="252" fill="#15111F"/>
+    <rect x="616" y="18" width="284" height="252" fill="none" stroke="#E14B3B" stroke-width="3"/>
+    <rect x="616" y="18" width="284" height="8" fill="#E14B3B"/>
+    <rect x="634" y="44" width="58" height="58" fill="#1B1233"/>
+    <rect x="634" y="44" width="58" height="58" fill="none" stroke="#E14B3B" stroke-width="2"/>
+    <rect x="659" y="51" width="6" height="6" fill="#E14B3B"/><rect x="659" y="57" width="6" height="6" fill="#E14B3B"/><rect x="653" y="63" width="6" height="6" fill="#E14B3B"/><rect x="659" y="63" width="6" height="6" fill="#E14B3B"/><rect x="665" y="63" width="6" height="6" fill="#E14B3B"/><rect x="653" y="69" width="6" height="6" fill="#E14B3B"/><rect x="659" y="69" width="6" height="6" fill="#E14B3B"/><rect x="665" y="69" width="6" height="6" fill="#E14B3B"/><rect x="647" y="75" width="6" height="6" fill="#E14B3B"/><rect x="653" y="75" width="6" height="6" fill="#E14B3B"/><rect x="659" y="75" width="6" height="6" fill="#E14B3B"/><rect x="665" y="75" width="6" height="6" fill="#E14B3B"/><rect x="671" y="75" width="6" height="6" fill="#E14B3B"/><rect x="647" y="81" width="6" height="6" fill="#E14B3B"/><rect x="653" y="81" width="6" height="6" fill="#E14B3B"/><rect x="659" y="81" width="6" height="6" fill="#E14B3B"/><rect x="665" y="81" width="6" height="6" fill="#E14B3B"/><rect x="671" y="81" width="6" height="6" fill="#E14B3B"/><rect x="641" y="87" width="6" height="6" fill="#E14B3B"/><rect x="647" y="87" width="6" height="6" fill="#E14B3B"/><rect x="653" y="87" width="6" height="6" fill="#E14B3B"/><rect x="659" y="87" width="6" height="6" fill="#E14B3B"/><rect x="665" y="87" width="6" height="6" fill="#E14B3B"/><rect x="671" y="87" width="6" height="6" fill="#E14B3B"/><rect x="677" y="87" width="6" height="6" fill="#E14B3B"/>
+    <text x="634" y="140" font-family="Consolas,'Courier New',monospace" font-size="21" font-weight="bold" fill="#FFF7E6" letter-spacing="1">REPO-PRISM</text>
+    <text x="634" y="192" font-family="Consolas,'Courier New',monospace" font-size="34" font-weight="bold" fill="#E14B3B">92.9%</text>
+    <text x="634" y="216" font-family="Consolas,'Courier New',monospace" font-size="14" fill="#B9AEE6">hit@6 hybrid retrieval</text>
+    <text x="634" y="246" font-family="Consolas,'Courier New',monospace" font-size="13" fill="#5CC8FF">100% citation validity · MCP server</text>
+  </g>
+  <g class="card c4">
+    <rect x="916" y="18" width="284" height="252" fill="#15111F"/>
+    <rect x="916" y="18" width="284" height="252" fill="none" stroke="#4ADE9A" stroke-width="3"/>
+    <rect x="916" y="18" width="284" height="8" fill="#4ADE9A"/>
+    <rect x="934" y="44" width="58" height="58" fill="#1B1233"/>
+    <rect x="934" y="44" width="58" height="58" fill="none" stroke="#4ADE9A" stroke-width="2"/>
+    <rect x="953" y="51" width="6" height="6" fill="#4ADE9A"/><rect x="959" y="51" width="6" height="6" fill="#4ADE9A"/><rect x="965" y="51" width="6" height="6" fill="#4ADE9A"/><rect x="947" y="57" width="6" height="6" fill="#4ADE9A"/><rect x="953" y="57" width="6" height="6" fill="#4ADE9A"/><rect x="959" y="57" width="6" height="6" fill="#4ADE9A"/><rect x="965" y="57" width="6" height="6" fill="#4ADE9A"/><rect x="971" y="57" width="6" height="6" fill="#4ADE9A"/><rect x="941" y="63" width="6" height="6" fill="#4ADE9A"/><rect x="947" y="63" width="6" height="6" fill="#4ADE9A"/><rect x="953" y="63" width="6" height="6" fill="#4ADE9A"/><rect x="959" y="63" width="6" height="6" fill="#4ADE9A"/><rect x="965" y="63" width="6" height="6" fill="#4ADE9A"/><rect x="971" y="63" width="6" height="6" fill="#4ADE9A"/><rect x="977" y="63" width="6" height="6" fill="#4ADE9A"/><rect x="941" y="69" width="6" height="6" fill="#4ADE9A"/><rect x="947" y="69" width="6" height="6" fill="#4ADE9A"/><rect x="953" y="69" width="6" height="6" fill="#4ADE9A"/><rect x="959" y="69" width="6" height="6" fill="#4ADE9A"/><rect x="965" y="69" width="6" height="6" fill="#4ADE9A"/><rect x="971" y="69" width="6" height="6" fill="#4ADE9A"/><rect x="977" y="69" width="6" height="6" fill="#4ADE9A"/><rect x="947" y="75" width="6" height="6" fill="#4ADE9A"/><rect x="953" y="75" width="6" height="6" fill="#4ADE9A"/><rect x="959" y="75" width="6" height="6" fill="#4ADE9A"/><rect x="965" y="75" width="6" height="6" fill="#4ADE9A"/><rect x="971" y="75" width="6" height="6" fill="#4ADE9A"/><rect x="953" y="81" width="6" height="6" fill="#4ADE9A"/><rect x="959" y="81" width="6" height="6" fill="#4ADE9A"/><rect x="965" y="81" width="6" height="6" fill="#4ADE9A"/><rect x="959" y="87" width="6" height="6" fill="#4ADE9A"/>
+    <text x="934" y="140" font-family="Consolas,'Courier New',monospace" font-size="21" font-weight="bold" fill="#FFF7E6" letter-spacing="1">CAMPUSSCOPE</text>
+    <text x="934" y="192" font-family="Consolas,'Courier New',monospace" font-size="34" font-weight="bold" fill="#4ADE9A">353K+</text>
+    <text x="934" y="216" font-family="Consolas,'Courier New',monospace" font-size="14" fill="#B9AEE6">cutoff rows modelled</text>
+    <text x="934" y="246" font-family="Consolas,'Courier New',monospace" font-size="13" fill="#5CC8FF">MHT-CET + JEE · allotment model</text>
+  </g>
+</svg>

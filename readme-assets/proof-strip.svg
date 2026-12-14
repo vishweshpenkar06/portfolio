@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="132" viewBox="0 0 1200 132" role="img" aria-label="Proof numbers: 500 MCPilot eval cases, 0.99998 HNSW recall at 10, 92.9 percent RepoPrism hit at 6, 353 thousand plus cutoff rows">
+  <rect width="1200" height="132" fill="#15111F"/>
+  <rect width="1200" height="132" fill="none" stroke="#2F3670" stroke-width="3"/>
+  <text x="40" y="62" font-family="Consolas,'Courier New',monospace" font-size="40" font-weight="bold" fill="#F8CC47">500</text>
+    <text x="42" y="92" font-family="Consolas,'Courier New',monospace" font-size="15" fill="#FFF7E6">MCPilot eval cases</text>
+    <rect x="40" y="108" width="180" height="5" fill="#5CC8FF"/><text x="340" y="62" font-family="Consolas,'Courier New',monospace" font-size="40" font-weight="bold" fill="#F8CC47">0.99998</text>
+    <text x="342" y="92" font-family="Consolas,'Courier New',monospace" font-size="15" fill="#FFF7E6">HNSW recall@10</text>
+    <rect x="340" y="108" width="180" height="5" fill="#5CC8FF"/><text x="640" y="62" font-family="Consolas,'Courier New',monospace" font-size="40" font-weight="bold" fill="#F8CC47">92.9%</text>
+    <text x="642" y="92" font-family="Consolas,'Courier New',monospace" font-size="15" fill="#FFF7E6">RepoPrism hit@6</text>
+    <rect x="640" y="108" width="180" height="5" fill="#5CC8FF"/><text x="940" y="62" font-family="Consolas,'Courier New',monospace" font-size="40" font-weight="bold" fill="#F8CC47">353K+</text>
+    <text x="942" y="92" font-family="Consolas,'Courier New',monospace" font-size="15" fill="#FFF7E6">cutoff rows</text>
+    <rect x="940" y="108" width="180" height="5" fill="#5CC8FF"/>
+  <rect x="292" y="30" width="4" height="70" fill="#2F3670"/><rect x="592" y="30" width="4" height="70" fill="#2F3670"/><rect x="892" y="30" width="4" height="70" fill="#2F3670"/>
+</svg>
