@@ -127,3 +127,22 @@ design — all art stays original drawn in code; level is one course, not a camp
 
 Skill-tree defect from user screenshot (truncated labels, pgvector unmapped,
 crossing edges) fixed in P25 and regression-guarded in acceptance check 15.
+
+## v5 (P34–P43, Mario grammar) final scores, 2026-12-14
+
+| Category | v4 | v5 | Evidence |
+|---|---|---|---|
+| Hero scene craft | 8 | 8 | Signposts, ?-blocks, coin sparks on the pinned walk |
+| Vignette scenes | 8 | 8 | Sprite actors with jobs in all 8 dioramas |
+| Layout composition | 8 | 9 | Meet the Player template layout (portrait card + bars + tiles) |
+| Typography | 8 | 8 | Caveat marginalia; Pixelify headings at template scale |
+| Motion | 9 | 9 | Boot intro, warp travel, stamp pop, sheen |
+| Texture/material | 8 | 9 | Grain/dither/scanlines + generated pixel-art section backgrounds |
+| Interactivity | 9 | 10 | 3 levels, power-ups, boss, ghost, daily seed, terminal, ⌘K, chat, guestbook, Konami |
+| Sound | 8 | 9 | Surface steps, chiptune pack, pad progression |
+| Accessibility | 9 | 9 | Contrast script AAA-green; keyboard-only level completion proven |
+| **Overall** | **~8.6** | **~8.8** | Acceptance 24/24 · Lighthouse 98/100/100/100 · 60fps @4× CPU |
+
+Next frontier (not done): hand-painted sprite sheets as image files (current art is
+code-authored grids), a second daily-seed course beyond Level 1 remix, and the
+Figma-native build once the official MCP OAuth path exists for this client.

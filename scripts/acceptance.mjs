@@ -353,6 +353,58 @@ await rmContext.close();
   check("terminal + shortcuts overlay", termOpen && /mcpilot/i.test(termText) && termClosed && helpOpen, `term=${termOpen} out=${/mcpilot/i.test(termText)} closed=${termClosed} help=${helpOpen}`);
 }
 
+
+// 17. Hero ?-block bonk: scroll Bit under the block, jump, counter ticks up
+{
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await page.waitForTimeout(800);
+  const res = await page.evaluate(async () => {
+    const stage = document.querySelector(".hero-stage");
+    const wrap = document.querySelector(".hero-pin-wrap");
+    const counter = () => Number(document.body.innerText.match(/✦ (\d+)\/24/)?.[1] ?? -1);
+    if (!stage || !wrap) return { err: "no hero stage" };
+    window.scrollTo(0, (wrap.offsetHeight - innerHeight) * 0.167);
+    await new Promise((r) => setTimeout(r, 1400));
+    const before = counter();
+    stage.focus();
+    stage.dispatchEvent(new KeyboardEvent("keydown", { key: " ", bubbles: true, cancelable: true }));
+    await new Promise((r) => setTimeout(r, 350));
+    stage.dispatchEvent(new KeyboardEvent("keyup", { key: " ", bubbles: true, cancelable: true }));
+    await new Promise((r) => setTimeout(r, 800));
+    return { before, after: counter(), bitx: stage.dataset.bitx };
+  });
+  check("hero ?-block bonk increments counter", res.after > res.before, `before=${res.before} after=${res.after} bitx=${res.bitx}`);
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await page.waitForTimeout(600);
+}
+
+// 18. Level 3 (Block Party): switch tab, start, first spark collects on foot
+{
+  const res = await page.evaluate(async () => {
+    [...document.querySelectorAll("button")].find((b) => b.innerText.includes("Block Party"))?.click();
+    await new Promise((r) => setTimeout(r, 1000));
+    const stage = document.querySelector('section#play [role="application"]');
+    if (!stage) return { err: "no stage" };
+    stage.focus();
+    stage.scrollIntoView({ behavior: "instant", block: "center" });
+    await new Promise((r) => setTimeout(r, 500));
+    const kd = (k) => stage.dispatchEvent(new KeyboardEvent("keydown", { key: k, bubbles: true, cancelable: true }));
+    const ku = (k) => stage.dispatchEvent(new KeyboardEvent("keyup", { key: k, bubbles: true, cancelable: true }));
+    kd(" ");
+    await new Promise((r) => setTimeout(r, 150));
+    ku(" ");
+    kd("ArrowRight");
+    await new Promise((r) => setTimeout(r, 1800));
+    ku("ArrowRight");
+    return { sparks: stage.dataset.sparks, bitx: stage.dataset.bitx };
+  });
+  check("level 3: running collects first spark", Number(res.sparks) >= 1, `sparks=${res.sparks} bitx=${res.bitx}`);
+  await page.evaluate(() => {
+    [...document.querySelectorAll("button")].find((b) => b.innerText.includes("Sparks Run") && b.getAttribute("aria-pressed") === "false")?.click();
+  });
+  await page.waitForTimeout(700);
+}
+
 // 1. Console errors anywhere
 check("no console errors", errors.length === 0, errors.slice(0, 3).join(" | ") || "0 errors");
 
