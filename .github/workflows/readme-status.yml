@@ -1,0 +1,30 @@
+name: Refresh README live status card
+
+on:
+  schedule:
+    - cron: "0 3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  status:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Regenerate status card from GitHub API
+        run: python3 scripts/generate-readme-status.py
+      - name: Commit if changed
+        run: |
+          if git dirty --quiet -- readme-assets/status-live.svg; then
+            git add readme-assets/status-live.svg
+            git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -m "ci: refresh README live status card"
+            git push
+          else
+            echo "status card unchanged"
+          fi

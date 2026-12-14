@@ -39,6 +39,10 @@
 
 <br/>
 
+<img src="https://raw.githubusercontent.com/vishweshpenkar06/portfolio/main/readme-assets/status-live.svg" width="100%" alt="Live status card: latest GitHub pushes, public repo count and followers, refreshed daily by GitHub Actions"/>
+
+<br/>
+
 <img src="https://raw.githubusercontent.com/vishweshpenkar06/portfolio/main/readme-assets/proof-strip.svg" width="100%" alt="Proof numbers: 500 MCPilot eval cases, 0.99998 HNSW recall at 10, 92.9% RepoPrism hit at 6, 353K+ cutoff rows"/>
 
 <br/>
@@ -47,9 +51,22 @@
 
 ## 🚀 Flagship builds — measured, not claimed
 
-<a href="https://portfolio-vishweshpenkar25-5385s-projects.vercel.app/#builds">
-  <img src="https://raw.githubusercontent.com/vishweshpenkar06/portfolio/main/readme-assets/project-cards.svg" width="100%" alt="Flagship project cards: MCPilot 1.000 tool accuracy, HNSWForge 0.99998 recall, RepoPrism 92.9% hit@6, CampusScope 353K+ rows"/>
-</a>
+<p align="center">
+  <a href="https://github.com/vishweshpenkar06/MCPILOT"><img width="49%" src="https://raw.githubusercontent.com/vishweshpenkar06/portfolio/main/readme-assets/card-mcpilot.svg" alt="MCPilot — 1.000 tool accuracy / 0.970 exact-call"/></a>
+  <a href="https://github.com/vishweshpenkar06/HNSWForge"><img width="49%" src="https://raw.githubusercontent.com/vishweshpenkar06/portfolio/main/readme-assets/card-hnswforge.svg" alt="HNSWForge — 0.99998 recall@10 at 912 QPS"/></a>
+  <br/>
+  <a href="https://github.com/vishweshpenkar06/RepoPrism"><img width="49%" src="https://raw.githubusercontent.com/vishweshpenkar06/portfolio/main/readme-assets/card-repoprism.svg" alt="RepoPrism — 92.9% hit@6, 100% citation validity"/></a>
+  <a href="https://github.com/vishweshpenkar06/Campus-Scope"><img width="49%" src="https://raw.githubusercontent.com/vishweshpenkar06/portfolio/main/readme-assets/card-campusscope.svg" alt="CampusScope — 353K+ cutoff rows modelled"/></a>
+  <br/>
+  <a href="https://github.com/vishweshpenkar06/AppForge"><img width="49%" src="https://raw.githubusercontent.com/vishweshpenkar06/portfolio/main/readme-assets/card-appforge.svg" alt="AppForge — six-stage LLM pipeline to a runnable app"/></a>
+  <a href="https://github.com/vishweshpenkar06/Meeting-Mind"><img width="49%" src="https://raw.githubusercontent.com/vishweshpenkar06/portfolio/main/readme-assets/card-meetingmind.svg" alt="MeetingMind — 34 unit tests, six meeting modes"/></a>
+  <br/>
+  <a href="https://github.com/vishweshpenkar06/DineSense"><img width="49%" src="https://raw.githubusercontent.com/vishweshpenkar06/portfolio/main/readme-assets/card-dinesense.svg" alt="DineSense — 470 floor prices, zero import errors"/></a>
+  <a href="https://github.com/vishweshpenkar06/Tiny-Search-Engine"><img width="49%" src="https://raw.githubusercontent.com/vishweshpenkar06/portfolio/main/readme-assets/card-tinysearch.svg" alt="Tiny Search Engine — TF-IDF and BM25 hybrid ranking"/></a>
+</p>
+
+<details>
+<summary><b>Full build index — all 8 builds with measured proof (open me)</b></summary>
 
 | Build | What it does | Measured proof | Code |
 |---|---|---|---|
@@ -61,6 +78,8 @@
 | **MeetingMind** | Recordings/transcripts → summaries, decisions, action items | Whisper pipeline · 34 unit tests | [Code ↗](https://github.com/vishweshpenkar06/Meeting-Mind) |
 | **DineSense** | Local-first restaurant ops: ordering, kitchen tickets, billing | 120-item import: 235 variants, 470 prices, 0 errors | [Code ↗](https://github.com/vishweshpenkar06/DineSense) |
 | **Tiny Search Engine** | Full-stack search without Elasticsearch — TF-IDF/BM25 + hybrid | Python index + Next.js UI, Docker Compose | [Code ↗](https://github.com/vishweshpenkar06/Tiny-Search-Engine) |
+
+</details>
 
 <details>
 <summary><b>Side quests &amp; experiments (open me)</b></summary>
@@ -103,6 +122,10 @@
 
 <img height="165em" src="https://github-readme-stats.vercel.app/api?username=vishweshpenkar06&show_icons=true&hide_border=true&bg_color=2A2142&title_color=F8CC47&icon_color=5CC8FF&text_color=FFF7E6" alt="GitHub stats"/>
 <img height="165em" src="https://github-readme-stats.vercel.app/api/top-langs/?username=vishweshpenkar06&layout=compact&hide_border=true&bg_color=2A2142&title_color=F8CC47&text_color=FFF7E6" alt="Top languages"/>
+
+<br/><br/>
+
+<img src="https://raw.githubusercontent.com/vishweshpenkar06/portfolio/main/readme-assets/contribution-city.svg" width="100%" alt="Contribution city: a skyline where every building is one week of GitHub contributions (1,497 total), windows lit by daily activity, Bit standing on the biggest week"/>
 
 <br/><br/>
 
