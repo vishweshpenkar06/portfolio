@@ -58,7 +58,7 @@ export const LEVEL1: LevelData = {
     { id: "pigeon-1", x: 1680 },
     { id: "pigeon-2", x: 2720 },
   ],
-  boss: { x: 2900, bonksNeeded: 2 },
+  boss: { x: 2900, bonksNeeded: 3 },
 };
 
 export const LEVEL2: LevelData = {
@@ -94,6 +94,7 @@ export const LEVEL2: LevelData = {
     { id: "l2-pigeon-2", x: 2920 },
   ],
   wind: { x1: 2050, x2: 2160, force: -150 },
+  boss: { x: 2980, bonksNeeded: 1 },
 };
 
 export const LEVEL3: LevelData = {

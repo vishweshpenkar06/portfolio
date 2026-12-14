@@ -320,6 +320,13 @@ export function drawLevel(ctx: CanvasRenderingContext2D, o: LevelRenderOpts) {
         rect(ctx, bx + 12, by + 8, 36, 18, "#8E8BB8");
         rect(ctx, bx + 48, by - 18, 28, 24, "#6B5B95");
         rect(ctx, bx + 62, by - 12, 12, 8, C.spark);
+        // King crown (P42): gold zigzag band + gem, bobs with the boss
+        const crownY = by - 30;
+        rect(ctx, bx + 44, crownY + 10, 42, 8, "#F8CC47");
+        rect(ctx, bx + 44, crownY, 8, 12, "#F8CC47");
+        rect(ctx, bx + 62, crownY - 4, 8, 16, "#F8CC47");
+        rect(ctx, bx + 80, crownY, 8, 12, "#F8CC47");
+        rect(ctx, bx + 62, crownY + 12, 8, 6, "#E14B3B");
         rect(ctx, bx + 56, by - 14, 6, 6, "#F2F0FF");
         rect(ctx, bx + 2, by - 12 + flap, 44, 12, "#6B5B95");
         rect(ctx, bx - 16, by + 10, 18, 10, "#6B5B95");
