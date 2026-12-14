@@ -75,9 +75,10 @@ export default function LevelGame({ levelId = "1" }: { levelId?: "1" | "2" | "3"
     } catch { /* private mode — no ghost */ }
 
     const resize = () => {
-      const divisor = stage.clientWidth < 768 ? 3 : 4;
-      canvas.width = Math.max(1, Math.round(stage.clientWidth / divisor));
-      canvas.height = Math.max(1, Math.round(stage.clientHeight / divisor));
+      // Crisp backing store (matches hero): full CSS resolution, capped HiDPI — no 4x upscale blur.
+      const scale = stage.clientWidth < 768 ? 1 : Math.min(window.devicePixelRatio || 1, 1.25);
+      canvas.width = Math.max(1, Math.round(stage.clientWidth * scale));
+      canvas.height = Math.max(1, Math.round(stage.clientHeight * scale));
       ctx.setTransform(canvas.width / Math.max(1, stage.clientWidth), 0, 0, canvas.height / Math.max(1, stage.clientHeight), 0, 0);
       ctx.imageSmoothingEnabled = false;
       if (st.player.grounded) {

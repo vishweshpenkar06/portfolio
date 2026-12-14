@@ -26,6 +26,7 @@ export type Project = {
   repoUrl: string;
   demoUrl?: string;
   credit?: string;
+  privateRepo?: boolean;
   image?: string;
 };
 
@@ -221,6 +222,7 @@ export const projects: Project[] = [
     pitch: "AI-native ops platform prototype (M0 done): JARVIS-style HUD over tasks, incidents and approvals.",
     tags: ["TypeScript", "Docker", "PostgreSQL"],
     repoUrl: `${GH}MADHURA`,
+    privateRepo: true,
   },
   {
     slug: "fin-track",
