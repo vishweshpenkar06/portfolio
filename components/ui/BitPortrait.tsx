@@ -1,11 +1,11 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { drawOperator } from "@/game/sprites";
+import { drawBit, type BitPose } from "@/game/sprites";
 import { subscribe } from "@/game/scheduler";
 import { useSparks } from "./SparkContext";
 
-/** Operator portrait (P34): original plumber-inspired avatar, idle/blink/wave cycle. */
+/** Bit portrait: the robot guide himself, big — idle/blink/wave cycle (same sprite as hero/divider). */
 export default function BitPortrait() {
   const ref = useRef<HTMLCanvasElement>(null);
   const { animationsOn } = useSparks();
@@ -15,11 +15,12 @@ export default function BitPortrait() {
     if (!c) return;
     const ctx = c.getContext("2d");
     if (!ctx) return;
-    const px = 8;
+    const px = 9;
+    const poseAt = (t: number): BitPose =>
+      t % 4 > 3.82 ? "idle1" : t % 7 > 5.2 && t % 7 < 6.2 ? "wave" : "idle0";
     const draw = (t: number) => {
       ctx.clearRect(0, 0, c.width, c.height);
-      const pose = t % 4 > 3.82 ? "blink" : t % 7 > 5.2 && t % 7 < 6.2 ? "wave" : "idle";
-      drawOperator(ctx, pose, c.width / 2, c.height, px);
+      drawBit(ctx, poseAt(t), c.width / 2, c.height - 2, px, 1);
     };
     draw(0);
     if (!animationsOn || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -29,11 +30,11 @@ export default function BitPortrait() {
   return (
     <canvas
       ref={ref}
-      width={24 * 8}
-      height={24 * 8}
-      aria-label="Pixel portrait of Vishwesh's operator avatar: orange cap, teal work shirt and brown overalls"
+      width={20 * 9}
+      height={24 * 9}
+      aria-label="Pixel portrait of Bit, the robot guide of this portfolio: white body, blue visor, red scarf and antenna spark"
       role="img"
-      className="h-[210px] w-auto [image-rendering:pixelated]"
+      className="h-[212px] w-auto [image-rendering:pixelated]"
     />
   );
 }

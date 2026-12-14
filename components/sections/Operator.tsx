@@ -31,7 +31,7 @@ export default function Operator() {
               ))}
             </dl>
             <p className="mt-4 rotate-[-2deg] font-[family-name:var(--font-hand)] text-[21px] leading-tight text-[#15111F]/75" aria-hidden="true">
-              that's the Operator — Bit handles rooftops ↙
+              that's Bit — he handles the rooftops ↙
             </p>
           </aside>
 
