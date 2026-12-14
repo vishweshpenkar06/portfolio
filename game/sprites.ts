@@ -237,30 +237,30 @@ export const OPERATOR_PALETTE: Record<string, string> = {
 };
 
 const OP_BASE = [
-  ".......OOOOOOOO.........",
-  ".......OOOOOOOOOO.......",
-  "......OOOOOOOOOOOO......",
-  ".....OOOOOOOOOOOOOO.....",
-  "......HHHHHHHHHHHH......",
-  ".....HHSSSSSSSSHH.....",
-  ".....HSSSSSSSSSSH.....",
-  ".....HSSKKSSSSKKSH......",
-  ".....HSSSSSSSSSSH.....",
-  ".....HSSSssssSSSSH.....",
+  ".....OOOOOOOOOO.........",
+  "....OOOOOOOOOOOO........",
+  "...OOOOOOOOOOOOOO.......",
+  "..OOOOOOOOOOOOOOOOOO....",
+  ".....HHHHHHHHHHHH.......",
+  "....HHSSSSSSSSSSSSHH....",
+  "....HHSSKKSSSSKKSSHH....",
+  "....HHSsSSSSSSSSsSHH....",
+  ".....HHSSSKKKKSSSHH.....",
   "......SSSSSSSSSSSS......",
-  ".......SSSSSSSS........",
-  "....TTTTTTTTTTTTTT....",
-  "...TTTTTTTTTTTTTTTT...",
-  "...TTBBBBTTTTBBBBTT...",
-  "..SSTTBBBBBBBBBBTTSS..",
-  "..SSTBBBBBBBBBBBBTSS..",
-  ".....BBBBBBBBBBBBBB.....",
-  ".....BBBBBBBBBBBBBB.....",
-  ".....BBBBB.KK.BBBBB.....",
-  ".....BBBBB.KK.BBBBB.....",
-  "....BBBBBB..K.BBBBBB....",
-  "....KKKKKK..K.KKKKKKK...",
-  "....KKKKKK..K.KKKKKKK...",
+  ".......SSSSSSSS.........",
+  "..TTTTTTTTTTTTTTTTTTTT..",
+  ".TTTTTTTTTTTTTTTTTTTTTT.",
+  ".TTTTTBBBBBBBBTTTTTTTTT.",
+  ".SSTTTBBBBBBBBBBTTTSS...",
+  "..SSTTBBBBBBBBBBBBTTSS..",
+  "...BBBBBBBBBBBBBBBBBB...",
+  "....BBBBBB....BBBBBB....",
+  "....BBBBBB....BBBBBB....",
+  "....BBBBBB....BBBBBB....",
+  "....BBBBBB....BBBBBB....",
+  "...KKKKKKKK..KKKKKKKK...",
+  "...KKKKKKKK..KKKKKKKK...",
+  "........................",
   "........................",
   "........................",
   "........................",
@@ -273,14 +273,13 @@ function opFrame(pose: OperatorPose): string[][] {
   const g = OP_BASE.map((r) => r.split(""));
   const set = (x: number, y: number, ch: string) => { if (g[y] && x >= 0 && x < 24) g[y][x] = ch; };
   if (pose === "blink") {
-    for (let x = 6; x <= 17; x++) { if (g[7][x] === "K") set(x, 7, "S"); }
-    for (let x = 8; x <= 9; x++) set(x, 7, "K");
-    for (let x = 14; x <= 15; x++) set(x, 7, "K");
+    // closed eyes: replace eye blocks (row 6) with skin + lid line on row 7
+    for (const x of [8, 9, 14, 15]) { set(x, 6, "S"); set(x, 7, "K"); }
   }
   if (pose === "wave") {
-    // right arm raised with open hand + spark
-    set(20, 9, "Y"); set(20, 10, "S"); set(19, 11, "S"); set(19, 12, "T"); set(18, 13, "T"); set(18, 14, "T");
-    set(17, 15, "S"); set(18, 15, "S");
+    // right arm raised with open hand + spark (new grid anatomy)
+    set(21, 9, "Y"); set(21, 10, "S"); set(20, 11, "S"); set(20, 12, "T");
+    set(20, 14, "."); set(20, 15, "."); set(19, 15, ".");
   }
   return g;
 }
@@ -294,8 +293,8 @@ export const OPERATOR_FRAMES: Record<OperatorPose, string[][]> = {
 export function drawOperator(ctx: CanvasRenderingContext2D, pose: OperatorPose, xCenter: number, yFeet: number, px: number) {
   const frame = OPERATOR_FRAMES[pose] ?? OPERATOR_FRAMES.idle;
   const x0 = Math.round((xCenter - 12 * px) / px) * px;
-  const y0 = Math.round((yFeet - 28 * px) / px) * px;
-  for (let ry = 0; ry < 28; ry++) {
+  const y0 = Math.round((yFeet - frame.length * px) / px) * px;
+  for (let ry = 0; ry < frame.length; ry++) {
     const row = frame[ry];
     for (let rx = 0; rx < 24; rx++) {
       const col = OPERATOR_PALETTE[row[rx] ?? "."];
