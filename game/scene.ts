@@ -143,6 +143,18 @@ export function drawScene(ctx: CanvasRenderingContext2D, o: SceneOpts) {
   }
   ctx.globalAlpha = 1;
 
+  // Shooting star: one streak every ~9s (deterministic per cycle, screen space)
+  const shootCycle = Math.floor(t / 9), shootT = t % 9;
+  if (shootT < 0.8) {
+    const sx0 = ((shootCycle * 373) % 1000) + 120, sy0 = 50 + ((shootCycle * 97) % 130);
+    ctx.globalAlpha = (1 - shootT / 0.8) * 0.9;
+    for (let i = 0; i < 7; i++) {
+      const seg = 1 - i / 7;
+      rect(ctx, sx0 - shootT * 260 - i * 14, sy0 + shootT * 90 + i * 5, 12 * seg + 2, 2.5, i === 0 ? C.star : C.door);
+    }
+    ctx.globalAlpha = 1;
+  }
+
   // Moon (0.05) — stacked-row pixel disc, craters, pulsing diamond halo
   const mx = W - 120 - mod(camX * 0.05, 80), my = 52;
   ctx.globalAlpha = 0.10 + 0.07 * Math.sin(t * (6.283 / 6));

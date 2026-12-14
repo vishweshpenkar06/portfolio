@@ -45,7 +45,7 @@ export default function HeroGameInner({ children }: { children: ReactNode }) {
     const resize = () => {
       // Crisp backing store: full CSS resolution (capped HiDPI) — no upscale blur on wide screens.
       const w = stage.clientWidth, h = stage.clientHeight;
-      const scale = w < 768 ? 1 : Math.min(window.devicePixelRatio || 1, 1.5);
+      const scale = w < 768 ? 1 : Math.min(window.devicePixelRatio || 1, 1.25);
       canvas.width = Math.max(1, Math.round(w * scale));
       canvas.height = Math.max(1, Math.round(h * scale));
       ctx.setTransform(canvas.width / Math.max(1, w), 0, 0, canvas.height / Math.max(1, h), 0, 0);
@@ -353,7 +353,7 @@ export default function HeroGameInner({ children }: { children: ReactNode }) {
             Pad: {ambientOn ? "on" : "off"}
           </button>
         </div>
-        <nav aria-label="Rooftop doorways" className="absolute bottom-3 left-4 right-48 z-10 flex flex-wrap gap-x-4 gap-y-1 font-[family-name:var(--font-jetbrains)] text-[11px] uppercase tracking-[0.06em] [text-shadow:0_1px_0_#0F1226,0_0_6px_#0F1226]">
+        <nav aria-label="Rooftop doorways" className="absolute bottom-16 left-4 right-4 z-10 flex flex-wrap gap-x-4 gap-y-1 sm:bottom-3 sm:right-48 font-[family-name:var(--font-jetbrains)] text-[11px] uppercase tracking-[0.06em] [text-shadow:0_1px_0_#0F1226,0_0_6px_#0F1226]">
           <a className="text-[#5CC8FF] underline-offset-4 hover:underline min-h-[32px] inline-flex items-center" href="#builds">The Arcade</a>
           <a className="text-[#5CC8FF] underline-offset-4 hover:underline min-h-[32px] inline-flex items-center" href="#side">Side Quests</a>
           <a className="text-[#5CC8FF] underline-offset-4 hover:underline min-h-[32px] inline-flex items-center" href="#operator">Operator File</a>
@@ -365,9 +365,9 @@ export default function HeroGameInner({ children }: { children: ReactNode }) {
           href="#builds"
           className="btn-pixel absolute bottom-3 right-4 z-10 !min-h-[40px] text-[12px]"
         >
-          Skip the walk ▾
+          Skip <span className="hidden sm:inline">the walk </span>▾
         </a>
-        <div className="absolute bottom-14 left-4 z-20 flex max-w-[calc(100vw-2rem)] flex-wrap items-center gap-2">
+        <div className="absolute bottom-36 left-4 z-20 flex max-w-[calc(100vw-2rem)] flex-wrap items-center gap-2 sm:bottom-14">
           <a href="#builds" className="btn-pixel !min-h-[40px] text-[12px]">▶ View the builds</a>
           <a href={site.resumeUrl} className="inline-flex min-h-[40px] items-center border-[3px] border-[#15111F] bg-[#2A2142]/90 px-3 font-[family-name:var(--font-jetbrains)] text-[12px] uppercase tracking-[0.06em] text-[#FFF7E6] shadow-[4px_4px_0_#15111F] transition-transform hover:-translate-y-0.5 active:translate-y-0.5">Résumé ↓</a>
           <a href={`mailto:${site.email}`} className="inline-flex min-h-[40px] items-center border-[3px] border-[#15111F] bg-[#2A2142]/90 px-3 font-[family-name:var(--font-jetbrains)] text-[12px] uppercase tracking-[0.06em] text-[#FFF7E6] shadow-[4px_4px_0_#15111F] transition-transform hover:-translate-y-0.5 active:translate-y-0.5">✉ Email me</a>
