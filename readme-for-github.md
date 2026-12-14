@@ -1,13 +1,11 @@
 <div align="center">
 
-# ✦ VISHWESH PENKAR ✦
-
-### AI/ML engineer in training · measured builds, end to end
+<img src="https://raw.githubusercontent.com/vishweshpenkar06/portfolio/main/readme-assets/night-header.svg" width="100%" alt="Vishwesh Penkar — AI/ML engineer in training. Night skyline with Bit the robot. Measured builds, end to end."/>
 
 <br/>
 
 <a href="https://github.com/vishweshpenkar06">
-  <img src="https://readme-typing-svg.demolab.com/?font=Fira+Code&weight=700&size=21&duration=2600&pause=600&color=F8CC47&center=true&vCenter=true&width=760&lines=%3E_whoami%3A+AI%2FML+engineer+in+training;Building+measured+AI+systems+from+scratch;Open+to+Summer+2027+internships" alt="Typing intro" />
+  <img src="https://readme-typing-svg.demolab.com/?font=Fira+Code&weight=700&size=21&duration=2600&pause=600&color=F8CC47&center=true&vCenter=true&width=760&lines=%3E_whoami%3A+AI%2FML+engineer+in+training;Building+measured+AI+systems+from+scratch;Open+to+Summer+2027+internships" alt="Typing intro: AI/ML engineer in training, building measured AI systems, open to Summer 2027 internships" />
 </a>
 
 <br/>
@@ -31,18 +29,17 @@
 
 </div>
 
----
+<br/>
 
-```text
-$ whoami
-vishwesh-penkar — third-year B.E. Computer Science (AI & ML)
-location        Navi Mumbai, India · Saraswati College of Engineering ('28)
-focus           AI systems + full-stack products, measured end to end
-currently       Fine-tuning small models · vector search from scratch · cited RAG
-open_to         Summer 2027 internships — evaluation rigor + delivery matter to me
-```
+**I build measured AI systems — from fine-tuned models to vector search written from scratch — mostly with TypeScript, Python and Java.**
 
----
+<br/>
+
+<img src="https://raw.githubusercontent.com/vishweshpenkar06/portfolio/main/readme-assets/whoami-panel.svg" width="100%" alt="Terminal panel: whoami — Vishwesh Penkar, B.E. CSE (AI & ML) at Saraswati College of Engineering, based in Navi Mumbai, open to Summer 2027 internships"/>
+
+<br/>
+
+<img src="https://raw.githubusercontent.com/vishweshpenkar06/portfolio/main/readme-assets/divider.svg" width="100%" alt=""/>
 
 ## 🚀 Flagship builds
 
@@ -66,7 +63,7 @@ open_to         Summer 2027 internships — evaluation rigor + delivery matter t
 [NicheAI](https://github.com/vishweshpenkar06/AI-SAAS-APP) ·
 [RPS Arena](https://github.com/vishweshpenkar06/rps-arena)
 
----
+<img src="https://raw.githubusercontent.com/vishweshpenkar06/portfolio/main/readme-assets/divider.svg" width="100%" alt=""/>
 
 ## ⚙️ Technology matrix
 
@@ -86,7 +83,7 @@ open_to         Summer 2027 internships — evaluation rigor + delivery matter t
   <img src="https://img.shields.io/badge/RAG-2F7A5B?style=for-the-badge&labelColor=15111F&logoColor=white" alt="RAG"/>
 </div>
 
----
+<img src="https://raw.githubusercontent.com/vishweshpenkar06/portfolio/main/readme-assets/divider.svg" width="100%" alt=""/>
 
 ## 📊 Telemetry
 
@@ -95,10 +92,13 @@ open_to         Summer 2027 internships — evaluation rigor + delivery matter t
 <img height="165em" src="https://github-readme-stats.vercel.app/api?username=vishweshpenkar06&show_icons=true&hide_border=true&bg_color=2A2142&title_color=F8CC47&icon_color=5CC8FF&text_color=FFF7E6" alt="GitHub stats"/>
 <img height="165em" src="https://github-readme-stats.vercel.app/api/top-langs/?username=vishweshpenkar06&layout=compact&hide_border=true&bg_color=2A2142&title_color=F8CC47&text_color=FFF7E6" alt="Top languages"/>
 
+<br/><br/>
+
+<img src="https://raw.githubusercontent.com/vishweshpenkar06/vishweshpenkar06/output/github-contribution-grid-snake-dark.svg" alt="Bit the robot eating the contribution grid"/>
 
 </div>
 
----
+<img src="https://raw.githubusercontent.com/vishweshpenkar06/portfolio/main/readme-assets/divider.svg" width="100%" alt=""/>
 
 <div align="center">
 

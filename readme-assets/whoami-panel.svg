@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="244" viewBox="0 0 1200 244" role="img" aria-label="Terminal: whoami — Vishwesh Penkar, AI/ML engineer in training based in Navi Mumbai">
+  <rect width="1200" height="244" rx="10" fill="#15111F"/>
+  <rect width="1200" height="244" rx="10" fill="none" stroke="#2F3670" stroke-width="3"/>
+  <circle cx="34" cy="26" r="8" fill="#E14B3B"/><circle cx="62" cy="26" r="8" fill="#F8CC47"/><circle cx="90" cy="26" r="8" fill="#4ADE9A"/>
+  <text x="120" y="31" font-family="Consolas,'Courier New',monospace" font-size="14" fill="#B9AEE6">vishwesh@night-build:~</text>
+  <rect x="0" y="46" width="1200" height="2" fill="#2F3670"/>
+  <text x="36" y="64" font-family="Consolas,'Courier New',monospace" font-size="17" fill="#F8CC47">$ whoami</text><text x="36" y="90" font-family="Consolas,'Courier New',monospace" font-size="17" fill="#FFF7E6">name      Vishwesh Penkar</text><text x="36" y="116" font-family="Consolas,'Courier New',monospace" font-size="17" fill="#FFF7E6">focus     AI systems + full-stack products, measured end to end</text><text x="36" y="142" font-family="Consolas,'Courier New',monospace" font-size="17" fill="#B9AEE6">building  MCPilot · HNSWForge · RepoPrism · CampusScope</text><text x="36" y="168" font-family="Consolas,'Courier New',monospace" font-size="17" fill="#FFF7E6">education B.E. CSE (AI &amp; ML) — Saraswati College of Eng. '28</text><text x="36" y="194" font-family="Consolas,'Courier New',monospace" font-size="17" fill="#FFF7E6">based     Navi Mumbai, India</text><text x="36" y="220" font-family="Consolas,'Courier New',monospace" font-size="17" fill="#5CC8FF">open_to   Summer 2027 internships</text>
+  <rect x="36" y="212" width="10" height="18" fill="#F8CC47"><animate attributeName="opacity" values="1;0;1" dur="1.1s" repeatCount="indefinite"/></rect>
+</svg>
