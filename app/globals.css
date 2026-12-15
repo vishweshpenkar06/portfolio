@@ -36,7 +36,10 @@
   --night-500: #2f3670;
 }
 
-html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
+}
+button, a, canvas, summary, input, textarea, select, label { touch-action: manipulation; }
 body {
   background: var(--color-night-900);
   color: var(--color-ink);
