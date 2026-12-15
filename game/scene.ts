@@ -396,6 +396,10 @@ export function drawScene(ctx: CanvasRenderingContext2D, o: SceneOpts) {
     const cy = groundY - coin.yOff + Math.sin(t * 3 + ci * 1.3) * 5;
     const squish = Math.abs(Math.sin(t * 4 + ci * 0.9));
     const rw = 4 + 7 * squish, rh = 11;
+    ctx.globalAlpha = 0.16;
+    ctx.beginPath(); ctx.ellipse(cx, cy, rw + 6, rh + 6, 0, 0, Math.PI * 2);
+    ctx.fillStyle = "#F8CC47"; ctx.fill();
+    ctx.globalAlpha = 1;
     ctx.beginPath(); ctx.ellipse(cx, cy, rw, rh, 0, 0, Math.PI * 2);
     ctx.fillStyle = "#F8CC47"; ctx.fill();
     ctx.strokeStyle = "#B7791F"; ctx.lineWidth = 2; ctx.stroke();

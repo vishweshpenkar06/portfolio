@@ -1,4 +1,22 @@
-# Delivered assets — analysis & integration verdict (2026-12-15)
+# Delivered assets — analysis & integration verdict (2026-12-15, updated: PNGs arrived in `assets/`)
+
+## Final per-asset verdicts (PNGs inspected 2026-12-15)
+
+All 14 files arrived at exact spec sizes, RGBA, zero semi-transparent smear (except ghost, intentionally translucent).
+
+| Asset | Verdict | Why |
+|---|---|---|
+| `bit-sheet.png` | **Keep current** | Only 39% pixel-match to shipped Bit; visor has K-speckle noise, ears clip frame edges (cols 0/19), red-block torso, 4-row stem legs with tiny feet. Current polished grid is cleaner. |
+| `bit-portrait.png` | **Keep current** | Same generator style as sheet; current portrait is the animated drawBit (blink/wave/breathing) — alive beats static. |
+| `props-sheet.png` | **Keep current** | Coins/brick/? clean, but pipe body off-centre, star messy, shroom cyan. Marginal/no gain over code-drawn props; not worth image-plumbing risk. |
+| `king-pigeon.png` | **Keep current** | Blobby merged head/body silhouette; code boss (crowned, animated hops) reads clearer at game size. |
+| `ghost-bit.png` | **Keep current** | Wavy-tail ghost loses the "rival Bit" readability of current sampled-pose ghost. |
+| `pigeon.png` / `operator-sheet.png` | **Keep current** | No visual gain; operator unused (portrait is Bit). |
+| Tiles / dawn / skylines / castle | **Keep current** | Current tiles more seamless (plum 90% edge-match vs 69%); dawn/skyline code versions are animated (flicker, parallax); static PNG swap = downgrade. |
+
+Outcome: **nothing integrated into the game — deliberately.** Current art stays shipped and acceptance-green.
+If the generator is re-run, the fixes needed are: clean visor (no K speckle), ears inside frame,
+6-row legs with real shoes, lilac torso (not red block), centred pipe body.
 
 Files received from the asset-generation run (per `ASSET-PROMPT.md`):
 `props-sheet.json` + `README01.md` — now filed in `bits-sprites/delivered/`.
@@ -27,7 +45,7 @@ The generator scripts (`../tools/gen_*.py`) were also not delivered.
    feet-on-bottom-edge, frame consistency) before replacing anything. The current
    sprites are shipped, acceptance-tested (24/24) and polished; a blind swap risks regressing.
 
-## What to send next (drop into `bits-sprites/delivered/`)
+## What to send next (drop into `bits-sprites/delivered/`) — RESOLVED: files arrived in `assets/` (see verdicts above)
 
 Exact file names expected — pixel-art PNG, transparent background, nearest-neighbour:
 
