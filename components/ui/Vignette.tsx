@@ -418,23 +418,29 @@ export default function Vignette({ slug, title }: { slug: string; title: string 
     if (!canvas) return;
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
+    // 2x backing store: scenes are authored on a 160x120 logical grid; the transform
+    // renders them at double resolution so lines/text stay crisp at card size.
+    const render = (acc: number) => {
+      ctx.setTransform(2, 0, 0, 2, 0, 0);
+      draw(slug, ctx, 160, 120, acc);
+    };
     if (!animationsOn) {
-      draw(slug, ctx, canvas.width, canvas.height, 0.5);
+      render(0.5);
       return;
     }
     // Shared scheduler (Phase 4): one rAF for every canvas, on-screen only.
     return subscribe(canvas, (_t, dt) => {
       speedRef.current += ((hoverRef.current ? 2.2 : 1) - speedRef.current) * 0.08;
       accRef.current += dt * speedRef.current;
-      draw(slug, ctx, canvas.width, canvas.height, accRef.current);
+      render(accRef.current);
     });
   }, [slug, animationsOn]);
 
   return (
     <canvas
       ref={ref}
-      width={160}
-      height={120}
+      width={320}
+      height={240}
       role="img"
       aria-label={`Animated pixel scene illustrating ${title}`}
       className="h-full w-full object-cover [image-rendering:pixelated]"

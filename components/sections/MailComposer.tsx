@@ -6,12 +6,13 @@ import { site } from "@/content/site";
 /** Template "Start a new game" form — opens the visitor's mail app (no backend, nothing faked). */
 export default function MailComposer() {
   const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
   const [message, setMessage] = useState("");
 
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
     const subject = `Portfolio signal${name ? ` from ${name}` : ""}`;
-    const body = `${message}\n\n— ${name || "A visitor"}`;
+    const body = `${message}\n\n— ${name || "A visitor"}${email ? `\nReply-To: ${email}` : ""}`;
     window.location.href = `mailto:${site.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
   };
 
@@ -27,7 +28,7 @@ export default function MailComposer() {
         </div>
         <div>
           <label htmlFor="mail-email" className={label}>Your email (for reply-to)</label>
-          <input id="mail-email" type="email" placeholder="you@example.com" className={field} autoComplete="email" />
+          <input id="mail-email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" className={field} autoComplete="email" />
         </div>
       </div>
       <div className="mt-4">
